@@ -9654,6 +9654,10 @@ const frec = texto => {
   };
 };
 const NOTA ='Como en el examen, solo hace falta la función: la prueba la llama directamente y el main puede estar vacío.';
+/* La salida contiene exactamente este texto (sin mirar espacios repetidos) */
+const tiene = s => out => out.replace(/\s+/g, ' ').includes(s) ? 1 : 0;
+const deep = v => 'System.out.println(java.util.Arrays.deepToString(' + v + '));';
+const vec = v => 'System.out.println(java.util.Arrays.toString(' + v + '));';
 
 const MORSE = '".-", "-...", "-.-.", "-..", ".", "..-.", "--.", "....", "..", ".---", "-.-", ".-..", "--", "-.", "---", ".--.", "--.-", ".-.", "...", "-", "..-", "...-", ".--", "-..-", "-.--", "--.."';
 
@@ -9963,6 +9967,355 @@ public class Ejercicio {
     }
 }`,
   explain: 'Entre 0 y 10 hay 11 valores posibles, así que se multiplica por 11: (int) (Math.random() * 11) da de 0 a 10. En la media, el cast a double antes de dividir evita la división entera (20 / 3 daría 6). Con el array vacío se devuelve 0 para no dividir entre cero.'
+},
+/* ---------- Añadidos el 30-11-2026 tras repasar todas las actividades de UT3 en EVAGD ---------- */
+{
+  id: 'evRepasoFunciones', tema: 'func', ut: 3, level: 1, title: 'Signo, área, suma de cifras e invertir', origen: 'EVAGD · UT3 00 Actividad Repaso Funciones (signo, área, suma de dígitos, cadena invertida)',
+  template: TPL,
+  statement: 'Escribe estas cuatro funciones <code>static</code>, que <b>devuelven</b> el resultado (no muestran nada):<br>• <code>int signo(int n)</code>: −1 si es negativo, 1 si es positivo y 0 si es cero.<br>• <code>double areaRectangulo(double base, double altura)</code>.<br>• <code>int sumaDigitos(int n)</code>: la suma de sus cifras (n ≥ 0). Con 1234 devuelve 10.<br>• <code>String invertir(String s)</code>: la cadena al revés. Con "papel" devuelve "lepap".',
+  note: NOTA,
+  tests: [
+    { driver: drv('System.out.println(Ejercicio.signo(-7) + " " + Ejercicio.signo(0) + " " + Ejercicio.signo(12));'), check: tiene('-1 0 1') },
+    { driver: drv('System.out.println(Ejercicio.areaRectangulo(3, 4.5));', 'System.out.println(Ejercicio.areaRectangulo(2, 2));'), check: out => tiene('13.5')(out) * 0.5 + tiene('4.0')(out) * 0.5 },
+    { driver: drv('System.out.println(Ejercicio.sumaDigitos(1234) + " " + Ejercicio.sumaDigitos(7) + " " + Ejercicio.sumaDigitos(905));'), check: tiene('10 7 14') },
+    { driver: drv('System.out.println(Ejercicio.sumaDigitos(0));'), check: tiene('0') },
+    { driver: drv('System.out.println("[" + Ejercicio.invertir("papel") + "]");', 'System.out.println("[" + Ejercicio.invertir("Hola mundo") + "]");'), check: out => tiene('[lepap]')(out) * 0.5 + tiene('[odnum aloH]')(out) * 0.5 },
+    { driver: drv('System.out.println("[" + Ejercicio.invertir("a") + "][" + Ejercicio.invertir("") + "]");'), check: tiene('[a][]') }
+  ],
+  req: [
+    ['Están las cuatro funciones con su tipo de retorno', A => (A.method('signo', { params: ['int'], ret: 'int' }) >= 1) + (A.method('areaRectangulo', { params: ['double', 'double'], ret: 'double' }) >= 1) + (A.method('sumaDigitos', { params: ['int'], ret: 'int' }) >= 1) + (A.method('invertir', { params: ['String'], ret: 'String' }) >= 1) >= 4],
+    ['La suma de cifras usa % 10 y / 10', A => A.text(/%\s*10/) && A.text(/\/\s*10|\/=\s*10/)],
+    ['Invertir recorre la cadena con charAt', A => A.text(/charAt/)]
+  ],
+  ref: `public class Ejercicio {
+
+    public static void main(String[] args) {
+        System.out.println(signo(-7) + " " + areaRectangulo(3, 4.5) + " " + sumaDigitos(1234) + " " + invertir("papel"));
+    }
+
+    public static int signo(int n) {
+        if (n < 0) {
+            return -1;
+        } else if (n > 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    public static double areaRectangulo(double base, double altura) {
+        return base * altura;
+    }
+
+    public static int sumaDigitos(int n) {
+        int suma = 0;
+        while (n > 0) {
+            suma += n % 10;
+            n = n / 10;
+        }
+        return suma;
+    }
+
+    public static String invertir(String s) {
+        String r = "";
+        for (int i = s.length() - 1; i >= 0; i--) {
+            r += s.charAt(i);
+        }
+        return r;
+    }
+}`,
+  explain: 'Una función que «devuelve» termina en return y no hace println: quien la llama decide qué hacer con el valor. n % 10 da la última cifra y n / 10 la quita. Para invertir se recorre la cadena desde length() - 1 hasta 0 y se van pegando los caracteres.'
+},
+{
+  id: 'evTablaLista', tema: 'func', ut: 3, level: 1, title: 'Tabla de multiplicar y lista hasta N', origen: 'EVAGD · UT3 00 Actividad Repaso Funciones (tabla de multiplicar y lista de 1 a N)',
+  template: TPL,
+  statement: 'Escribe dos funciones <code>static void</code>:<br>• <code>tablaMultiplicar(int n)</code>: muestra la tabla del número, una línea por resultado, de la forma <code>3x1=3</code> hasta <code>3x10=30</code>.<br>• <code>listaHasta(int n)</code>: muestra los números de 1 hasta <code>n</code> en una línea, separados por un espacio. Si <code>n</code> es menor que 1 no muestra nada.',
+  note: NOTA,
+  tests: [
+    { driver: drv('Ejercicio.tablaMultiplicar(3);'), check: out => { const t = out.replace(/\s+/g, ''); return ['3x1=3', '3x5=15', '3x10=30'].filter(s => t.includes(s)).length / 3 * (t.includes('3x11') || t.includes('3x0') ? 0.5 : 1); } },
+    { driver: drv('Ejercicio.tablaMultiplicar(7);'), check: out => { const t = out.replace(/\s+/g, ''); return ['7x1=7', '7x7=49', '7x10=70'].filter(s => t.includes(s)).length / 3 * (t.includes('7x0') || t.includes('7x11') ? 0.5 : 1); } },
+    { driver: drv('Ejercicio.listaHasta(5);'), check: tiene('1 2 3 4 5') },
+    { driver: drv('Ejercicio.listaHasta(1);', 'System.out.println();', 'System.out.println("fin");'), check: out => out.trim().split(/\s+/).join(' ') === '1 fin' ? 1 : 0 },
+    { driver: drv('Ejercicio.listaHasta(0);', 'System.out.println("fin");'), check: out => out.trim() === 'fin' ? 1 : 0 }
+  ],
+  req: [
+    ['Son las funciones void tablaMultiplicar(int) y listaHasta(int)', A => A.method('tablaMultiplicar', { params: ['int'], ret: 'void' }) >= 1 && A.method('listaHasta', { params: ['int'], ret: 'void' }) >= 1],
+    ['Usa un bucle en cada función', A => A.has('loop') >= 2],
+    ['La tabla va de 1 a 10', A => A.text(/<=\s*10|<\s*11/)]
+  ],
+  ref: `public class Ejercicio {
+
+    public static void main(String[] args) {
+        tablaMultiplicar(3);
+        listaHasta(5);
+    }
+
+    public static void tablaMultiplicar(int n) {
+        for (int i = 1; i <= 10; i++) {
+            System.out.println(n + "x" + i + "=" + (n * i));
+        }
+    }
+
+    public static void listaHasta(int n) {
+        for (int i = 1; i <= n; i++) {
+            System.out.print(i + " ");
+        }
+        if (n >= 1) {
+            System.out.println();
+        }
+    }
+}`,
+  explain: 'En (n * i) los paréntesis no son obligatorios, porque * se hace antes que +; con una suma sí lo serían: n + "=" + n + i pegaría los dos números como texto. Ponerlos siempre evita el problema. La tabla va de 1 a 10: empezar en 0 añade una línea 3x0=0 que no se pide. En la lista se usa print dentro del bucle y un println al final para cerrar la línea.'
+},
+{
+  id: 'evGuionesMayus', tema: 'texto', ut: 3, level: 1, title: 'Guiones, mayúsculas y minúsculas', origen: 'EVAGD · Act 3.0 Java. Repaso (espacios por guiones y ejercicio 14)',
+  template: TPL,
+  statement: 'Escribe dos funciones:<br>• <code>static String guiones(String frase)</code>: devuelve la frase con los espacios cambiados por guiones. "esto es una frase" → "esto-es-una-frase".<br>• <code>static void dosVeces(String linea)</code>: muestra la línea dos veces, primero <b>en mayúsculas</b> y en la línea siguiente <b>en minúsculas</b>.',
+  note: NOTA,
+  tests: [
+    { driver: drv('System.out.println(Ejercicio.guiones("esto es una frase de ejemplo"));'), check: tiene('esto-es-una-frase-de-ejemplo') },
+    { driver: drv('System.out.println("[" + Ejercicio.guiones("hola") + "]");', 'System.out.println("[" + Ejercicio.guiones(" a b ") + "]");'), check: out => tiene('[hola]')(out) * 0.5 + tiene('[-a-b-]')(out) * 0.5 },
+    { driver: drv('Ejercicio.dosVeces("Hola Mundo 2");'), check: out => { const l = out.trim().split('\n').map(x => x.trim()); return (l[0] === 'HOLA MUNDO 2') * 0.5 + (l[1] === 'hola mundo 2') * 0.5; } },
+    { driver: drv('Ejercicio.dosVeces("JaVa");'), check: out => { const l = out.trim().split('\n').map(x => x.trim()); return (l[0] === 'JAVA') * 0.5 + (l[1] === 'java') * 0.5; } }
+  ],
+  req: [
+    ['Son las funciones String guiones(String) y void dosVeces(String)', A => A.method('guiones', { params: ['String'], ret: 'String' }) >= 1 && A.method('dosVeces', { params: ['String'], ret: 'void' }) >= 1],
+    ['guiones devuelve el resultado con return', A => A.text(/return/)],
+    ['Usa toUpperCase y toLowerCase', A => A.text(/toUpperCase/) && A.text(/toLowerCase/)]
+  ],
+  ref: `public class Ejercicio {
+
+    public static void main(String[] args) {
+        System.out.println(guiones("esto es una frase de ejemplo"));
+        dosVeces("Hola Mundo");
+    }
+
+    public static String guiones(String frase) {
+        return frase.replace(' ', '-');
+    }
+
+    public static void dosVeces(String linea) {
+        System.out.println(linea.toUpperCase());
+        System.out.println(linea.toLowerCase());
+    }
+}`,
+  explain: 'replace(\' \', \'-\') cambia todos los espacios de una vez y devuelve una cadena nueva (los String no se modifican). También vale recorrerla con charAt y montar otra cadena. toUpperCase y toLowerCase tampoco cambian la original: devuelven otra.'
+},
+{
+  id: 'evTokensInverso', tema: 'texto', ut: 3, level: 2, title: 'Tokens en orden inverso', origen: 'EVAGD · Act 3.0 Java. Repaso (tokens en orden inverso con StringTokenizer)',
+  template: TPL,
+  statement: 'Escribe la función <code>static String tokensInverso(String frase)</code>, que separa la frase en palabras con un <code>StringTokenizer</code> (el espacio es el delimitador) y <b>devuelve</b> las palabras en orden inverso, separadas por un espacio. "el perro come pienso" → "pienso come perro el". Guarda las palabras en un array de tamaño <code>countTokens()</code>.',
+  note: NOTA + ' Recuerda el import java.util.StringTokenizer.',
+  tests: [
+    { driver: drv('System.out.println("[" + Ejercicio.tokensInverso("el perro come pienso") + "]");'), check: tiene('[pienso come perro el]') },
+    { driver: drv('System.out.println("[" + Ejercicio.tokensInverso("hola") + "]");'), check: tiene('[hola]') },
+    { driver: drv('System.out.println("[" + Ejercicio.tokensInverso("uno  dos   tres") + "]");'), check: tiene('[tres dos uno]') },
+    { driver: drv('System.out.println("[" + Ejercicio.tokensInverso("A b C d E") + "]");'), check: tiene('[E d C b A]') }
+  ],
+  req: [
+    ['Es la función String tokensInverso(String)', A => A.method('tokensInverso', { params: ['String'], ret: 'String' }) >= 1],
+    ['Usa StringTokenizer', A => A.text(/StringTokenizer/)],
+    ['Guarda las palabras en un array y lo recorre al revés', A => A.has('newArray') >= 1 && A.text(/--/)]
+  ],
+  ref: `import java.util.StringTokenizer;
+
+public class Ejercicio {
+
+    public static void main(String[] args) {
+        System.out.println(tokensInverso("el perro come pienso"));
+    }
+
+    public static String tokensInverso(String frase) {
+        StringTokenizer st = new StringTokenizer(frase, " ");
+        String[] palabras = new String[st.countTokens()];
+        int i = 0;
+        while (st.hasMoreTokens()) {
+            palabras[i] = st.nextToken();
+            i++;
+        }
+        String r = "";
+        for (int j = palabras.length - 1; j >= 0; j--) {
+            r += palabras[j];
+            if (j > 0) {
+                r += " ";
+            }
+        }
+        return r;
+    }
+}`,
+  explain: 'countTokens() hay que llamarlo antes de sacar ningún token, porque baja cada vez que se hace nextToken(). StringTokenizer se salta los espacios repetidos, por eso la tercera prueba no da palabras vacías (split(" ") sí las daría). El espacio se añade solo entre palabras para no dejar uno al final.'
+},
+{
+  id: 'evPalabrasED', tema: 'texto', ut: 3, level: 2, title: 'Palabras que empiezan por «ED»', origen: 'EVAGD · Act 3.0 Java. Repaso (palabras que comienzan con «ED»)',
+  template: TPL,
+  statement: 'Escribe la función <code>static void palabrasED(String linea)</code>, que divide la línea en palabras (el espacio es el delimitador) y muestra, una por línea, <b>solo las que empiezan por «ED»</b>, sin distinguir mayúsculas de minúsculas ("EDificio", "edad" y "Edu" valen; "pEDro" no). Al final muestra <code>Total: n</code>.',
+  note: NOTA,
+  tests: [
+    { driver: drv('Ejercicio.palabrasED("EDificio edad Pedro casa Edu");'), check: out => { const l = out.trim().split('\n').map(x => x.trim()); return (['EDificio', 'edad', 'Edu'].filter(w => l.includes(w)).length / 3) * 0.7 + tiene('Total: 3')(out) * 0.3 - (l.includes('Pedro') ? 0.5 : 0); } },
+    { driver: drv('Ejercicio.palabrasED("nada que ver aqui");'), check: out => tiene('Total: 0')(out) && out.trim().split('\n').length === 1 ? 1 : 0 },
+    { driver: drv('Ejercicio.palabrasED("ed e d ED");'), check: out => { const l = out.trim().split('\n').map(x => x.trim()); return (l.includes('ed') && l.includes('ED') && !l.includes('e') ? 0.7 : 0) + tiene('Total: 2')(out) * 0.3; } },
+    { driver: drv('Ejercicio.palabrasED("Editar   edicion");'), check: out => { const l = out.trim().split('\n').map(x => x.trim()); return (l.includes('Editar') && l.includes('edicion') ? 0.7 : 0) + tiene('Total: 2')(out) * 0.3; } }
+  ],
+  req: [
+    ['Es la función void palabrasED(String)', A => A.method('palabrasED', { params: ['String'], ret: 'void' }) >= 1],
+    ['Separa las palabras (StringTokenizer o split)', A => A.text(/StringTokenizer|split/)],
+    ['Compara sin mayúsculas (toUpperCase/toLowerCase con startsWith o charAt)', A => A.text(/toUpperCase|toLowerCase|equalsIgnoreCase/) && A.text(/startsWith|charAt|substring/)]
+  ],
+  ref: `import java.util.StringTokenizer;
+
+public class Ejercicio {
+
+    public static void main(String[] args) {
+        palabrasED("EDificio edad Pedro casa Edu");
+    }
+
+    public static void palabrasED(String linea) {
+        StringTokenizer st = new StringTokenizer(linea, " ");
+        int total = 0;
+        while (st.hasMoreTokens()) {
+            String palabra = st.nextToken();
+            if (palabra.toUpperCase().startsWith("ED")) {
+                System.out.println(palabra);
+                total++;
+            }
+        }
+        System.out.println("Total: " + total);
+    }
+}`,
+  explain: 'Se pasa la palabra a mayúsculas solo para comparar, pero se muestra la original. startsWith("ED") mira el principio; contains("ED") aceptaría "pEDro", que no vale. Con StringTokenizer los espacios repetidos no generan palabras vacías.'
+},
+{
+  id: 'evBurbujaBoolean', tema: 'arrays', ut: 3, level: 2, title: 'Burbuja con un booleano', origen: 'EVAGD · Actividad UT3.6 ordenación por burbuja (parámetro booleano)',
+  template: TPL,
+  statement: 'Escribe la función <code>static int[] ordenar(int[] a, boolean ascendente)</code>, que ordena el array con el <b>método de la burbuja</b> (sin <code>Arrays.sort</code>): de menor a mayor si <code>ascendente</code> es <code>true</code> y de mayor a menor si es <code>false</code>. Devuelve el mismo array ordenado.',
+  note: NOTA,
+  tests: [
+    { driver: drv('int[] a = {5, 1, 4, 2, 8};', vec('Ejercicio.ordenar(a, true)')), check: tiene('[1, 2, 4, 5, 8]') },
+    { driver: drv('int[] a = {5, 1, 4, 2, 8};', vec('Ejercicio.ordenar(a, false)')), check: tiene('[8, 5, 4, 2, 1]') },
+    { driver: drv('int[] a = {3, -1, 3, 0};', vec('Ejercicio.ordenar(a, true)')), check: tiene('[-1, 0, 3, 3]') },
+    { driver: drv('int[] a = {7};', vec('Ejercicio.ordenar(a, false)'), 'int[] b = {};', vec('Ejercicio.ordenar(b, true)')), check: out => tiene('[7]')(out) * 0.5 + tiene('[]')(out) * 0.5 },
+    { driver: drv('int[] a = {9, 8, 7, 6, 5, 4, 3, 2, 1, 0};', 'Ejercicio.ordenar(a, true);', vec('a')), check: tiene('[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]') }
+  ],
+  req: [
+    ['Es la función int[] ordenar(int[], boolean)', A => A.method('ordenar', { params: ['int[]', 'boolean'], ret: 'int[]' }) >= 1],
+    ['Burbuja: dos bucles anidados e intercambio con una variable auxiliar', A => A.has('loop') >= 2 && A.text(/\w+\s*=\s*\w+\s*\[\s*\w+\s*\+\s*1\s*\]|\w+\s*\[\s*\w+\s*\+\s*1\s*\]\s*=/)],
+    ['No usa Arrays.sort', A => !A.text(/Arrays\s*\.\s*sort/)]
+  ],
+  ref: `import java.util.Arrays;
+
+public class Ejercicio {
+
+    public static void main(String[] args) {
+        int[] a = {5, 1, 4, 2, 8};
+        System.out.println(Arrays.toString(ordenar(a, true)));
+        System.out.println(Arrays.toString(ordenar(a, false)));
+    }
+
+    public static int[] ordenar(int[] a, boolean ascendente) {
+        for (int i = 0; i < a.length - 1; i++) {
+            for (int j = 0; j < a.length - 1 - i; j++) {
+                boolean cambiar;
+                if (ascendente) {
+                    cambiar = a[j] > a[j + 1];
+                } else {
+                    cambiar = a[j] < a[j + 1];
+                }
+                if (cambiar) {
+                    int aux = a[j];
+                    a[j] = a[j + 1];
+                    a[j + 1] = aux;
+                }
+            }
+        }
+        return a;
+    }
+}`,
+  explain: 'En cada pasada se comparan vecinos (j y j + 1) y se intercambian si están mal; el mayor (o el menor) «sube» al final, por eso el bucle de dentro llega a a.length - 1 - i. El booleano solo cambia la comparación. Como los arrays se pasan por referencia, el array original queda ordenado aunque no se recoja lo que devuelve (última prueba).'
+},
+{
+  id: 'evFibonacciArray', tema: 'arrays', ut: 3, level: 2, title: 'Fibonacci en un array', origen: 'EVAGD · Act 3.0 y Actividad UT3.1 Fibonacci (versión con array)',
+  template: TPL,
+  statement: 'Escribe la función <code>static int[] fibonacci(int n)</code>, que devuelve un array con los <code>n</code> primeros términos de la serie de Fibonacci (0, 1, 1, 2, 3, 5, 8…): cada término es la suma de los dos anteriores, guardados en el propio array. Con <code>n = 1</code> devuelve <code>{0}</code>; con <code>n = 0</code>, un array vacío.',
+  note: NOTA,
+  tests: [
+    { driver: drv(vec('Ejercicio.fibonacci(8)')), check: tiene('[0, 1, 1, 2, 3, 5, 8, 13]') },
+    { driver: drv(vec('Ejercicio.fibonacci(1)')), check: tiene('[0]') },
+    { driver: drv(vec('Ejercicio.fibonacci(2)')), check: tiene('[0, 1]') },
+    { driver: drv(vec('Ejercicio.fibonacci(0)')), check: tiene('[]') },
+    { driver: drv('int[] f = Ejercicio.fibonacci(20);', 'System.out.println("n=" + f.length + " ultimo=" + f[19]);'), check: tiene('n=20 ultimo=4181') }
+  ],
+  req: [
+    ['Es la función int[] fibonacci(int)', A => A.method('fibonacci', { params: ['int'], ret: 'int[]' }) >= 1],
+    ['Crea el array con new int[n]', A => A.has('newArray') >= 1],
+    ['Cada término sale de los dos anteriores del array (f[i - 1] + f[i - 2])', A => A.text(/\[\s*\w+\s*-\s*1\s*\]\s*\+\s*\w+\s*\[\s*\w+\s*-\s*2\s*\]|\[\s*\w+\s*-\s*2\s*\]\s*\+\s*\w+\s*\[\s*\w+\s*-\s*1\s*\]/)]
+  ],
+  ref: `import java.util.Arrays;
+
+public class Ejercicio {
+
+    public static void main(String[] args) {
+        System.out.println(Arrays.toString(fibonacci(8)));
+    }
+
+    public static int[] fibonacci(int n) {
+        int[] f = new int[n];
+        for (int i = 0; i < n; i++) {
+            if (i < 2) {
+                f[i] = i;
+            } else {
+                f[i] = f[i - 1] + f[i - 2];
+            }
+        }
+        return f;
+    }
+}`,
+  explain: 'Con array no hacen falta las variables «anterior» y «actual»: f[i - 1] y f[i - 2] ya están guardados. Los dos primeros (0 y 1) se ponen a mano; hacerlo dentro del bucle con if evita salirse del array cuando n vale 0 o 1.'
+},
+{
+  id: 'evMatrizNum', tema: 'arrays', ut: 3, level: 1, title: 'Array num de 3 × 6 (UT3.7)', origen: 'EVAGD · Actividad UT3.7 Array multidimensionales',
+  template: TPL,
+  statement: 'Escribe dos funciones:<br>• <code>static int[][] crearNum()</code>: crea una matriz de enteros de <b>3 filas y 6 columnas</b> llamada <code>num</code>, asigna estos valores (las casillas vacías se quedan a 0) y la devuelve:<br><code>Fila 0: [0][0]=0, [0][1]=30, [0][2]=2, [0][5]=5</code><br><code>Fila 1: [1][0]=75, [1][4]=0</code><br><code>Fila 2: [2][2]=-2, [2][3]=9, [2][5]=11</code><br>• <code>static void mostrarTabla(int[][] num)</code>: muestra la matriz en forma de tabla, una fila por línea y los números separados por un tabulador.',
+  note: NOTA,
+  tests: [
+    { driver: drv(deep('Ejercicio.crearNum()')), check: tiene('[[0, 30, 2, 0, 0, 5], [75, 0, 0, 0, 0, 0], [0, 0, -2, 9, 0, 11]]') },
+    { driver: drv('int[][] n = Ejercicio.crearNum();', 'System.out.println("filas=" + n.length + " columnas=" + n[0].length);'), check: tiene('filas=3 columnas=6') },
+    { driver: drv('Ejercicio.mostrarTabla(Ejercicio.crearNum());'), check: out => { const l = out.trim().split('\n').map(x => x.trim().split(/\s+/).join(' ')); return ['0 30 2 0 0 5', '75 0 0 0 0 0', '0 0 -2 9 0 11'].filter((v, i) => l[i] === v).length / 3; } },
+    { driver: drv('int[][] m = {{1, 2}, {3, 4}};', 'Ejercicio.mostrarTabla(m);'), check: out => { const l = out.trim().split('\n').map(x => x.trim().split(/\s+/).join(' ')); return (l[0] === '1 2') * 0.5 + (l[1] === '3 4') * 0.5; } }
+  ],
+  req: [
+    ['Son las funciones int[][] crearNum() y void mostrarTabla(int[][])', A => A.method('crearNum', { params: [], ret: 'int[][]' }) >= 1 && A.method('mostrarTabla', { params: ['int[][]'], ret: 'void' }) >= 1],
+    ['Crea la matriz con new int[3][6]', A => A.text(/new\s+int\s*\[\s*3\s*\]\s*\[\s*6\s*\]/)],
+    ['Muestra la tabla con dos bucles anidados', A => A.has('loop') >= 2]
+  ],
+  ref: `public class Ejercicio {
+
+    public static void main(String[] args) {
+        mostrarTabla(crearNum());
+    }
+
+    public static int[][] crearNum() {
+        int[][] num = new int[3][6];
+        num[0][0] = 0;
+        num[0][1] = 30;
+        num[0][2] = 2;
+        num[0][5] = 5;
+        num[1][0] = 75;
+        num[1][4] = 0;
+        num[2][2] = -2;
+        num[2][3] = 9;
+        num[2][5] = 11;
+        return num;
+    }
+
+    public static void mostrarTabla(int[][] num) {
+        for (int i = 0; i < num.length; i++) {
+            for (int j = 0; j < num[i].length; j++) {
+                System.out.print(num[i][j] + "\\t");
+            }
+            System.out.println();
+        }
+    }
+}`,
+  explain: 'new int[3][6] crea 3 filas de 6 columnas llenas de ceros, así que solo hay que asignar las casillas con valor (asignar 0 no cambia nada, pero no está mal). El primer índice es la fila y el segundo la columna. "\\t" es el tabulador que alinea la tabla.'
 }
 );
 })(typeof window !== 'undefined' ? (window.CE = window.CE || {}) : (globalThis.CE = globalThis.CE || {}));
@@ -10407,6 +10760,114 @@ public class Ejercicio {
     }
 }`,
   explain: 'Con un solo bucle se mira a la vez la fila i (t[i][0], t[i][1], t[i][2]) y la columna i (t[0][i], t[1][i], t[2][i]). Las diagonales son siempre las mismas posiciones y se comprueban fuera. Los char se comparan con ==, no con equals.'
+},
+{
+  id: 'matSumaTotal', tema: 'arrays', ut: 3, level: 1, title: 'Suma de todos los elementos', origen: ORIGEN,
+  template: TPL,
+  statement: 'Escribe la función <code>static int sumaTotal(int[][] m)</code>, que <b>devuelve</b> la suma de todos los números de la matriz. No muestra nada: solo hace <code>return</code> del resultado.',
+  note: NOTA,
+  tests: [
+    { driver: drv('int[][] m = {{1, 2, 3}, {4, 5, 6}};', 'System.out.println("suma=" + Ejercicio.sumaTotal(m));'), out: ['suma', 21] },
+    { driver: drv('int[][] m = {{10}};', 'System.out.println("suma=" + Ejercicio.sumaTotal(m));'), out: ['suma', 10] },
+    { driver: drv('int[][] m = {{-2, 2}, {5, -5}, {0, 7}};', 'System.out.println("suma=" + Ejercicio.sumaTotal(m));'), out: ['suma', 7] },
+    { driver: drv('int[][] m = {{1, 1}, {1, 1, 1}, {1}};', 'System.out.println("suma=" + Ejercicio.sumaTotal(m));'), out: ['suma', 6] }
+  ],
+  req: [
+    ['Es la función int sumaTotal(int[][])', A => A.method('sumaTotal', { params: ['int[][]'], ret: 'int' }) >= 1],
+    ['Recorre la matriz con dos bucles anidados', A => A.has('loop') >= 2],
+    ['Acumula en una variable y la devuelve', A => A.op('+=') >= 1 || A.text(/=\s*\w+\s*\+\s*\w+\s*\[/)]
+  ],
+  ref: `public class Ejercicio {
+
+    public static void main(String[] args) {
+        int[][] m = {{1, 2, 3}, {4, 5, 6}};
+        System.out.println(sumaTotal(m));
+    }
+
+    public static int sumaTotal(int[][] m) {
+        int suma = 0;
+        for (int i = 0; i < m.length; i++) {
+            for (int j = 0; j < m[i].length; j++) {
+                suma += m[i][j];
+            }
+        }
+        return suma;
+    }
+}`,
+  explain: 'La suma empieza en 0 antes de los bucles y se devuelve después de los dos. Usar m[i].length (y no m[0].length) hace que funcione también con filas de distinta longitud, como en la última prueba.'
+},
+{
+  id: 'matContarPares', tema: 'arrays', ut: 3, level: 1, title: 'Contar pares en una matriz', origen: ORIGEN,
+  template: TPL,
+  statement: 'Escribe la función <code>static int contarPares(int[][] m)</code>, que <b>devuelve</b> cuántos números pares hay en la matriz (el 0 cuenta como par).',
+  note: NOTA,
+  tests: [
+    { driver: drv('int[][] m = {{1, 2, 3}, {4, 5, 6}};', 'System.out.println("pares=" + Ejercicio.contarPares(m));'), out: ['pares', 3] },
+    { driver: drv('int[][] m = {{1, 3}, {5, 7}};', 'System.out.println("pares=" + Ejercicio.contarPares(m));'), out: ['pares', 0] },
+    { driver: drv('int[][] m = {{0, 2, 4, 6}};', 'System.out.println("pares=" + Ejercicio.contarPares(m));'), out: ['pares', 4] },
+    { driver: drv('int[][] m = {{-4, -3}, {8, 9}, {10, 11}};', 'System.out.println("pares=" + Ejercicio.contarPares(m));'), out: ['pares', 3] }
+  ],
+  req: [
+    ['Es la función int contarPares(int[][])', A => A.method('contarPares', { params: ['int[][]'], ret: 'int' }) >= 1],
+    ['Recorre la matriz con dos bucles anidados', A => A.has('loop') >= 2],
+    ['Comprueba si es par con el resto (% 2)', A => A.text(/%\s*2/)]
+  ],
+  ref: `public class Ejercicio {
+
+    public static void main(String[] args) {
+        int[][] m = {{1, 2, 3}, {4, 5, 6}};
+        System.out.println(contarPares(m));
+    }
+
+    public static int contarPares(int[][] m) {
+        int pares = 0;
+        for (int i = 0; i < m.length; i++) {
+            for (int j = 0; j < m[i].length; j++) {
+                if (m[i][j] % 2 == 0) {
+                    pares++;
+                }
+            }
+        }
+        return pares;
+    }
+}`,
+  explain: 'Un número es par si m[i][j] % 2 == 0. Con negativos, en Java -3 % 2 da -1, por eso se compara con 0 y no con «== 1» para los impares. El contador empieza en 0 fuera de los bucles.'
+},
+{
+  id: 'matTablaMultiplicar', tema: 'arrays', ut: 3, level: 1, title: 'Crear la tabla de multiplicar', origen: ORIGEN,
+  template: TPL,
+  statement: 'Escribe la función <code>static int[][] tablaMultiplicar(int n)</code>, que crea y <b>devuelve</b> una matriz de <code>n</code> filas y <code>n</code> columnas en la que la posición <code>[i][j]</code> vale <code>(i + 1) * (j + 1)</code>. Para n = 3 devuelve <code>{{1, 2, 3}, {2, 4, 6}, {3, 6, 9}}</code>.',
+  note: NOTA,
+  tests: [
+    { driver: drv(deep('Ejercicio.tablaMultiplicar(3)')), check: tiene('[[1, 2, 3], [2, 4, 6], [3, 6, 9]]'), out: [] },
+    { driver: drv(deep('Ejercicio.tablaMultiplicar(1)')), check: tiene('[[1]]'), out: [] },
+    { driver: drv(deep('Ejercicio.tablaMultiplicar(2)')), check: tiene('[[1, 2], [2, 4]]'), out: [] },
+    { driver: drv('int[][] t = Ejercicio.tablaMultiplicar(5);', 'System.out.println("filas=" + t.length + " columnas=" + t[0].length + " ultimo=" + t[4][4]);'), out: ['filas', 5, 'columnas', 5, 'ultimo', 25] }
+  ],
+  req: [
+    ['Es la función int[][] tablaMultiplicar(int)', A => A.method('tablaMultiplicar', { params: ['int'], ret: 'int[][]' }) >= 1],
+    ['Crea la matriz con new int[n][n]', A => A.has('newArray') >= 1],
+    ['La rellena con dos bucles anidados', A => A.has('loop') >= 2]
+  ],
+  ref: `import java.util.Arrays;
+
+public class Ejercicio {
+
+    public static void main(String[] args) {
+        System.out.println(Arrays.deepToString(tablaMultiplicar(3)));
+    }
+
+    public static int[][] tablaMultiplicar(int n) {
+        int[][] t = new int[n][n];
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                t[i][j] = (i + 1) * (j + 1);
+            }
+        }
+        return t;
+    }
+}`,
+  explain: 'new int[n][n] crea la matriz llena de ceros; los bucles van de 0 a n - 1, por eso se suma 1 a i y a j para que la tabla empiece en 1. Arrays.deepToString muestra una matriz entera (Arrays.toString solo sirve para arrays de una dimensión).'
 }
 );
 })(typeof window !== 'undefined' ? (window.CE = window.CE || {}) : (globalThis.CE = globalThis.CE || {}));
@@ -11929,7 +12390,7 @@ CE.REAL = {
 })(typeof window !== 'undefined' ? (window.CE = window.CE || {}) : (globalThis.CE = globalThis.CE || {}));
 
 var SOLO_UT3 = /^(EVAGD|Nueva · matrices)/;
-CE.VAR = {"ut":"UT2","key":"concep-examen-ut2-v1","desc":"ejercicios de Java sin clases ni objetos: condicionales, bucles, funciones, texto y arrays, de tus prácticas y preguntas nuevas del mismo nivel.","maxTema":null};
+CE.VAR = {"ut":"UT2","key":"concep-examen-ut2-v1","desc":"ejercicios de Java sin clases ni objetos: condicionales, bucles, funciones, texto y arrays, de tus prácticas y preguntas nuevas del mismo nivel.","maxTema":null,"unaMatriz":null};
 CE.BANK_TODO = CE.BANK;
 CE.BANK = CE.BANK.filter(q => q.tema !== 'poo' && !SOLO_UT3.test(q.origen));
 
@@ -12856,16 +13317,26 @@ function bankList(filter) {
   return out.join('') || '<div class="empty">No hay ejercicios con ese texto.</div>';
 }
 function pickQuestions(n, temas) {
-  const pool = CE.BANK.filter(q => temas.includes(q.tema) && D.settings.uts.includes(utOf(q)));
-  let groups = temas.map(t => shuffle(pool.filter(q => q.tema === t)).sort((a, b) => ((statOf(a.id) || {}).n || 0) - ((statOf(b.id) || {}).n || 0)));
-  // Máximo de preguntas de un tema por examen según la variante (UT3: como mucho una de clases y objetos,
-  // y solo en la mitad de los exámenes, salvo que no haya más temas elegidos)
+  let pool = CE.BANK.filter(q => temas.includes(q.tema) && D.settings.uts.includes(utOf(q)));
+  const menosHechas = (a, b) => ((statOf(a.id) || {}).n || 0) - ((statOf(b.id) || {}).n || 0);
+  // UT3: cada examen lleva exactamente una matriz sencilla (nivel <= nivelMax); el resto sale sin matrices
+  const picked = [];
+  const UM = CE.VAR.unaMatriz;
+  if (UM) {
+    const esMatriz = q => /\[\]\s*\[\]/.test(q.ref || '');  // trabaja con int[][] (matrices de EVAGD y de bank-ut3-matrices)
+    const mats = shuffle(pool.filter(q => esMatriz(q) && q.level <= UM.nivelMax)).sort(menosHechas);
+    pool = pool.filter(q => !esMatriz(q));
+    if (mats.length && n > 0) picked.push(mats[0]);
+  }
+  let groups = temas.map(t => shuffle(pool.filter(q => q.tema === t)).sort(menosHechas));
+  // Máximo de preguntas de un tema por examen según la variante (si un tema solo entra poco),
+  // y solo en la mitad de los exámenes, salvo que no haya más temas elegidos
   const maxT = CE.VAR.maxTema || {};
   const hayOtros = i => groups.some((g, j) => j !== i && maxT[temas[j]] == null && g.length);
   groups = groups.map((g, i) => maxT[temas[i]] == null ? g : g.slice(0, hayOtros(i) && Math.random() < 0.5 ? 0 : maxT[temas[i]]));
-  const picked = [];
   let gi = Math.floor(Math.random() * groups.length);
-  while (picked.length < Math.min(n, pool.length)) {
+  const total = Math.min(n, pool.length + picked.length);
+  while (picked.length < total) {
     const g = groups[gi % groups.length];
     if (g.length) picked.push(g.shift());
     gi++;
