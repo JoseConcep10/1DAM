@@ -448,8 +448,8 @@ const ASIGNATURAS = [
         repasos: [{ ruta: '../../../aprendizajeAutonomo/examen-UT2-repaso-v2.pdf', nota: 'con chuleta de Java' }] },
       { id: 'ut3', titulo: 'Java: funciones con arrays, matrices y texto', unidades: 'UT3',
         descripcion: 'Funciones con arrays y texto, sin objetos. Cada examen lleva una pregunta sencilla de arrays bidimensionales.',
-        creador: { ruta: '../CrearPrograma/creadorExamenU3_Programación/creadorExamenU3.html', nota: '68 ejercicios (todo lo de UT3 en EVAGD y 14 de matrices), examen en papel, fallos' },
-        repasos: [{ ruta: '../../../aprendizajeAutonomo/examen-UT3-repaso.pdf', nota: 'preguntas probables, teoría, leer código y chuleta' }] }
+        creador: { ruta: '../CrearPrograma/creadorExamenU3_Programación/creadorExamenU3.html', nota: '71 ejercicios (todo lo de UT3 en EVAGD y matrices), examen en papel, fallos' },
+        repasos: [{ ruta: '../CrearPrograma/creadorExamenU3_Programación/examen-real.html', titulo: 'Examen real · tercer examen', nota: '5 ejercicios, 10 puntos, tal como se hizo en clase' }, { ruta: '../../../aprendizajeAutonomo/examen-UT3-repaso.pdf', nota: 'preguntas probables, teoría, leer código y chuleta' }] }
     ]
   },
   {
@@ -557,7 +557,7 @@ function vistaAsignatura(a) {
   const creadores = [], resumenes = [];
   a.examenes.forEach((e, i) => {
     if (e.creador) creadores.push(item(e, i, '#/' + a.id + '/' + e.id + '/creador', IC.play, nombreDoc(e, 'creador'), e.creador.nota, true));
-    (e.repasos || []).forEach((p, j) => resumenes.push(item(e, i, '#/' + a.id + '/' + e.id + '/repaso/' + j, IC.doc, nombreDoc(e, 'repaso'), p.nota, false)));
+    (e.repasos || []).forEach((p, j) => resumenes.push(item(e, i, '#/' + a.id + '/' + e.id + '/repaso/' + j, IC.doc, p.titulo || nombreDoc(e, 'repaso'), p.nota, false)));
   });
   const vacio = (tit, txt) => '<div class="vacio"><div class="ico">' + IC.vacio + '</div><h3>' + tit + '</h3><p>' + txt + '</p></div>';
   const columna = (id, ico, tit, items, vac) =>

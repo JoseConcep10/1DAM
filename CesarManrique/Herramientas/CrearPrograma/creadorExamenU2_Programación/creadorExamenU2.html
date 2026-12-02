@@ -14486,7 +14486,7 @@ async function paintResultFotos(root) {
 
 /* ============================ arranque ============================ */
 applyTheme();
-go('home');
+go(new URLSearchParams(location.search).get('real') ? 'real' : 'home', 1); // ?real=1 abre directamente el examen real (enlace desde el menú)
 CE.app = { go, get D() { return D; }, get W() { return W; } };
 })(window.CE);
 
