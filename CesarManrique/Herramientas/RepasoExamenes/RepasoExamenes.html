@@ -580,7 +580,7 @@ function vistaVisor(a, e, tipo, j) {
   const doc = tipo === 'creador' ? e.creador : (e.repasos || [])[j];
   if (!doc) return vistaAsignatura(a);
   // Los creadores reciben el tema del menú para que no salga uno claro encima de otro oscuro
-  const src = ruta(doc.ruta) + (tipo === 'creador' ? '?tema=' + tema : ''), nombre = nombreDoc(e, tipo);
+  const src = ruta(doc.ruta) + (tipo === 'creador' ? '?tema=' + tema : ''), nombre = doc.titulo || nombreDoc(e, tipo);
   // Solo una franja fina: volver y asignaturas. La barra con el logotipo es la del propio creador.
   mount('<div class="visor"><nav class="franja" aria-label="Menú de repaso"><a class="btn btn--ghost btn--sm" href="#/' + a.id + '" aria-label="Volver a ' + esc(a.nombre) + '">' + IC.back + '<span class="txt">Volver</span></a>' +
     pestanas(a.id) + '<a class="btn btn--ghost btn--sm icon-btn" href="' + src + '" target="_blank" rel="noopener" aria-label="Abrir aparte" title="Abrir en una pestaña aparte">' + IC.ext + '</a></nav>' +
