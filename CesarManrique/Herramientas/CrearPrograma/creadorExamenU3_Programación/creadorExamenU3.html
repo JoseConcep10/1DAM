@@ -9624,6 +9624,270 @@ public class Ejercicio {
 })(typeof window !== 'undefined' ? (window.CE = window.CE || {}) : (globalThis.CE = globalThis.CE || {}));
 
 /* =====================================================================
+   Banco · ejercicio 3 del TERCER EXAMEN REAL (UT3, clase)
+   Array aleatorio de 0 a 10, ordenado con burbuja; mayor, menor, media y mediana.
+   Origen «Examen real 3 · ejercicio 3»: solo sale en el creador de UT3 (build.js).
+   Las pruebas usan valores fijos (rand) porque el resultado depende del azar.
+   ===================================================================== */
+(function (CE) {
+'use strict';
+
+const drv = llamada => 'class PruebaExamen {\n    public static void main(String[] args) {\n        ' + llamada + '\n    }\n}';
+
+/* Valores 0-10 a partir de los números que devuelve Math.random() (u = (k + 0.5) / 11 da k) */
+const azar = ks => ks.map(k => (k + 0.5) / 11);
+
+CE.BANK.push(
+{
+  id: 'real3ArrayBurbuja', tema: 'arrays', ut: 3, level: 2, title: 'Array aleatorio ordenado con burbuja: mayor, menor, media y mediana', origen: 'Examen real 3 · ejercicio 3 (array aleatorio y burbuja)',
+  note: 'Como en el examen, solo hace falta la función: la prueba la llama directamente y el main puede estar vacío. El array tiene 10 elementos.',
+  statement: 'Escribe la función <code>static void ejercicio3()</code>. Crea un array de 10 enteros aleatorios entre 0 y 10 (ambos incluidos) con <code>Math.random()</code>, ordénalo de menor a mayor con el <b>algoritmo de la burbuja</b> e imprime:<br>• el mayor;<br>• el menor;<br>• la media;<br>• la mediana.<br>Antes de los datos, imprime el array ya ordenado en una línea («Ordenado: …»).',
+  tests: [
+    { driver: drv('Ejercicio.ejercicio3();'), rand: azar([7, 2, 9, 2, 5, 0, 10, 3, 8, 5]), out: ['mayor', 10, 'menor', 0, 'media', '~5[.,]1', 'mediana', '~5([.,]0)?'] },
+    { driver: drv('Ejercicio.ejercicio3();'), rand: azar([4, 4, 4, 4, 4, 4, 4, 4, 4, 4]), out: ['mayor', 4, 'menor', 4, 'media', 4, 'mediana', '~4([.,]0)?'] },
+    { driver: drv('Ejercicio.ejercicio3();'), rand: azar([1, 9, 0, 3, 6, 2, 8, 4, 7, 10]), out: ['mayor', 10, 'menor', 0, 'media', '~5([.,]0)?', 'mediana', '~5([.,]0)?'] }
+  ],
+  req: [
+    ['Genera el array con Math.random()', A => A.calls_('random') >= 1],
+    ['Ordena con burbuja: bucles anidados y un intercambio', A => A.has('loop') >= 2 && A.has('if') >= 1],
+    ['Calcula la media y la mediana', A => A.has('loop') >= 2]
+  ],
+  ref: `public class Ejercicio {
+
+    public static void main(String[] args) {
+        ejercicio3();
+    }
+
+    public static void ejercicio3() {
+        int[] v = new int[10];
+        for (int i = 0; i < v.length; i++) {
+            v[i] = (int) (Math.random() * 11);
+        }
+        for (int i = 0; i < v.length - 1; i++) {
+            for (int j = 0; j < v.length - 1 - i; j++) {
+                if (v[j] > v[j + 1]) {
+                    int aux = v[j];
+                    v[j] = v[j + 1];
+                    v[j + 1] = aux;
+                }
+            }
+        }
+        System.out.print("Ordenado:");
+        for (int x : v) {
+            System.out.print(" " + x);
+        }
+        System.out.println();
+        int suma = 0;
+        for (int x : v) {
+            suma += x;
+        }
+        double media = (double) suma / v.length;
+        double mediana = v.length % 2 == 0 ? (v[v.length / 2 - 1] + v[v.length / 2]) / 2.0 : v[v.length / 2];
+        System.out.println("Mayor: " + v[v.length - 1]);
+        System.out.println("Menor: " + v[0]);
+        System.out.println("Media: " + media);
+        System.out.println("Mediana: " + mediana);
+    }
+}`
+}
+);
+})(typeof window !== 'undefined' ? (window.CE = window.CE || {}) : (globalThis.CE = globalThis.CE || {}));
+
+/* =====================================================================
+   Banco · ejercicio 4 del TERCER EXAMEN REAL (UT3, clase)
+   ejercicio4(String texto, char letra): cifrar (a2 e3 i1 o0 u4, sin tildes), descifrar,
+   contar una letra y poner en mayúscula la primera y la última letra de cada palabra.
+   Origen «Examen real 3 · ejercicio 4»: solo sale en el creador de UT3 (build.js).
+   ===================================================================== */
+(function (CE) {
+'use strict';
+
+const drv = llamada => 'class PruebaExamen {\n    public static void main(String[] args) {\n        ' + llamada + '\n    }\n}';
+
+CE.BANK.push(
+{
+  id: 'real3CifradoTexto', tema: 'texto', ut: 3, level: 2, title: 'Cifrado, descifrado, repeticiones y mayúsculas en los extremos', origen: 'Examen real 3 · ejercicio 4 (cifrado y texto)',
+  note: 'Como en el examen, solo hace falta la función: la prueba la llama directamente y el main puede estar vacío. Las tildes no cuentan para el cifrado: la ó de «Canción» se cifra como 0 y al descifrar sale o.',
+  statement: 'Escribe la función <code>static void ejercicio4(String texto, char letra)</code> que:<br>• cifra el texto cambiando <code>a</code> por <code>2</code>, <code>e</code> por <code>3</code>, <code>i</code> por <code>1</code>, <code>o</code> por <code>0</code> y <code>u</code> por <code>4</code> (las tildes no cuentan: <code>á</code> se cifra como <code>a</code>), y muestra el texto cifrado;<br>• descifra ese texto y muestra el resultado;<br>• dice cuántas veces aparece la letra <code>letra</code>;<br>• muestra el texto con la primera y la última letra de cada palabra en mayúscula.<br>Formato: «Cifrado: …», «Descifrado: …», «La letra x aparece N veces» y «Con mayúsculas en primera y última: …».',
+  tests: [
+    { driver: drv('Ejercicio.ejercicio4("Hola mundo", \'o\');'), out: ['Cifrado:', 'H0l2 m4nd0', 'Descifrado:', 'Hola mundo', 'aparece', 2, 'veces', 'HolA MundO'] },
+    { driver: drv('Ejercicio.ejercicio4("Canción de Programación", \'a\');'), out: ['Cifrado:', 'C2nc10n d3 Pr0gr2m2c10n', 'Descifrado:', 'Cancion de Programacion', 'aparece', 3, 'veces', 'CancióN DE ProgramacióN'] },
+    { driver: drv('Ejercicio.ejercicio4("Sí", \'x\');'), out: ['Cifrado:', 'S1', 'Descifrado:', 'Si', 'aparece', 0, 'veces', 'SÍ'] }
+  ],
+  req: [
+    ['Es la función ejercicio4(String, char)', A => A.method('ejercicio4', { params: ['String', 'char'] }) >= 1],
+    ['Cambia las vocales con switch o con if', A => A.has('switch') + A.has('switchExpr') + A.has('if') >= 1],
+    ['Recorre el texto con un bucle', A => A.has('loop') >= 1]
+  ],
+  ref: `public class Ejercicio {
+
+    public static void main(String[] args) {
+        ejercicio4("Hola mundo", 'o');
+    }
+
+    public static void ejercicio4(String texto, char letra) {
+        String cifrado = cifrar(texto);
+        System.out.println("Cifrado: " + cifrado);
+        System.out.println("Descifrado: " + descifrar(cifrado));
+        System.out.println("La letra " + letra + " aparece " + contar(texto, letra) + " veces");
+        System.out.println("Con mayúsculas en primera y última: " + mayusculasExtremos(texto));
+    }
+
+    static char sinTilde(char c) {
+        String con = "áéíóúÁÉÍÓÚ";
+        String sin = "aeiouAEIOU";
+        int pos = con.indexOf(c);
+        return pos >= 0 ? sin.charAt(pos) : c;
+    }
+
+    static String cifrar(String texto) {
+        StringBuilder res = new StringBuilder();
+        for (char c : texto.toCharArray()) {
+            switch (Character.toLowerCase(sinTilde(c))) {
+                case 'a' -> res.append('2');
+                case 'e' -> res.append('3');
+                case 'i' -> res.append('1');
+                case 'o' -> res.append('0');
+                case 'u' -> res.append('4');
+                default -> res.append(c);
+            }
+        }
+        return res.toString();
+    }
+
+    static String descifrar(String cifrado) {
+        StringBuilder res = new StringBuilder();
+        for (char c : cifrado.toCharArray()) {
+            switch (c) {
+                case '2' -> res.append('a');
+                case '3' -> res.append('e');
+                case '1' -> res.append('i');
+                case '0' -> res.append('o');
+                case '4' -> res.append('u');
+                default -> res.append(c);
+            }
+        }
+        return res.toString();
+    }
+
+    static int contar(String texto, char letra) {
+        int n = 0;
+        for (char c : texto.toLowerCase().toCharArray()) {
+            if (c == Character.toLowerCase(letra)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    static String mayusculasExtremos(String texto) {
+        String[] palabras = texto.split(" ");
+        StringBuilder res = new StringBuilder();
+        for (int i = 0; i < palabras.length; i++) {
+            String p = palabras[i];
+            if (i > 0) {
+                res.append(" ");
+            }
+            if (p.length() == 1) {
+                res.append(p.toUpperCase());
+            } else if (p.length() > 1) {
+                res.append(p.substring(0, 1).toUpperCase())
+                   .append(p.substring(1, p.length() - 1))
+                   .append(p.substring(p.length() - 1).toUpperCase());
+            }
+        }
+        return res.toString();
+    }
+}`
+}
+);
+})(typeof window !== 'undefined' ? (window.CE = window.CE || {}) : (globalThis.CE = globalThis.CE || {}));
+
+/* =====================================================================
+   Banco · ejercicio del TERCER EXAMEN REAL (UT3, clase)
+   Ejercicio 2 (2 puntos): pintarValores con una matriz cuadrada.
+   El 1 es teoría (examen-real-3.js, apartado «Examen real» de UT3).
+   Origen «Examen real 3 …»: solo sale en el creador de UT3 (build.js).
+   ===================================================================== */
+(function (CE) {
+'use strict';
+
+const drv = llamada => 'class PruebaExamen {\n    public static void main(String[] args) {\n        ' + llamada + '\n    }\n}';
+
+/* Dibujo exacto línea a línea (sin contar espacios al final de cada línea) */
+const dibujo = exp => out => {
+  const lines = out.split('\n').map(l => l.replace(/[ \t\r]+$/, ''));
+  while (lines.length && lines[0] === '') lines.shift();
+  while (lines.length && lines[lines.length - 1] === '') lines.pop();
+  const n = Math.max(lines.length, exp.length);
+  if (!n) return 0;
+  let s = 0;
+  for (let i = 0; i < exp.length; i++) {
+    const l = lines[i];
+    if (l === undefined) continue;
+    if (l === exp[i]) s += 1;
+    else if (l.replace(/\s+/g, '') === exp[i].replace(/\s+/g, '')) s += 0.5;
+  }
+  return s / n;
+};
+
+/* Líneas que deben salir: diagonal [*]; el resto [fila,columna] con los índices de la casilla (desde 0), a ambos lados */
+const matriz = n => {
+  const lineas = [];
+  for (let fila = 0; fila < n; fila++) {
+    let s = '';
+    for (let col = 0; col < n; col++) s += fila === col ? '[*]' : '[' + fila + ',' + col + ']';
+    lineas.push(s);
+  }
+  return lineas;
+};
+
+CE.BANK.push(
+{
+  id: 'real3PintarValoresMatriz', tema: 'bucles', ut: 3, level: 2, title: 'pintarValores: matriz con diagonal [*]', origen: 'Examen real 3 · ejercicio 2 (2 puntos)',
+  note: 'En el examen solo se escribía la función: la prueba la llama directamente y el main puede estar vacío.',
+  statement: 'Escribe la función <code>static void pintarValores(int n)</code>. Con <code>n</code> crea una <b>matriz cuadrada</b> de <code>n</code> por <code>n</code> y dibújala:<br>• en la <b>diagonal</b> (fila igual a columna) pon <code>[*]</code>;<br>• en el resto de casillas, tanto por encima como por debajo de la diagonal, pon <code>[fila,columna]</code> con los índices de esa casilla (desde 0).<br>Cada fila de la matriz se imprime en una línea. Ejemplo con n = 2: <code>[*][0,1]</code> y <code>[1,0][*]</code>.',
+  tests: [
+    { driver: drv('Ejercicio.pintarValores(4);'), check: dibujo(matriz(4)), out: [] },
+    { driver: drv('Ejercicio.pintarValores(3);'), check: dibujo(matriz(3)), out: [] },
+    { driver: drv('Ejercicio.pintarValores(1);'), check: dibujo(matriz(1)), out: [] },
+    { driver: drv('Ejercicio.pintarValores(2);'), check: dibujo(matriz(2)), out: [] },
+    { driver: drv('Ejercicio.pintarValores(5);'), check: dibujo(matriz(5)), out: [] }
+  ],
+  req: [
+    ['Es la función pintarValores(int)', A => A.method('pintarValores', { params: ['int'] }) >= 1],
+    ['Recorre la matriz con bucles anidados', A => A.has('loop') >= 2 || (A.has('loop') >= 1 && A.calls_('repeat') >= 1)]
+  ],
+  ref: `public class Ejercicio {
+
+    public static void main(String[] args) {
+        pintarValores(4);
+    }
+
+    public static void pintarValores(int n) {
+        String[][] matriz = new String[n][n];
+        for (int fila = 0; fila < n; fila++) {
+            for (int col = 0; col < n; col++) {
+                if (fila == col) {
+                    matriz[fila][col] = "[*]";
+                } else {
+                    matriz[fila][col] = "[" + fila + "," + col + "]";
+                }
+            }
+        }
+        for (int fila = 0; fila < n; fila++) {
+            for (int col = 0; col < n; col++) {
+                System.out.print(matriz[fila][col]);
+            }
+            System.out.println();
+        }
+    }
+}`
+}
+);
+})(typeof window !== 'undefined' ? (window.CE = window.CE || {}) : (globalThis.CE = globalThis.CE || {}));
+
+/* =====================================================================
    Banco · UT3 sacados de EVAGD (Act 3.0 «Java. Repaso» y el temario de
    UT3: métodos que encapsulan arrays). Como en el examen real, se escribe
    solo la función: la prueba la llama con un main propio (PruebaExamen).
@@ -12198,14 +12462,14 @@ class Semaforo {
 })(typeof window !== 'undefined' ? (window.CE = window.CE || {}) : (globalThis.CE = globalThis.CE || {}));
 
 /* =====================================================================
-   Apartado «Examen real»: el examen de UT2–UT3 hecho en clase, resuelto
-   (los enunciados están reconstruidos de memoria por el alumno)
+   Apartado «Examen real» de UT3: el tercer examen hecho en clase (en papel)
+   Solo aparece en el creador de UT3; el de UT2 sigue en examen-real.js
    ===================================================================== */
 (function (CE) {
 'use strict';
 CE.REAL = {
-  title: 'Examen real · UT2–UT3',
-  intro: 'Las cinco preguntas del examen que se hizo en clase (en papel), con la solución de cada una, por qué se resuelve así y lo que conviene revisar. Los enunciados están reconstruidos de memoria. En los ejercicios de programar solo se escribía la función: el main se daba por hecho.',
+  title: 'Examen real · tercer examen',
+  intro: 'Las preguntas que se recuerdan del tercer examen de clase (en papel), con la solución de cada una y por qué se resuelve así. Los enunciados están reconstruidos de memoria. En los ejercicios de programar solo se escribía la función: el main se daba por hecho.',
   total: 10,
   questions: [
     {
@@ -12219,181 +12483,206 @@ CE.REAL = {
       errors: ['Olvidar la estructura secuencial: es la que más se olvida.', 'Contar while, do-while y for como tres estructuras distintas: son tres formas de la misma estructura repetitiva.', 'Confundir el teorema con las partes de un programa (entrada, proceso y salida).', 'En b), decir solo «está prohibido» sin explicar por qué.']
     },
     {
-      n: 2, pts: 2, tipo: 'Bucles · enum', title: 'pintarValores: cuadrado hueco y triángulo',
-      statement: 'Existe un enum Forma con CUADRADO y TRIANGULO (dado por el enunciado, no se escribe). Crea la función pintarValores(Forma forma, int n): si la forma es CUADRADO, dibuja con * el borde de un cuadrado de n por n; si es TRIANGULO, dibuja * debajo ** debajo *** hasta n filas.',
-      given: 'enum Forma { CUADRADO, TRIANGULO }',
-      solution: `public static void pintarValores(Forma forma, int n) {
-    switch (forma) {
-        case CUADRADO:
-            for (int fila = 1; fila <= n; fila++) {
-                for (int col = 1; col <= n; col++) {
-                    if (fila == 1 || fila == n || col == 1 || col == n) {
-                        System.out.print("*");
-                    } else {
-                        System.out.print(" ");
-                    }
-                }
-                System.out.println();
+      n: 2, pts: 2, tipo: 'Bucles · matrices', title: 'pintarValores: matriz cuadrada con diagonal',
+      statement: 'Crea la función pintarValores(int n). Con el número n, crea una matriz cuadrada de n por n y dibújala: en la diagonal (fila igual a columna) pon [*]; en el resto de casillas, tanto por encima como por debajo de la diagonal, pon [fila,columna] con los índices de esa casilla. Cada fila de la matriz se imprime en una línea.',
+      solution: `public static void pintarValores(int n) {
+    String[][] matriz = new String[n][n];
+    for (int fila = 0; fila < n; fila++) {
+        for (int col = 0; col < n; col++) {
+            if (fila == col) {
+                matriz[fila][col] = "[*]";
+            } else {
+                matriz[fila][col] = "[" + fila + "," + col + "]";
             }
-            break;
-        case TRIANGULO:
-            for (int fila = 1; fila <= n; fila++) {
-                for (int col = 1; col <= fila; col++) {
-                    System.out.print("*");
-                }
-                System.out.println();
-            }
-            break;
+        }
+    }
+    for (int fila = 0; fila < n; fila++) {
+        for (int col = 0; col < n; col++) {
+            System.out.print(matriz[fila][col]);
+        }
+        System.out.println();
     }
 }`,
-      example: 'pintarValores(Forma.CUADRADO, 4)\n****\n*  *\n*  *\n****\n\npintarValores(Forma.TRIANGULO, 4)\n*\n**\n***\n****',
-      why: ['Las dos figuras son dos bucles anidados (filas y columnas). Solo cambia el límite del bucle interno y lo que se imprime en cada posición.', 'Cuadrado: un asterisco va en el borde si está en la primera o la última fila o columna (fila == 1 || fila == n || col == 1 || col == n). Dentro se imprime un espacio: si no se imprime nada, los asteriscos de la derecha se pegan a los de la izquierda.', 'Triángulo: cada fila tiene tantos asteriscos como su número, así que el bucle interno llega hasta fila.', 'Dentro de los bucles va print (todo en la misma línea) y al acabar cada fila, println().', 'En el switch, lo habitual es case CUADRADO, sin el nombre del enum. Desde Java 21 también compila case Forma.CUADRADO, pero en Java 17 y anteriores da error, así que lo seguro es ponerlo sin el nombre.', 'Con n = 2 todo es borde y con n = 1 sale un solo asterisco: funcionan sin casos especiales.'],
-      variants: ['if (forma == Forma.CUADRADO) { ... } else { ... }: los enum se comparan con == y aquí sí lleva el nombre del enum.', 'switch con flechas: case CUADRADO -> { ... } no necesita break.', 'Para el triángulo, System.out.println("*".repeat(fila)) en lugar del bucle interno.'],
-      errors: ['Olvidar el break: el cuadrado seguiría y pintaría también el triángulo.', 'Pintar el cuadrado relleno en lugar de solo el borde.', 'No imprimir el espacio del interior del cuadrado.', 'Usar println dentro del bucle interno: cada asterisco saldría en una línea.'],
-      practice: 'realPintarValores'
+      example: 'pintarValores(3)\n[*][0,1][0,2]\n[1,0][*][1,2]\n[2,0][2,1][*]\n\npintarValores(2)\n[*][0,1]\n[1,0][*]',
+      blocks: [
+        { title: 'Idea', text: 'Es una matriz de n por n, así que hacen falta dos bucles anidados que recorran todas las casillas (fila y columna). En cada casilla se decide qué escribir: si fila es igual a columna es la diagonal y se pone [*]; si no, se pone la posición de la casilla, [fila,columna], sea cual sea el lado de la diagonal.' },
+        { title: 'Dos fases', text: 'Primero se rellena la matriz con un doble bucle y después se imprime con otro doble bucle. Dentro de cada fila se usa print() para que las casillas queden en la misma línea, y al acabar la fila se llama a println().' }
+      ],
+      why: ['La matriz es cuadrada: new String[n][n]. Así cada fila tiene n casillas y la diagonal son las casillas con índices iguales.', 'La diagonal se reconoce porque fila == col; es la única condición que hace falta.', 'En el resto de casillas se escribe "[" + fila + "," + col + "]": el primer número es la fila y el segundo la columna de la propia casilla. Por ejemplo, la casilla de la fila 0 y la columna 1 es [0,1], y la de la fila 1 y la columna 0 es [1,0].', 'Los índices empiezan en 0 (fila < n). Si se empieza en 1 los números salen desplazados.', 'Al imprimir, print dentro de la fila y println al acabar la fila.'],
+      variants: ['Sin matriz: dentro del doble bucle se imprime directamente con System.out.print(fila == col ? "[*]" : "[" + fila + "," + col + "]"). Es válido si el enunciado no obliga a crear la matriz.', 'Guardar en la matriz la cadena entera ("[*]", "[0,1]"…) y no el número suelto: así se imprime cada casilla con un solo print.'],
+      errors: ['Escribir [columna,fila] en lugar de [fila,columna]: la casilla de la fila 0 y la columna 1 debe salir [0,1], no [1,0].', 'Usar índices desde 1: la casilla de la primera fila saldría [1,2] en lugar de [0,1].', 'Poner * en lugar de [*] en la diagonal.', 'Imprimir con println dentro del bucle de columnas: cada casilla saldría en una línea distinta.'],
+      practice: 'real3PintarValoresMatriz'
     },
     {
-      n: 3, pts: 2, tipo: 'Arrays · centinela', title: 'ejercicio3: notas con centinela -1 y array de contadores',
-      statement: 'Crea la función void ejercicio3() que pide notas enteras entre 0 y 10 (ambos incluidos) hasta el centinela -1, y cuenta usando un array cuántas veces se introduce un número par, uno impar, un cero o algo fuera del límite. El 0 cuenta solo como cero.',
+      n: 3, pts: 2, tipo: 'Arrays · ordenación', title: 'Array aleatorio ordenado con burbuja: mayor, menor, media y mediana',
+      statement: 'Crea la función ejercicio3(). Crea un array de enteros aleatorios entre 0 y 10 (ambos incluidos) con Math.random() y ordénalo de menor a mayor con el algoritmo de la burbuja. Después di cuál es el mayor, cuál es el menor, cuánto es la media y cuál es la mediana.',
       solution: `public static void ejercicio3() {
-    Scanner sc = new Scanner(System.in);
-    // 0: pares, 1: impares, 2: ceros, 3: fuera de límite
-    int[] contador = new int[4];
-
-    System.out.println("Introduce una nota (-1 para terminar): ");
-    int nota = sc.nextInt();
-    while (nota != -1) {
-        if (nota < 0 || nota > 10) {
-            contador[3]++;
-        } else if (nota == 0) {
-            contador[2]++;
-        } else if (nota % 2 == 0) {
-            contador[0]++;
-        } else {
-            contador[1]++;
-        }
-        System.out.println("Introduce una nota (-1 para terminar): ");
-        nota = sc.nextInt();
+    int[] v = new int[10];
+    for (int i = 0; i < v.length; i++) {
+        v[i] = (int) (Math.random() * 11);
     }
-
-    System.out.println("Pares: " + contador[0]);
-    System.out.println("Impares: " + contador[1]);
-    System.out.println("Ceros: " + contador[2]);
-    System.out.println("Fuera de limite: " + contador[3]);
-}`,
-      example: [4, 7, 0, 10, 11, -5, 3, 0, -1].map(n => 'Introduce una nota (-1 para terminar): \n' + n).join('\n') + '\nPares: 2\nImpares: 2\nCeros: 2\nFuera de limite: 2',
-      why: ['Lectura adelantada: se lee la primera nota antes del while y otra al final de cada vuelta. Así el -1 corta el bucle sin contarse.', 'Un array de 4 posiciones hace de 4 contadores (pares, impares, ceros y fuera de límite): contador[3]++ suma uno a los de fuera.', 'El orden de los if importa: primero lo que está fuera de 0..10 (si no, un 12 contaría como par), después el cero (si no, contaría como par) y por último % 2.', 'El -1 no es «fuera de límite»: es el centinela y no se cuenta.'],
-      variants: ['do-while con un if (nota != -1) dentro para no contar el centinela.', 'Otro orden de las posiciones del array, siempre que se muestre bien cada una.'],
-      errors: ['Leer solo dentro del bucle sin lectura adelantada: el -1 acaba contado como fuera de límite.', 'Comprobar % 2 antes que el cero: el 0 sale como par.', 'Comprobar % 2 antes que el límite: 12 sale como par.', 'Usar cuatro variables sueltas cuando el enunciado pide un array.', 'Crear el array dentro del bucle: se pone a cero en cada vuelta.'],
-      practice: 'realEjercicio3'
-    },
-    {
-      n: 4, pts: 3, tipo: 'Texto', title: 'ejercicio4: palabras, vocales, alternar y palíndromo',
-      statement: 'Crea la función void ejercicio4(String texto) que recibe una frase y muestra cuántas palabras tiene, cuántas vocales, la frase alternando minúsculas y mayúsculas, y si es palíndromo o no. Todo en la misma función y sin tildes en ningún caso.',
-      solution: `public static void ejercicio4(String texto) {
-    texto = texto.toLowerCase();
-    int palabras = 0;
-    int vocales = 0;
-    boolean dentroPalabra = false;
-    boolean mayuscula = false;
-    String letras = "";
-
-    System.out.print("Alternando: ");
-    for (int i = 0; i < texto.length(); i++) {
-        char c = texto.charAt(i);
-
-        if (c != ' ') {
-            if (!dentroPalabra) {
-                palabras++;
-                dentroPalabra = true;
-            }
-            letras += c;
-        } else {
-            dentroPalabra = false;
-        }
-
-        if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') {
-            vocales++;
-        }
-
-        if (mayuscula && c != ' ') {
-            System.out.print(Character.toUpperCase(c));
-            mayuscula = false;
-        } else {
-            System.out.print(c);
-            if (c != ' ') {
-                mayuscula = true;
+    for (int i = 0; i < v.length - 1; i++) {
+        for (int j = 0; j < v.length - 1 - i; j++) {
+            if (v[j] > v[j + 1]) {
+                int aux = v[j];
+                v[j] = v[j + 1];
+                v[j + 1] = aux;
             }
         }
+    }
+    System.out.print("Ordenado:");
+    for (int x : v) {
+        System.out.print(" " + x);
     }
     System.out.println();
-
-    boolean palindromo = true;
-    int izq = 0;
-    int der = letras.length() - 1;
-    while (izq < der && palindromo) {
-        if (letras.charAt(izq) != letras.charAt(der)) {
-            palindromo = false;
-        }
-        izq++;
-        der--;
+    int suma = 0;
+    for (int x : v) {
+        suma += x;
     }
-
-    System.out.println("Palabras: " + palabras);
-    System.out.println("Vocales: " + vocales);
-    if (palindromo) {
-        System.out.println("Es palindromo");
-    } else {
-        System.out.println("No es palindromo");
-    }
+    double media = (double) suma / v.length;
+    double mediana = v.length % 2 == 0 ? (v[v.length / 2 - 1] + v[v.length / 2]) / 2.0 : v[v.length / 2];
+    System.out.println("Mayor: " + v[v.length - 1]);
+    System.out.println("Menor: " + v[0]);
+    System.out.println("Media: " + media);
+    System.out.println("Mediana: " + mediana);
 }`,
-      example: 'ejercicio4("Anita lava la tina")\nAlternando: aNiTa LaVa La TiNa\nPalabras: 4\nVocales: 8\nEs palindromo\n\nejercicio4("Hola mundo desde Java")\nAlternando: hOlA mUnDo DeSdE jAvA\nPalabras: 4\nVocales: 8\nNo es palindromo',
-      why: ['Pasar todo a minúsculas al principio simplifica el resto: las vocales se comparan solo en minúscula, en las posiciones pares basta con imprimir el carácter tal cual y el palíndromo no se ve afectado por las mayúsculas.', 'Palabras sin split: una palabra empieza cuando aparece algo que no es espacio después de un espacio (o al principio). Así cuentan bien los espacios dobles y los de los extremos.', 'Alternar: el boolean mayuscula solo cambia con las letras, así los espacios no descolocan la alternancia entre palabras.', 'Palíndromo: se guardan solo las letras y se comparan desde los dos extremos hacia el centro. Como no hay return, una variable palindromo empieza en true y pasa a false en cuanto dos letras no coinciden.'],
-      tuyo: {
-        what: 'Pasaste toda la frase a minúsculas al principio, imprimiste letra a letra con System.out.print(...) en vez de montar un String, y alternaste con un boolean mayuscula y la condición mayuscula && texto.charAt(i) != \' \'. Es una forma correcta de hacerlo.',
-        check: ['Guardar el resultado: texto = texto.toLowerCase(). Escrito solo como texto.toLowerCase(); no cambia nada, porque los String no se modifican.', 'charAt va con c minúscula: CharAt no compila.', 'Paréntesis: System.out.print(Character.toUpperCase(texto.charAt(i))); lleva tres de cierre.', 'En el else del boolean, poner mayuscula = true solo si el carácter no es un espacio; si no, los espacios cambian el interruptor y la alternancia se descoloca.', 'Un System.out.println() después del bucle de print, para que lo siguiente no salga pegado a la frase.']
-      },
-      variants: ['Un contador de letras (letras % 2) en lugar del boolean.', 'i % 2 con la posición en la frase: cuenta también los espacios («hola mundo» → hOlA MuNdO). Es otra interpretación válida.', 'Montar la frase alternada en un String con += e imprimirla al final.', 'Contar palabras con texto.trim().split("\\\\s+").length (cuidado: con la frase vacía da 1).'],
-      errors: ['texto.toLowerCase(); sin guardar el resultado.', 'Cambiar el boolean también con los espacios.', 'Contar palabras como espacios + 1: falla con espacios dobles o al principio.', 'Comprobar el palíndromo con los espacios incluidos: «Anita lava la tina» saldría que no.', 'Comparar letras con equals: los char se comparan con == o !=.'],
-      practice: 'realEjercicio4'
+      example: 'Ordenado: 0 2 2 3 5 5 7 8 9 10\nMayor: 10\nMenor: 0\nMedia: 5.1\nMediana: 5.0',
+      blocks: [
+        { title: 'Idea', text: 'Son tres partes: generar el array con (int) (Math.random() * 11), ordenarlo con burbuja (dos bucles: en cada pasada se llevan al final los valores mayores, comparando parejas vecinas e intercambiándolas si están al revés) y calcular los datos a partir del array ya ordenado.' },
+        { title: 'Datos a partir del array ordenado', text: 'Mayor: el último elemento (v[v.length - 1]). Menor: el primero (v[0]). Media: suma de todos dividida entre el número de elementos, con cast a double para que no sea división entera. Mediana: el valor del centro; si el número de elementos es par, la media de los dos centrales.' }
+      ],
+      why: ['Math.random() da un valor de 0 a 1 sin incluir el 1: multiplicarlo por 11 y convertirlo a int da de 0 a 10.', 'La burbuja compara v[j] con v[j + 1] y cambia si el primero es mayor. El bucle interno va hasta length - 1 - i porque tras cada pasada el mayor ya está al final.', 'La mediana solo se puede calcular después de ordenar: los valores centrales dependen del orden.', 'La media necesita (double) antes de dividir, si no 51 / 10 daría 5.'],
+      variants: ['Con un bucle while que repite pasadas mientras haya intercambios (burbuja optimizada).', 'Mayor y menor se pueden buscar sin ordenar, pero el enunciado pide ordenar: después de la burbuja salen directamente.'],
+      errors: ['Dividir suma / length con dos int: la media sale redondeada.', 'Calcular la mediana con v[length / 2] en todos los casos: en un número par hay que hacer la media de los dos centrales.', 'Olvidar el intercambio con variable auxiliar: al pisar un valor se pierde.', 'Usar Math.random() * 10 en lugar de * 11: no sale nunca el 10.'],
+      practice: 'real3ArrayBurbuja'
     },
     {
-      n: 5, pts: 2, tipo: 'Leer código', title: 'Qué hace este programa y qué error tiene',
-      statement: 'Explica qué hace la siguiente función y qué error contiene.',
-      given: `public static void ejercicio5() {
-    Scanner sc = new Scanner(System.in);
-    for (int i = 0; i < 3; i++) {
-        char letra = sc.next().charAt(0);
-        switch (letra) {
-            case 'a':
-            case 'e':
-            case 'i':
-            case 'o':
-            case 'u':
-                System.out.println("Es vocal");
-                break;
-            default:
-                System.out.println("Es consonante");
+      n: 4, pts: 3, tipo: 'Texto · cifrado', title: 'Cifrado, descifrado, repeticiones y mayúsculas en los extremos',
+      statement: 'Crea la función ejercicio4(String texto, char letra). Cifra el texto cambiando a por 2, e por 3, i por 1, o por 0 y u por 4 (las tildes no cuentan: á se cifra como a), muestra el texto cifrado, descífralo y muestra el resultado. Dile también cuántas veces aparece la letra que se pasa por parámetro. Y por último muestra el texto con la primera y la última letra de cada palabra en mayúscula.',
+      solution: `public static void ejercicio4(String texto, char letra) {
+    String cifrado = cifrar(texto);
+    System.out.println("Cifrado: " + cifrado);
+    System.out.println("Descifrado: " + descifrar(cifrado));
+    System.out.println("La letra " + letra + " aparece " + contar(texto, letra) + " veces");
+    System.out.println("Con mayúsculas en primera y última: " + mayusculasExtremos(texto));
+}
+
+static char sinTilde(char c) {
+    String con = "áéíóúÁÉÍÓÚ";
+    String sin = "aeiouAEIOU";
+    int pos = con.indexOf(c);
+    return pos >= 0 ? sin.charAt(pos) : c;
+}
+
+static String cifrar(String texto) {
+    StringBuilder res = new StringBuilder();
+    for (char c : texto.toCharArray()) {
+        switch (Character.toLowerCase(sinTilde(c))) {
+            case 'a' -> res.append('2');
+            case 'e' -> res.append('3');
+            case 'i' -> res.append('1');
+            case 'o' -> res.append('0');
+            case 'u' -> res.append('4');
+            default -> res.append(c);
         }
     }
+    return res.toString();
+}
+
+static String descifrar(String cifrado) {
+    StringBuilder res = new StringBuilder();
+    for (char c : cifrado.toCharArray()) {
+        switch (c) {
+            case '2' -> res.append('a');
+            case '3' -> res.append('e');
+            case '1' -> res.append('i');
+            case '0' -> res.append('o');
+            case '4' -> res.append('u');
+            default -> res.append(c);
+        }
+    }
+    return res.toString();
+}
+
+static int contar(String texto, char letra) {
+    int n = 0;
+    for (char c : texto.toLowerCase().toCharArray()) {
+        if (c == Character.toLowerCase(letra)) {
+            n++;
+        }
+    }
+    return n;
+}
+
+static String mayusculasExtremos(String texto) {
+    String[] palabras = texto.split(" ");
+    StringBuilder res = new StringBuilder();
+    for (int i = 0; i < palabras.length; i++) {
+        String p = palabras[i];
+        if (i > 0) {
+            res.append(" ");
+        }
+        if (p.length() == 1) {
+            res.append(p.toUpperCase());
+        } else if (p.length() > 1) {
+            res.append(p.substring(0, 1).toUpperCase())
+               .append(p.substring(1, p.length() - 1))
+               .append(p.substring(p.length() - 1).toUpperCase());
+        }
+    }
+    return res.toString();
 }`,
+      example: 'ejercicio4("Canción de Programación", \'a\')\nCifrado: C2nc10n d3 Pr0gr2m2c10n\nDescifrado: Cancion de Programacion\nLa letra a aparece 3 veces\nCon mayúsculas en primera y última: CancióN DE ProgramacióN',
       blocks: [
-        { title: 'Qué hace', text: 'Repite 3 veces (i = 0, 1 y 2): lee un carácter y dice «Es vocal» si es a, e, i, o o u en minúscula, y «Es consonante» en cualquier otro caso.' },
-        { title: 'Error 1 (el importante, de lógica)', text: 'El default da por consonante todo lo que no es una vocal minúscula:\n\n• un número (7) sale «Es consonante»;\n• un símbolo (?, #) sale «Es consonante»;\n• una vocal en mayúscula (A) también sale «Es consonante», porque \'A\' y \'a\' son caracteres distintos.\n\nArreglo: antes del switch, letra = Character.toLowerCase(letra); y en el default distinguir con Character.isLetter(letra): si es letra, es consonante; si no, «No es una letra».' },
-        { title: 'Error 2 (de uso)', text: 'No pide el dato: lee sin mostrar antes ningún mensaje («Introduce una letra:»), así que el programa se queda parado esperando y el usuario no sabe qué escribir. No impide que funcione, pero es un fallo que conviene señalar.' }
+        { title: 'Idea', text: 'Son cuatro partes que usan el mismo recorrido del texto. Cifrar y descifrar son dos cambios de letra por número y de número por letra. Contar recorre el texto y suma cada coincidencia. Las mayúsculas se hacen palabra a palabra: se parte el texto por los espacios y se junta otra vez.' },
+        { title: 'Lo que pierde el cifrado con tildes', text: 'Como las tildes no cuentan, la ó de «Canción» se cifra como 0 y al descifrar sale o: el resultado es «Cancion», sin tilde. Es lo que pide el enunciado, pero conviene avisar de que descifrar no devuelve el texto original exacto.' }
       ],
-      why: ['En una pregunta de «qué hace y qué error tiene» puntúa explicar por qué falla con un ejemplo concreto («si introduces 7 dice que es consonante») y decir cómo se arregla.', 'El código no tiene errores de compilación: el break está y el for da exactamente 3 vueltas. Los fallos son de lógica y de uso.'],
-      errors: ['Decir que falta un break: está después de «Es vocal», y el default es el último caso, así que no lo necesita.', 'Decir que el for da 4 vueltas: con i = 0 e i < 3 son 3.', 'Señalar el error sin dar un ejemplo ni el arreglo.']
+      why: ['sinTilde pasa á, é, í, ó, ú (y sus mayúsculas) a la vocal sin tilde, así que la tilde no cambia el cifrado.', 'El cifrado usa switch con flechas: cada vocal cambia por su número y el resto de caracteres se copian tal cual.', 'El descifrado hace lo contrario: cada número vuelve a su vocal. Una cifra que ya estaba en el texto original (por ejemplo, un 2) también se cambiaría, así que es mejor avisar de eso.', 'Contar pasa todo a minúsculas antes de comparar, para que A y a cuenten igual.', 'Las mayúsculas se aplican a la primera y a la última letra de cada palabra; con una sola letra se pone en mayúscula y ya.'],
+      variants: ['Con if-else if en lugar de switch.', 'Con toCharArray y un array de 5 vocales y 5 números, buscando la posición de cada letra.', 'Con replace de Strings: texto.replace("a", "2").replace(...), con cuidado de no volver a cambiar lo ya cambiado.'],
+      errors: ['Cifrar en dos pasos (a→2 y luego 2→…) sin cuidado: el 2 recién puesto se vuelve a cambiar.', 'Olvidar las mayúsculas al contar o al cifrar: «A» no sería vocal.', 'Pasar la letra como String y comparar con == en vez de con charAt.', 'Poner mayúscula solo a la primera letra y olvidar la última.'],
+      practice: 'real3CifradoTexto'
+    },
+    {
+      n: 5, pts: 2, tipo: 'Lectura de código', title: 'Qué hace el programa de la burbuja con hayCambio',
+      statement: 'Mira el programa y explica qué hace. Además, di para qué sirve la variable aux y para qué sirve el boolean hayCambio: si después de una pasada ese boolean no es verdadero, el programa hace un break.',
+      given: `public static void main(String[] args) {
+    int[] v = {5, 2, 9, 1, 7};
+    boolean hayCambio;
+    for (int i = 0; i < v.length - 1; i++) {
+        hayCambio = false;
+        for (int j = 0; j < v.length - 1 - i; j++) {
+            if (v[j] > v[j + 1]) {
+                int aux = v[j];
+                v[j] = v[j + 1];
+                v[j + 1] = aux;
+                hayCambio = true;
+            }
+        }
+        if (!hayCambio) {
+            break;
+        }
+    }
+    for (int x : v) {
+        System.out.print(x + " ");
+    }
+}`,
+      example: '1 2 5 7 9 ',
+      blocks: [
+        { title: 'Qué hace', text: 'Ordena el array de menor a mayor con el algoritmo de la burbuja. Cada pasada del bucle de fuera compara parejas vecinas y las intercambia si están al revés, de modo que el mayor de los que quedan llega al final. Al terminar imprime el array ordenado: 1 2 5 7 9.' },
+        { title: 'Para qué sirve aux', text: 'Es una variable temporal para el intercambio. Si se hiciera v[j] = v[j + 1] directamente, el valor de v[j] se perdería, porque se pisa. Con aux se guarda primero v[j], después se copia v[j + 1] en v[j] y por último aux pasa a v[j + 1].' },
+        { title: 'Para qué sirve hayCambio y el break', text: 'Se pone a false al empezar cada pasada y a true cada vez que hay un intercambio. Si al terminar una pasada sigue en false, no se ha movido nada: el array ya está ordenado. Entonces el break sale del bucle de fuera y evita pasadas que no cambiarían nada. En este ejemplo la cuarta pasada no hace ningún intercambio y el programa termina ahí.' }
+      ],
+      why: ['La burbuja deja el mayor al final en cada pasada, por eso el bucle interno va hasta length - 1 - i: esas posiciones ya están colocadas.', 'Sin aux el intercambio no funciona: al copiar v[j + 1] en v[j] se pierde el valor original.', 'hayCambio controla si ha habido trabajo en la pasada. Si no lo hay, el array está ordenado y el break evita las pasadas que sobran.', 'El break sale solo del bucle en el que está, el de las pasadas, no del de las comparaciones.'],
+      errors: ['Decir que el programa ordena de mayor a menor: la comparación v[j] > v[j + 1] lo deja de menor a mayor.', 'Decir que aux guarda el mayor del array: guarda el valor que se va a pisar en el intercambio, sea el que sea.', 'Decir que hayCambio cuenta los intercambios: es solo un boolean que indica si ha habido alguno.', 'Decir que el break se ejecuta siempre: solo se ejecuta cuando no ha habido intercambios en la pasada.']
     }
   ]
 };
 })(typeof window !== 'undefined' ? (window.CE = window.CE || {}) : (globalThis.CE = globalThis.CE || {}));
 
-var SOLO_UT3 = /^(EVAGD|Nueva · matrices)/;
+var SOLO_UT3 = /^(EVAGD|Nueva · matrices|Examen real 3)/;
 CE.VAR = {"ut":"UT3","key":"concep-examen-ut3-v1","desc":"ejercicios de funciones con arrays y texto (lo de UT3 en EVAGD), sin objetos. Cada examen lleva una pregunta sencilla de arrays bidimensionales (matrices).","maxTema":null,"unaMatriz":{"nivelMax":2}};
 CE.BANK_TODO = CE.BANK;
 CE.BANK = CE.BANK.filter(q => ["arrSumaMedia","arrBuscar","arrMaxMin","arrInvertir","arrRotar","arrOrdenado","arrMasLargo","arrSegundoMayor","mediaGrafica","ordenBurbuja","vocalesArray","sumarLetras","maximoArray","edades","txtPalabras","txtTipos","txtCesar","txtInvertirPalabras","txtCensura","primerasMayuscula","palabrasTerminan","miCompareTo","ultimaMayuscula","bienParentizada","esPrimoMetodo","lineaPuntos","inversoNumero","sobrecarga","menu","funcionesBasicas","valorAbsoluto","letraDni","ordenInverso","cifrarClave","cuadradosNumericos","piramidesNumeros","diagonalesX","marcoAsteriscos","trianguloDosCaracteres","fibonacciN"].includes(q.id) || SOLO_UT3.test(q.origen));
-CE.REAL = null;
 
 </script>
 <script>

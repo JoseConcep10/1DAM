@@ -9624,6 +9624,270 @@ public class Ejercicio {
 })(typeof window !== 'undefined' ? (window.CE = window.CE || {}) : (globalThis.CE = globalThis.CE || {}));
 
 /* =====================================================================
+   Banco · ejercicio 3 del TERCER EXAMEN REAL (UT3, clase)
+   Array aleatorio de 0 a 10, ordenado con burbuja; mayor, menor, media y mediana.
+   Origen «Examen real 3 · ejercicio 3»: solo sale en el creador de UT3 (build.js).
+   Las pruebas usan valores fijos (rand) porque el resultado depende del azar.
+   ===================================================================== */
+(function (CE) {
+'use strict';
+
+const drv = llamada => 'class PruebaExamen {\n    public static void main(String[] args) {\n        ' + llamada + '\n    }\n}';
+
+/* Valores 0-10 a partir de los números que devuelve Math.random() (u = (k + 0.5) / 11 da k) */
+const azar = ks => ks.map(k => (k + 0.5) / 11);
+
+CE.BANK.push(
+{
+  id: 'real3ArrayBurbuja', tema: 'arrays', ut: 3, level: 2, title: 'Array aleatorio ordenado con burbuja: mayor, menor, media y mediana', origen: 'Examen real 3 · ejercicio 3 (array aleatorio y burbuja)',
+  note: 'Como en el examen, solo hace falta la función: la prueba la llama directamente y el main puede estar vacío. El array tiene 10 elementos.',
+  statement: 'Escribe la función <code>static void ejercicio3()</code>. Crea un array de 10 enteros aleatorios entre 0 y 10 (ambos incluidos) con <code>Math.random()</code>, ordénalo de menor a mayor con el <b>algoritmo de la burbuja</b> e imprime:<br>• el mayor;<br>• el menor;<br>• la media;<br>• la mediana.<br>Antes de los datos, imprime el array ya ordenado en una línea («Ordenado: …»).',
+  tests: [
+    { driver: drv('Ejercicio.ejercicio3();'), rand: azar([7, 2, 9, 2, 5, 0, 10, 3, 8, 5]), out: ['mayor', 10, 'menor', 0, 'media', '~5[.,]1', 'mediana', '~5([.,]0)?'] },
+    { driver: drv('Ejercicio.ejercicio3();'), rand: azar([4, 4, 4, 4, 4, 4, 4, 4, 4, 4]), out: ['mayor', 4, 'menor', 4, 'media', 4, 'mediana', '~4([.,]0)?'] },
+    { driver: drv('Ejercicio.ejercicio3();'), rand: azar([1, 9, 0, 3, 6, 2, 8, 4, 7, 10]), out: ['mayor', 10, 'menor', 0, 'media', '~5([.,]0)?', 'mediana', '~5([.,]0)?'] }
+  ],
+  req: [
+    ['Genera el array con Math.random()', A => A.calls_('random') >= 1],
+    ['Ordena con burbuja: bucles anidados y un intercambio', A => A.has('loop') >= 2 && A.has('if') >= 1],
+    ['Calcula la media y la mediana', A => A.has('loop') >= 2]
+  ],
+  ref: `public class Ejercicio {
+
+    public static void main(String[] args) {
+        ejercicio3();
+    }
+
+    public static void ejercicio3() {
+        int[] v = new int[10];
+        for (int i = 0; i < v.length; i++) {
+            v[i] = (int) (Math.random() * 11);
+        }
+        for (int i = 0; i < v.length - 1; i++) {
+            for (int j = 0; j < v.length - 1 - i; j++) {
+                if (v[j] > v[j + 1]) {
+                    int aux = v[j];
+                    v[j] = v[j + 1];
+                    v[j + 1] = aux;
+                }
+            }
+        }
+        System.out.print("Ordenado:");
+        for (int x : v) {
+            System.out.print(" " + x);
+        }
+        System.out.println();
+        int suma = 0;
+        for (int x : v) {
+            suma += x;
+        }
+        double media = (double) suma / v.length;
+        double mediana = v.length % 2 == 0 ? (v[v.length / 2 - 1] + v[v.length / 2]) / 2.0 : v[v.length / 2];
+        System.out.println("Mayor: " + v[v.length - 1]);
+        System.out.println("Menor: " + v[0]);
+        System.out.println("Media: " + media);
+        System.out.println("Mediana: " + mediana);
+    }
+}`
+}
+);
+})(typeof window !== 'undefined' ? (window.CE = window.CE || {}) : (globalThis.CE = globalThis.CE || {}));
+
+/* =====================================================================
+   Banco · ejercicio 4 del TERCER EXAMEN REAL (UT3, clase)
+   ejercicio4(String texto, char letra): cifrar (a2 e3 i1 o0 u4, sin tildes), descifrar,
+   contar una letra y poner en mayúscula la primera y la última letra de cada palabra.
+   Origen «Examen real 3 · ejercicio 4»: solo sale en el creador de UT3 (build.js).
+   ===================================================================== */
+(function (CE) {
+'use strict';
+
+const drv = llamada => 'class PruebaExamen {\n    public static void main(String[] args) {\n        ' + llamada + '\n    }\n}';
+
+CE.BANK.push(
+{
+  id: 'real3CifradoTexto', tema: 'texto', ut: 3, level: 2, title: 'Cifrado, descifrado, repeticiones y mayúsculas en los extremos', origen: 'Examen real 3 · ejercicio 4 (cifrado y texto)',
+  note: 'Como en el examen, solo hace falta la función: la prueba la llama directamente y el main puede estar vacío. Las tildes no cuentan para el cifrado: la ó de «Canción» se cifra como 0 y al descifrar sale o.',
+  statement: 'Escribe la función <code>static void ejercicio4(String texto, char letra)</code> que:<br>• cifra el texto cambiando <code>a</code> por <code>2</code>, <code>e</code> por <code>3</code>, <code>i</code> por <code>1</code>, <code>o</code> por <code>0</code> y <code>u</code> por <code>4</code> (las tildes no cuentan: <code>á</code> se cifra como <code>a</code>), y muestra el texto cifrado;<br>• descifra ese texto y muestra el resultado;<br>• dice cuántas veces aparece la letra <code>letra</code>;<br>• muestra el texto con la primera y la última letra de cada palabra en mayúscula.<br>Formato: «Cifrado: …», «Descifrado: …», «La letra x aparece N veces» y «Con mayúsculas en primera y última: …».',
+  tests: [
+    { driver: drv('Ejercicio.ejercicio4("Hola mundo", \'o\');'), out: ['Cifrado:', 'H0l2 m4nd0', 'Descifrado:', 'Hola mundo', 'aparece', 2, 'veces', 'HolA MundO'] },
+    { driver: drv('Ejercicio.ejercicio4("Canción de Programación", \'a\');'), out: ['Cifrado:', 'C2nc10n d3 Pr0gr2m2c10n', 'Descifrado:', 'Cancion de Programacion', 'aparece', 3, 'veces', 'CancióN DE ProgramacióN'] },
+    { driver: drv('Ejercicio.ejercicio4("Sí", \'x\');'), out: ['Cifrado:', 'S1', 'Descifrado:', 'Si', 'aparece', 0, 'veces', 'SÍ'] }
+  ],
+  req: [
+    ['Es la función ejercicio4(String, char)', A => A.method('ejercicio4', { params: ['String', 'char'] }) >= 1],
+    ['Cambia las vocales con switch o con if', A => A.has('switch') + A.has('switchExpr') + A.has('if') >= 1],
+    ['Recorre el texto con un bucle', A => A.has('loop') >= 1]
+  ],
+  ref: `public class Ejercicio {
+
+    public static void main(String[] args) {
+        ejercicio4("Hola mundo", 'o');
+    }
+
+    public static void ejercicio4(String texto, char letra) {
+        String cifrado = cifrar(texto);
+        System.out.println("Cifrado: " + cifrado);
+        System.out.println("Descifrado: " + descifrar(cifrado));
+        System.out.println("La letra " + letra + " aparece " + contar(texto, letra) + " veces");
+        System.out.println("Con mayúsculas en primera y última: " + mayusculasExtremos(texto));
+    }
+
+    static char sinTilde(char c) {
+        String con = "áéíóúÁÉÍÓÚ";
+        String sin = "aeiouAEIOU";
+        int pos = con.indexOf(c);
+        return pos >= 0 ? sin.charAt(pos) : c;
+    }
+
+    static String cifrar(String texto) {
+        StringBuilder res = new StringBuilder();
+        for (char c : texto.toCharArray()) {
+            switch (Character.toLowerCase(sinTilde(c))) {
+                case 'a' -> res.append('2');
+                case 'e' -> res.append('3');
+                case 'i' -> res.append('1');
+                case 'o' -> res.append('0');
+                case 'u' -> res.append('4');
+                default -> res.append(c);
+            }
+        }
+        return res.toString();
+    }
+
+    static String descifrar(String cifrado) {
+        StringBuilder res = new StringBuilder();
+        for (char c : cifrado.toCharArray()) {
+            switch (c) {
+                case '2' -> res.append('a');
+                case '3' -> res.append('e');
+                case '1' -> res.append('i');
+                case '0' -> res.append('o');
+                case '4' -> res.append('u');
+                default -> res.append(c);
+            }
+        }
+        return res.toString();
+    }
+
+    static int contar(String texto, char letra) {
+        int n = 0;
+        for (char c : texto.toLowerCase().toCharArray()) {
+            if (c == Character.toLowerCase(letra)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    static String mayusculasExtremos(String texto) {
+        String[] palabras = texto.split(" ");
+        StringBuilder res = new StringBuilder();
+        for (int i = 0; i < palabras.length; i++) {
+            String p = palabras[i];
+            if (i > 0) {
+                res.append(" ");
+            }
+            if (p.length() == 1) {
+                res.append(p.toUpperCase());
+            } else if (p.length() > 1) {
+                res.append(p.substring(0, 1).toUpperCase())
+                   .append(p.substring(1, p.length() - 1))
+                   .append(p.substring(p.length() - 1).toUpperCase());
+            }
+        }
+        return res.toString();
+    }
+}`
+}
+);
+})(typeof window !== 'undefined' ? (window.CE = window.CE || {}) : (globalThis.CE = globalThis.CE || {}));
+
+/* =====================================================================
+   Banco · ejercicio del TERCER EXAMEN REAL (UT3, clase)
+   Ejercicio 2 (2 puntos): pintarValores con una matriz cuadrada.
+   El 1 es teoría (examen-real-3.js, apartado «Examen real» de UT3).
+   Origen «Examen real 3 …»: solo sale en el creador de UT3 (build.js).
+   ===================================================================== */
+(function (CE) {
+'use strict';
+
+const drv = llamada => 'class PruebaExamen {\n    public static void main(String[] args) {\n        ' + llamada + '\n    }\n}';
+
+/* Dibujo exacto línea a línea (sin contar espacios al final de cada línea) */
+const dibujo = exp => out => {
+  const lines = out.split('\n').map(l => l.replace(/[ \t\r]+$/, ''));
+  while (lines.length && lines[0] === '') lines.shift();
+  while (lines.length && lines[lines.length - 1] === '') lines.pop();
+  const n = Math.max(lines.length, exp.length);
+  if (!n) return 0;
+  let s = 0;
+  for (let i = 0; i < exp.length; i++) {
+    const l = lines[i];
+    if (l === undefined) continue;
+    if (l === exp[i]) s += 1;
+    else if (l.replace(/\s+/g, '') === exp[i].replace(/\s+/g, '')) s += 0.5;
+  }
+  return s / n;
+};
+
+/* Líneas que deben salir: diagonal [*]; el resto [fila,columna] con los índices de la casilla (desde 0), a ambos lados */
+const matriz = n => {
+  const lineas = [];
+  for (let fila = 0; fila < n; fila++) {
+    let s = '';
+    for (let col = 0; col < n; col++) s += fila === col ? '[*]' : '[' + fila + ',' + col + ']';
+    lineas.push(s);
+  }
+  return lineas;
+};
+
+CE.BANK.push(
+{
+  id: 'real3PintarValoresMatriz', tema: 'bucles', ut: 3, level: 2, title: 'pintarValores: matriz con diagonal [*]', origen: 'Examen real 3 · ejercicio 2 (2 puntos)',
+  note: 'En el examen solo se escribía la función: la prueba la llama directamente y el main puede estar vacío.',
+  statement: 'Escribe la función <code>static void pintarValores(int n)</code>. Con <code>n</code> crea una <b>matriz cuadrada</b> de <code>n</code> por <code>n</code> y dibújala:<br>• en la <b>diagonal</b> (fila igual a columna) pon <code>[*]</code>;<br>• en el resto de casillas, tanto por encima como por debajo de la diagonal, pon <code>[fila,columna]</code> con los índices de esa casilla (desde 0).<br>Cada fila de la matriz se imprime en una línea. Ejemplo con n = 2: <code>[*][0,1]</code> y <code>[1,0][*]</code>.',
+  tests: [
+    { driver: drv('Ejercicio.pintarValores(4);'), check: dibujo(matriz(4)), out: [] },
+    { driver: drv('Ejercicio.pintarValores(3);'), check: dibujo(matriz(3)), out: [] },
+    { driver: drv('Ejercicio.pintarValores(1);'), check: dibujo(matriz(1)), out: [] },
+    { driver: drv('Ejercicio.pintarValores(2);'), check: dibujo(matriz(2)), out: [] },
+    { driver: drv('Ejercicio.pintarValores(5);'), check: dibujo(matriz(5)), out: [] }
+  ],
+  req: [
+    ['Es la función pintarValores(int)', A => A.method('pintarValores', { params: ['int'] }) >= 1],
+    ['Recorre la matriz con bucles anidados', A => A.has('loop') >= 2 || (A.has('loop') >= 1 && A.calls_('repeat') >= 1)]
+  ],
+  ref: `public class Ejercicio {
+
+    public static void main(String[] args) {
+        pintarValores(4);
+    }
+
+    public static void pintarValores(int n) {
+        String[][] matriz = new String[n][n];
+        for (int fila = 0; fila < n; fila++) {
+            for (int col = 0; col < n; col++) {
+                if (fila == col) {
+                    matriz[fila][col] = "[*]";
+                } else {
+                    matriz[fila][col] = "[" + fila + "," + col + "]";
+                }
+            }
+        }
+        for (int fila = 0; fila < n; fila++) {
+            for (int col = 0; col < n; col++) {
+                System.out.print(matriz[fila][col]);
+            }
+            System.out.println();
+        }
+    }
+}`
+}
+);
+})(typeof window !== 'undefined' ? (window.CE = window.CE || {}) : (globalThis.CE = globalThis.CE || {}));
+
+/* =====================================================================
    Banco · UT3 sacados de EVAGD (Act 3.0 «Java. Repaso» y el temario de
    UT3: métodos que encapsulan arrays). Como en el examen real, se escribe
    solo la función: la prueba la llama con un main propio (PruebaExamen).
@@ -12389,7 +12653,7 @@ CE.REAL = {
 };
 })(typeof window !== 'undefined' ? (window.CE = window.CE || {}) : (globalThis.CE = globalThis.CE || {}));
 
-var SOLO_UT3 = /^(EVAGD|Nueva · matrices)/;
+var SOLO_UT3 = /^(EVAGD|Nueva · matrices|Examen real 3)/;
 CE.VAR = {"ut":"UT2","key":"concep-examen-ut2-v1","desc":"ejercicios de Java sin clases ni objetos: condicionales, bucles, funciones, texto y arrays, de tus prácticas y preguntas nuevas del mismo nivel.","maxTema":null,"unaMatriz":null};
 CE.BANK_TODO = CE.BANK;
 CE.BANK = CE.BANK.filter(q => q.tema !== 'poo' && !SOLO_UT3.test(q.origen));
