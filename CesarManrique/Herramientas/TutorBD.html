@@ -110,6 +110,7 @@ main { max-width: 1320px; margin: 0 auto; padding: 24px 20px 80px; }
 .bar { flex: 1; height: 5px; border-radius: 5px; background: var(--surface-3); overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--c-gradiente-h); border-radius: 5px; transition: width .4s var(--ease-out); }
 .tag { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 99px; background: var(--surface-3); color: var(--text-2); font-size: 11.5px; font-weight: 500; align-self: flex-start; }
+.tag.top { background: rgba(125,162,255,.18); color: var(--accent-text); font-weight: 600; }
 
 /* Ejercicio */
 .ej { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
@@ -281,153 +282,594 @@ table.datos td { padding: 6px 9px; border-top: 1px solid var(--border); color: v
 'use strict';
 
 /* =====================================================================
-   DATOS: los ejercicios del CuadernoBD (enunciados y soluciones revisadas)
+   DATOS: E/R del PDF «Ejercicios de modelamiento E-R» y normalización del CuadernoBD
    ===================================================================== */
 
 const K = { k: 1 }, M = { t: 'multi' };
 const C = parts => ({ t: 'comp', parts });
 const at = (n, o = {}) => ({ n, ...o });
 
+/* Ejercicios E/R del PDF «Ejercicios de modelamiento E-R» (enunciados redactados de nuevo, con los mismos datos).
+   Convención de mínimas: «puede» → 0; si el enunciado lo afirma («tiene», «uno o varios», «siempre») → 1. */
 const ER = [
 {
-  id: 'ventas', t: 'Sistema de ventas', sub: 'Proveedores, clientes, productos, categorías y ventas',
+  id: 'e16', num: 16, top: 1, t: 'Liga de fútbol', sub: 'Jugadores, equipos, partidos, goles y presidentes',
   enun: [
-    'Se quiere diseñar una BD que permita registrar las ventas de una empresa. Específicamente, esta empresa necesita llevar un control de proveedores, clientes, productos y ventas.',
-    'Un proveedor se modela con CUIT, nombre, dirección, teléfono y página web. Un cliente también se modela con CUIT, nombre y dirección, pero puede tener varios teléfonos de contacto. De cada dirección, nos interesa su calle, número, comuna y ciudad. Tanto para los proveedores como los clientes, el CUIT es un valor único (equivalente al DNI).',
-    'De los productos, sabemos que tienen un identificador único, nombre, precio actual, stock y nombre del proveedor que los comercializa. Además se organizan en categorías, y cada producto se clasifica solamente en una de ellas, pero sin embargo una categoría clasifica varios productos. De ellas nos interesa saber su id, nombre y descripción.',
-    'Sabemos que un producto es comercializado por varios proveedores, pero que un proveedor provee un solo producto.',
-    'Por razones de contabilidad, se debe registrar la información de cada venta, las cuales tienen un número de factura (que es único), fecha, cliente, descuento y monto final. A su vez, sabemos que una venta se compone de varios productos, y por eso nos interesa el precio al momento de la venta del producto, la cantidad vendida y el monto total por él. Tenga en cuenta que un producto puede estar en varias ventas, pero que podemos tener un producto que no haya sido vendido. Adicionalmente, sabemos que cada cliente puede realizar varias ventas, y en una venta solamente participa un cliente.'],
+    'La liga de fútbol profesional quiere una base de datos con la información de los partidos que se juegan.',
+    'Jugadores: de cada uno se guarda su nombre, su fecha de nacimiento y la posición en la que juega (portero, defensa…). Cada jugador tiene un código que lo identifica.',
+    'Equipos: se guarda su nombre, el nombre de su estadio, el aforo del estadio, el año de fundación y la ciudad. Cada equipo tiene un código que lo identifica. Un jugador pertenece a un solo equipo.',
+    'Partidos: cada uno tiene un código numérico, una fecha, los goles del equipo de casa y los goles del equipo de fuera.',
+    'Goles: de cada gol se apunta el minuto y una descripción. Un partido tiene varios goles y un jugador puede marcar varios goles en un partido.',
+    'Presidentes: se guarda su DNI, nombre, apellidos, fecha de nacimiento, el equipo que preside y el año en que fue elegido. Cada equipo tiene un único presidente y una persona solo preside un equipo.',
+    'Después hay que pasar el modelo al relacional.'],
   noEnt: [
-    ['empresa', 'Es quien encarga la base de datos. Solo hay una, así que no se guardan filas de empresas.'],
-    ['dirección', 'Es un dato de proveedores y clientes, formado por calle, número, comuna y ciudad: un atributo compuesto, no una entidad.'],
-    ['teléfono', 'Es un dato del proveedor o del cliente. Aunque el cliente tenga varios, es un atributo (multivaluado), no una entidad.'],
-    ['factura', 'El número de factura identifica cada venta: es la clave de VENTA, no una entidad aparte.'],
-    ['stock', 'Es un dato del producto: atributo de PRODUCTO.'],
-    ['contabilidad', 'Es el motivo por el que se registran las ventas, no algo de lo que se guarden datos.']],
+    ['liga', 'Es quien encarga la base de datos. Solo hay una: no se guardan filas de ligas.'],
+    ['estadio', 'Del estadio solo se guarda su nombre y su aforo, y cada equipo juega en uno: son atributos de EQUIPO.'],
+    ['posición', 'Es un dato del jugador: atributo de JUGADOR.'],
+    ['ciudad', 'Es un dato del equipo: atributo de EQUIPO.'],
+    ['resultado', 'El resultado son los goles de casa y de fuera: atributos de PARTIDO.']],
   ent: {
-    cat: { n: 'CATEGORIA', a: [at('id_categoria', K), at('nombre'), at('descripcion')], kw: 'El enunciado dice que de las categorías interesa su id.' },
-    prod: { n: 'PRODUCTO', a: [at('id_producto', K), at('nombre'), at('precio_actual'), at('stock')], kw: 'Los productos tienen un identificador único.' },
-    prov: { n: 'PROVEEDOR', a: [at('cuit', K), at('nombre'), at('direccion', C(['calle', 'numero', 'comuna', 'ciudad'])), at('telefono', { simple: 'El proveedor tiene un solo teléfono: atributo simple. El que tiene varios es el cliente.' }), at('pagina_web')], kw: 'El CUIT es un valor único, equivalente al DNI.' },
-    ven: { n: 'VENTA', a: [at('num_factura', K), at('fecha'), at('descuento'), at('monto_final')], kw: 'El número de factura es único.' },
-    cli: { n: 'CLIENTE', a: [at('cuit', K), at('nombre'), at('direccion', C(['calle', 'numero', 'comuna', 'ciudad'])), at('telefono', { ...M, why: 'Un cliente puede tener varios teléfonos de contacto: multivaluado.' })], kw: 'El CUIT es un valor único, equivalente al DNI.' }
+    jug: { n: 'JUGADOR', a: [at('cod_jugador', K), at('nombre'), at('fecha_nacimiento'), at('posicion')], kw: 'Cada jugador tiene un código que lo identifica.' },
+    equ: { n: 'EQUIPO', a: [at('cod_equipo', K), at('nombre'), at('estadio'), at('aforo'), at('anio_fundacion'), at('ciudad')], kw: 'Cada equipo tiene un código que lo identifica.' },
+    par: { n: 'PARTIDO', a: [at('cod_partido', K), at('fecha'), at('goles_casa'), at('goles_fuera')], kw: 'Cada partido tiene un código numérico.' },
+    gol: { n: 'GOL', a: [at('cod_gol', K), at('minuto'), at('descripcion')], kw: 'El enunciado no da un identificador para el gol: se le añade un código. También valdría identificarlo por (cod_partido, minuto) como entidad débil del partido.' },
+    pre: { n: 'PRESIDENTE', a: [at('dni', K), at('nombre'), at('apellidos'), at('fecha_nacimiento'), at('anio_eleccion')], kw: 'El DNI identifica a la persona.' }
   },
   noAt: [
-    ['nombre_proveedor', 'El proveedor de un producto es otra entidad: sale de la relación «provee». Guardarlo como atributo sería repetir datos.'],
-    ['cliente', 'El cliente de una venta es la entidad CLIENTE: sale de la relación «realiza».'],
-    ['precio_venta', 'Depende de la pareja venta-producto, no de una sola entidad: es un atributo de la relación «contiene» (lo pondrás en el paso 4).'],
-    ['cantidad', 'Depende de la pareja venta-producto: atributo de la relación «contiene».'],
-    ['monto_total', 'Es el total de un producto dentro de una venta: atributo de la relación «contiene».']],
+    ['equipo_presidido', 'El equipo que preside es otra entidad: sale de la relación 1:1 «preside».'],
+    ['equipo_del_jugador', 'El equipo del jugador sale de la relación «pertenece».'],
+    ['equipo_local', 'El equipo de casa sale de la relación «juega_en_casa» con EQUIPO.'],
+    ['goleador', 'Quién marca el gol sale de la relación «marca» con JUGADOR.']],
   rels: [
-    { id: 'r1', n: 'clasifica', a: ['cat', '(1,1)'], b: ['prod', '(0,n)'], tipo: '1:N', cita: '«cada producto se clasifica solamente en una de ellas… una categoría clasifica varios productos»',
-      why: 'Cada producto tiene una sola categoría → (1,1) junto a CATEGORIA. Una categoría clasifica varios productos y, recién creada, puede no tener ninguno → (0,n) junto a PRODUCTO. Máximos 1 y n → 1:N.' },
-    { id: 'r2', n: 'provee', a: ['prod', '(1,1)'], b: ['prov', '(1,n)'], tipo: '1:N', cita: '«un producto es comercializado por varios proveedores, pero un proveedor provee un solo producto»',
-      why: 'Un proveedor provee un solo producto → (1,1) junto a PRODUCTO. Un producto lo comercializan varios proveedores → (1,n) junto a PROVEEDOR. Máximos 1 y n → 1:N.' },
-    { id: 'r3', n: 'contiene', a: ['ven', '(0,n)'], b: ['prod', '(1,n)'], tipo: 'N:M', at: ['precio_venta', 'cantidad', 'monto_total'], cita: '«una venta se compone de varios productos… un producto puede estar en varias ventas… puede no haber sido vendido»',
-      why: 'Una venta se compone de varios productos → (1,n) junto a PRODUCTO. Un producto puede estar en varias ventas o en ninguna → (0,n) junto a VENTA. Máximos n y n → N:M, y por eso la relación puede llevar atributos: precio_venta, cantidad y monto_total dependen de la pareja venta-producto.' },
-    { id: 'r4', n: 'realiza', a: ['cli', '(1,1)'], b: ['ven', '(0,n)'], tipo: '1:N', cita: '«cada cliente puede realizar varias ventas, y en una venta solamente participa un cliente»',
-      why: 'En una venta participa un solo cliente → (1,1) junto a CLIENTE. Un cliente puede hacer varias ventas o ninguna todavía → (0,n) junto a VENTA. Máximos 1 y n → 1:N.' }],
+    { id: 'r1', n: 'pertenece', a: ['equ', '(1,1)'], b: ['jug', '(1,n)'], tipo: '1:N', cita: 'Un jugador está en un único equipo; un equipo tiene una plantilla de jugadores.',
+      why: 'Un jugador pertenece a un solo equipo → (1,1) junto a EQUIPO. Un equipo tiene varios jugadores → (1,n) junto a JUGADOR. Máximos 1 y n → 1:N.' },
+    { id: 'r2', n: 'juega_en_casa', a: ['equ', '(1,1)'], b: ['par', '(0,n)'], tipo: '1:N', cita: 'Cada partido tiene un equipo de casa.',
+      why: 'Cada partido tiene un único equipo local → (1,1) junto a EQUIPO. Un equipo juega varios partidos en casa; recién dado de alta puede no tener ninguno → (0,n) junto a PARTIDO. 1:N.' },
+    { id: 'r3', n: 'juega_fuera', a: ['equ', '(1,1)'], b: ['par', '(0,n)'], tipo: '1:N', cita: 'Cada partido tiene un equipo de fuera.',
+      why: 'Igual que la anterior, pero con el equipo visitante: (1,1) junto a EQUIPO y (0,n) junto a PARTIDO. Son dos relaciones distintas entre las mismas entidades porque el equipo cumple dos papeles. 1:N.' },
+    { id: 'r4', n: 'tiene', a: ['par', '(1,1)'], b: ['gol', '(0,n)'], tipo: '1:N', cita: 'Un partido tiene varios goles (o ninguno, si queda 0-0).',
+      why: 'Cada gol se marca en un solo partido → (1,1) junto a PARTIDO. Un partido tiene varios goles o ninguno (0-0) → (0,n) junto a GOL. 1:N.' },
+    { id: 'r5', n: 'marca', a: ['jug', '(1,1)'], b: ['gol', '(0,n)'], tipo: '1:N', cita: 'Un jugador puede marcar varios goles.',
+      why: 'Cada gol lo marca un solo jugador → (1,1) junto a JUGADOR. Un jugador puede marcar varios goles o ninguno → (0,n) junto a GOL. 1:N.' },
+    { id: 'r6', n: 'preside', a: ['pre', '(1,1)'], b: ['equ', '(1,1)'], tipo: '1:1', cita: 'Un equipo tiene un presidente y un presidente lo es de un solo equipo.',
+      why: 'Cada equipo tiene exactamente un presidente → (1,1) junto a PRESIDENTE. Cada presidente preside exactamente un equipo → (1,1) junto a EQUIPO. Máximos 1 y 1 → 1:1.' }],
   tablas: [
-    ['CATEGORIA', [['id_categoria', 'P'], 'nombre', 'descripcion']],
-    ['PRODUCTO', [['id_producto', 'P'], 'nombre', 'precio_actual', 'stock', ['id_categoria', 'F', 'La relación «clasifica» es 1:N: la clave de CATEGORIA (lado 1) viaja como FK a PRODUCTO (lado N).']]],
-    ['PROVEEDOR', [['cuit', 'P'], 'nombre', 'calle', 'numero', 'comuna', 'ciudad', 'telefono', 'pagina_web', ['id_producto', 'F', '«provee» es 1:N: cada proveedor provee un solo producto, así que la clave de PRODUCTO viaja como FK a PROVEEDOR.']]],
-    ['CLIENTE', [['cuit', 'P'], 'nombre', 'calle', 'numero', 'comuna', 'ciudad']],
-    ['CLIENTE_TELEFONO', [['cuit', 'PF', 'Tabla del multivaluado: lleva la clave del cliente (FK a CLIENTE) y el teléfono; las dos juntas forman la PK.'], ['telefono', 'P', 'Un cliente tiene varios teléfonos: la PK es (cuit, telefono).']]],
-    ['VENTA', [['num_factura', 'P'], 'fecha', 'descuento', 'monto_final', ['cuit_cliente', 'F', '«realiza» es 1:N: la clave del cliente viaja como FK a VENTA.']]],
-    ['VENTA_PRODUCTO', [['num_factura', 'PF', 'Tabla de la N:M «contiene»: lleva las claves de VENTA y PRODUCTO, que juntas forman la PK y cada una es FK.'], ['id_producto', 'PF', 'Tabla de la N:M: clave de PRODUCTO, parte de la PK y FK.'], 'precio_venta', 'cantidad', 'monto_total']]]
+    ['EQUIPO', [['cod_equipo', 'P'], 'nombre', 'estadio', 'aforo', 'anio_fundacion', 'ciudad']],
+    ['JUGADOR', [['cod_jugador', 'P'], 'nombre', 'fecha_nacimiento', 'posicion', ['cod_equipo', 'F', '«pertenece» es 1:N: la clave de EQUIPO viaja como FK a JUGADOR.']]],
+    ['PARTIDO', [['cod_partido', 'P'], 'fecha', 'goles_casa', 'goles_fuera', ['cod_equipo_local', 'F', '«juega_en_casa» es 1:N: la clave del equipo local viaja como FK a PARTIDO.'], ['cod_equipo_visitante', 'F', '«juega_fuera» es 1:N: la clave del equipo visitante viaja como otra FK a PARTIDO, con otro nombre.']]],
+    ['GOL', [['cod_gol', 'P'], 'minuto', 'descripcion', ['cod_partido', 'F', '«tiene» es 1:N: la clave de PARTIDO viaja como FK a GOL.'], ['cod_jugador', 'F', '«marca» es 1:N: la clave de JUGADOR viaja como FK a GOL.']]],
+    ['PRESIDENTE', [['dni', 'P'], 'nombre', 'apellidos', 'fecha_nacimiento', 'anio_eleccion', ['cod_equipo', 'F', '«preside» es 1:1: basta una FK en uno de los dos lados (con UNIQUE). Se pone en PRESIDENTE porque el enunciado ya habla del «equipo del que es presidente».']]]]
 },
 {
-  id: 'blogs', t: 'Sistema de blogs', sub: 'Programas de radio, notas, categorías, usuarios y comentarios',
+  id: 'e1', num: 1, t: 'Clientes, productos y proveedores', sub: 'Compras y suministro',
   enun: [
-    'Una importante radio decide realizar un sistema de blogs para que cada uno de sus programas escriba notas que puedan resultar de interés a los oyentes. Para ello cuentan con un Modelo Entidad-Relación en el cual se identifican las siguientes entidades del dominio que van a manejar.',
-    'En primer lugar contamos con los programas, de los mismos conocemos el nombre (único), descripción, la lista de conductores y un horario compuesto por la hora en la que inicia y la hora en la que termina. Estos programas son los que escriben las notas, de ellas conocemos su título (único), contenido, una imagen y un resumen de la misma para mostrar en los listados de notas. Un programa puede escribir muchas notas pero cada una está escrita solo por un programa.',
-    'Para diferenciar las notas en distintos grupos, el sistema cuenta con la posibilidad de asignar categorías a las mismas. De ellas conocemos el nombre (único), descripción y una imagen que la identifica. Una ventaja que tiene el sistema de categorías es que se pueden crear jerarquías muy fácilmente, esto quiere decir que una categoría puede pertenecer a otra, por ejemplo, podría existir la categoría «Arte» y esta a su vez contener dos categorías hijas «Música» y «Pintura».',
-    'Para lograr interacción con los oyentes, el sistema permite que los mismos se registren y comenten las notas. De los usuarios conocemos su username, password, fecha de registro, avatar y un email el cual solo puede registrarse una vez. Los comentarios poseen un número de id y el texto que lo compone.'],
+    'Una empresa vende productos a sus clientes. De cada cliente se guarda nombre, apellidos, DNI, dirección y fecha de nacimiento.',
+    'Cada producto tiene un código, un nombre y un precio unitario. Un cliente puede comprar varios productos y un mismo producto lo pueden comprar varios clientes.',
+    'Los productos los suministran proveedores: cada producto lo suministra un único proveedor y un proveedor puede suministrar productos diferentes. Del proveedor se guarda NIF, nombre y dirección.',
+    'El ejercicio 7 del PDF pide pasar este modelo al relacional.'],
   noEnt: [
-    ['radio', 'Es quien encarga el sistema. Solo hay una: no se guardan filas de radios.'],
-    ['oyente', 'Los oyentes que interactúan son los que se registran: ya están representados por USUARIO.'],
-    ['conductor', 'Del programa solo se guarda la lista de nombres de sus conductores: es un atributo multivaluado de PROGRAMA.'],
-    ['horario', 'Es un dato del programa con hora de inicio y hora de fin: atributo compuesto.'],
-    ['jerarquía', 'Es la relación de una categoría con otra (relación reflexiva), no una entidad.'],
-    ['blog', 'Es el sistema entero, no algo de lo que se guarden muchas filas.']],
+    ['empresa', 'Es quien vende y encarga la base de datos: no es una entidad.'],
+    ['dirección', 'Es un dato del cliente y del proveedor: atributo.'],
+    ['precio', 'Es un dato del producto: atributo.']],
   ent: {
-    prog: { n: 'PROGRAMA', a: [at('nombre_programa', K), at('descripcion'), at('conductores', { ...M, why: 'Un programa tiene una lista de conductores: multivaluado.' }), at('horario', C(['hora_inicio', 'hora_fin']))], kw: 'El nombre del programa es único.' },
-    nota: { n: 'NOTA', a: [at('titulo', K), at('contenido'), at('imagen'), at('resumen')], kw: 'El título de la nota es único.' },
-    cat: { n: 'CATEGORIA', a: [at('nombre_categoria', K), at('descripcion'), at('imagen')], kw: 'El nombre de la categoría es único.' },
-    com: { n: 'COMENTARIO', a: [at('id_comentario', K), at('texto')], kw: 'Los comentarios tienen un número de id.' },
-    usu: { n: 'USUARIO', a: [at('username', K), at('password'), at('fecha_registro'), at('avatar'), at('email', { nokey: 'El email no se puede repetir, pero la clave primaria es el username. El email queda como clave alternativa (UNIQUE en SQL).' })], kw: 'El username identifica al usuario; el email también es único pero queda como clave alternativa.' }
+    cli: { n: 'CLIENTE', a: [at('dni', K), at('nombre'), at('apellidos'), at('direccion'), at('fecha_nacimiento')], kw: 'El DNI identifica al cliente.' },
+    prod: { n: 'PRODUCTO', a: [at('cod_producto', K), at('nombre'), at('precio_unitario')], kw: 'Cada producto tiene un código.' },
+    prov: { n: 'PROVEEDOR', a: [at('nif', K), at('nombre'), at('direccion')], kw: 'El NIF identifica al proveedor.' }
   },
-  noAt: [
-    ['categoria_padre', 'La categoría padre es otra CATEGORIA: sale de la relación reflexiva «pertenece_a».'],
-    ['programa_autor', 'El programa que escribe la nota sale de la relación «escribe».'],
-    ['autor_comentario', 'Quién escribe el comentario sale de la relación «realiza» con USUARIO.']],
+  noAt: [['proveedor_del_producto', 'El proveedor de un producto es otra entidad: sale de la relación «suministra».']],
   rels: [
-    { id: 'r1', n: 'escribe', a: ['prog', '(1,1)'], b: ['nota', '(0,n)'], tipo: '1:N', cita: '«Un programa puede escribir muchas notas pero cada una está escrita solo por un programa»',
-      why: 'Cada nota la escribe un solo programa → (1,1) junto a PROGRAMA. Un programa puede escribir muchas notas o ninguna → (0,n) junto a NOTA. Máximos 1 y n → 1:N.' },
-    { id: 'r2', n: 'se_clasifica', a: ['nota', '(0,n)'], b: ['cat', '(0,n)'], tipo: 'N:M', cita: '«la posibilidad de asignar categorías a las notas»',
-      why: 'A una nota se le pueden asignar varias categorías y una categoría agrupa varias notas. Las dos mínimas son 0 porque el enunciado habla de la «posibilidad» de asignar categorías. Máximos n y n → N:M.' },
-    { id: 'r3', n: 'pertenece_a', a: ['cat', '(0,1)', 'padre'], b: ['cat', '(0,n)', 'hija'], tipo: '1:N', fijas: 1, cita: '«una categoría puede pertenecer a otra… Arte contiene Música y Pintura»',
-      why: 'Relación reflexiva: une CATEGORIA consigo misma. Cada categoría tiene como mucho una categoría padre (puede no tener) → (0,1) junto al papel «padre». Una categoría puede tener varias hijas o ninguna → (0,n) junto a «hija». Máximos 1 y n → 1:N.' },
-    { id: 'r4', n: 'recibe', a: ['nota', '(1,1)'], b: ['com', '(0,n)'], tipo: '1:N', cita: '«los usuarios se registran y comentan las notas»',
-      why: 'Cada comentario es sobre una sola nota → (1,1) junto a NOTA. Una nota puede tener muchos comentarios o ninguno → (0,n) junto a COMENTARIO. Máximos 1 y n → 1:N.' },
-    { id: 'r5', n: 'realiza', a: ['usu', '(1,1)'], b: ['com', '(0,n)'], tipo: '1:N', cita: '«el sistema permite que los oyentes se registren y comenten»',
-      why: 'Cada comentario lo escribe un solo usuario → (1,1) junto a USUARIO. Un usuario puede escribir muchos comentarios o ninguno → (0,n) junto a COMENTARIO. Máximos 1 y n → 1:N.' }],
+    { id: 'r1', n: 'compra', a: ['cli', '(0,n)'], b: ['prod', '(0,n)'], tipo: 'N:M', cita: 'Un cliente puede comprar varios productos y un producto puede comprarlo más de un cliente.',
+      why: 'Un producto puede comprarlo varios clientes o ninguno todavía → (0,n) junto a CLIENTE. Un cliente puede comprar varios productos → (0,n) junto a PRODUCTO. Máximos n y n → N:M.' },
+    { id: 'r2', n: 'suministra', a: ['prov', '(1,1)'], b: ['prod', '(0,n)'], tipo: '1:N', cita: 'Cada producto lo suministra un solo proveedor; un proveedor puede suministrar varios.',
+      why: 'Cada producto tiene un único proveedor → (1,1) junto a PROVEEDOR. Un proveedor puede suministrar varios productos → (0,n) junto a PRODUCTO. 1:N.' }],
   tablas: [
-    ['PROGRAMA', [['nombre_programa', 'P'], 'descripcion', 'hora_inicio', 'hora_fin']],
-    ['PROGRAMA_CONDUCTOR', [['nombre_programa', 'PF', 'Tabla del multivaluado «conductores»: clave del programa (FK) + conductor, juntas forman la PK.'], ['conductor', 'P', 'Un programa tiene varios conductores: la PK es (nombre_programa, conductor).']]],
-    ['NOTA', [['titulo', 'P'], 'contenido', 'imagen', 'resumen', ['nombre_programa', 'F', '«escribe» es 1:N: la clave de PROGRAMA viaja como FK a NOTA.']]],
-    ['CATEGORIA', [['nombre_categoria', 'P'], 'descripcion', 'imagen', ['categoria_padre', 'F', '«pertenece_a» es una 1:N reflexiva: CATEGORIA recibe una FK que apunta a la propia CATEGORIA (su padre).']]],
-    ['NOTA_CATEGORIA', [['titulo', 'PF', 'Tabla de la N:M «se_clasifica»: clave de NOTA, parte de la PK y FK.'], ['nombre_categoria', 'PF', 'Tabla de la N:M: clave de CATEGORIA, parte de la PK y FK.']]],
-    ['COMENTARIO', [['id_comentario', 'P'], 'texto', ['titulo', 'F', '«recibe» es 1:N: la clave de NOTA viaja como FK a COMENTARIO.'], ['username', 'F', '«realiza» es 1:N: la clave de USUARIO viaja como FK a COMENTARIO.']]],
-    ['USUARIO', [['username', 'P'], 'password', 'fecha_registro', 'avatar', 'email']]]
+    ['CLIENTE', [['dni', 'P'], 'nombre', 'apellidos', 'direccion', 'fecha_nacimiento']],
+    ['PROVEEDOR', [['nif', 'P'], 'nombre', 'direccion']],
+    ['PRODUCTO', [['cod_producto', 'P'], 'nombre', 'precio_unitario', ['nif_proveedor', 'F', '«suministra» es 1:N: la clave de PROVEEDOR viaja como FK a PRODUCTO.']]],
+    ['COMPRA', [['dni_cliente', 'PF', 'Tabla de la N:M «compra»: clave de CLIENTE, parte de la PK y FK.'], ['cod_producto', 'PF', 'Tabla de la N:M: clave de PRODUCTO, parte de la PK y FK.']]]]
 },
 {
-  id: 'cultural', t: 'Centro cultural', sub: 'Épocas, géneros, músicos, instrumentos y obras',
+  id: 'e2', num: 2, t: 'Empresa de transportes', sub: 'Camioneros, paquetes, provincias y camiones',
   enun: [
-    'Un centro cultural quiere desarrollar un sistema para mantener y consultar la información de la historia de la música. Para esto se organiza la información por épocas, de las cuales se sabe el nombre único, diferentes características relevantes, el período (año de comienzo y año final) y los géneros musicales de la época.',
-    'A su vez, de cada género, se quiere saber su nombre único, diversas características, sus orígenes, los músicos asociados a ese género y los instrumentos que intervenían en la ejecución de ese género.',
-    'Sabemos que una época tiene varios géneros, pero que un género pertenece a una sola época.',
-    'De cada músico, se sabe el nombre único, fecha de nacimiento, fecha de muerte y una historia de su vida.',
-    'Un género tiene varios músicos, pero un músico pertenece a un solo género.',
-    'De cada instrumento musical se tiene el nombre único, una foto, el lugar donde se creó, quién fue el creador, el tipo de instrumento (viento, teclado, etc.) y los materiales con que se hace. En un género se usan varios instrumentos, y un instrumento aparece en varios géneros.',
-    'Adicionalmente, se quiere conocer la lista de obras famosas que se hicieron dentro de un género. De las obras famosas, se conoce un nombre único, el año en que se hizo, los músicos autores y la partitura. Tenga en cuenta que una obra famosa pertenece a un solo género, que una obra famosa la componen varios músicos y que un músico compone varias obras.'],
+    'Una empresa de transportes reparte paquetes por toda España. Los paquetes los llevan camioneros, de los que se guarda DNI, nombre, teléfono, dirección, salario y población.',
+    'De cada paquete se guarda su código, una descripción, el destinatario y la dirección del destinatario. Un camionero reparte muchos paquetes y cada paquete lo reparte un solo camionero.',
+    'De las provincias de destino se guarda código y nombre. Cada paquete va a una sola provincia y a una provincia pueden llegar muchos paquetes.',
+    'De los camiones se guarda matrícula, modelo, tipo y potencia. Un camionero puede conducir distintos camiones en fechas distintas y un camión lo pueden conducir varios camioneros.',
+    'El ejercicio 8 del PDF pide pasarlo al relacional.'],
   noEnt: [
-    ['centro cultural', 'Es quien encarga el sistema, no algo de lo que se guarden filas.'],
-    ['historia de la música', 'Es el tema del sistema, no una entidad con datos propios.'],
-    ['período', 'Es el año de comienzo y el año final de una época: atributo compuesto de EPOCA.'],
-    ['material', 'Un instrumento se hace con varios materiales, pero de cada material no se guarda nada más: atributo multivaluado de INSTRUMENTO.'],
-    ['partitura', 'Es un dato de la obra: atributo de OBRA.']],
+    ['empresa', 'Es quien encarga la base de datos.'],
+    ['España', 'No se guarda ningún dato de ella: solo indica dónde reparten.'],
+    ['destinatario', 'Del destinatario solo se guarda el nombre y la dirección dentro del paquete: son atributos de PAQUETE.'],
+    ['población', 'Es un dato del camionero: atributo.']],
   ent: {
-    epo: { n: 'EPOCA', a: [at('nombre_epoca', K), at('caracteristicas'), at('periodo', C(['anio_inicio', 'anio_fin']))], kw: 'El nombre de la época es único.' },
-    gen: { n: 'GENERO', a: [at('nombre_genero', K), at('caracteristicas'), at('origenes')], kw: 'El nombre del género es único.' },
-    ins: { n: 'INSTRUMENTO', a: [at('nombre_instrumento', K), at('foto'), at('lugar_creacion'), at('creador'), at('tipo'), at('materiales', { ...M, why: 'Un instrumento se hace con varios materiales: multivaluado.' })], kw: 'El nombre del instrumento es único.' },
-    obra: { n: 'OBRA', a: [at('nombre_obra', K), at('anio'), at('partitura')], kw: 'El nombre de la obra famosa es único.' },
-    mus: { n: 'MUSICO', a: [at('nombre_musico', K), at('fecha_nacimiento'), at('fecha_muerte'), at('historia')], kw: 'El nombre del músico es único.' }
+    cam: { n: 'CAMIONERO', a: [at('dni', K), at('nombre'), at('telefono'), at('direccion'), at('salario'), at('poblacion')], kw: 'El DNI identifica al camionero.' },
+    paq: { n: 'PAQUETE', a: [at('cod_paquete', K), at('descripcion'), at('destinatario'), at('direccion_destinatario')], kw: 'Cada paquete tiene un código.' },
+    prv: { n: 'PROVINCIA', a: [at('cod_provincia', K), at('nombre')], kw: 'Cada provincia tiene un código.' },
+    cmn: { n: 'CAMION', w: 'camión', a: [at('matricula', K), at('modelo'), at('tipo'), at('potencia')], kw: 'La matrícula identifica al camión.' }
   },
   noAt: [
-    ['generos_epoca', 'Los géneros de una época son otra entidad: salen de la relación «tiene».'],
-    ['musicos_autores', 'Los autores de una obra son músicos: salen de la relación «compone».'],
-    ['instrumentos_genero', 'Los instrumentos de un género salen de la relación «usa».']],
+    ['camionero_del_paquete', 'Quién reparte el paquete sale de la relación «distribuye».'],
+    ['fecha', 'La fecha es de cuándo un camionero conduce un camión: depende de los dos, así que va en la relación «conduce» (paso 4).']],
   rels: [
-    { id: 'r1', n: 'tiene', a: ['epo', '(1,1)'], b: ['gen', '(1,n)'], tipo: '1:N', cita: '«una época tiene varios géneros, pero un género pertenece a una sola época»',
-      why: 'Un género pertenece a una sola época → (1,1) junto a EPOCA. Una época tiene varios géneros → (1,n) junto a GENERO. Máximos 1 y n → 1:N.' },
-    { id: 'r2', n: 'usa', a: ['gen', '(1,n)'], b: ['ins', '(1,n)'], tipo: 'N:M', cita: '«En un género se usan varios instrumentos, y un instrumento aparece en varios géneros»',
-      why: 'Un instrumento aparece en varios géneros → (1,n) junto a GENERO. En un género se usan varios instrumentos → (1,n) junto a INSTRUMENTO. Máximos n y n → N:M.' },
-    { id: 'r3', n: 'incluye', a: ['gen', '(1,1)'], b: ['obra', '(0,n)'], tipo: '1:N', cita: '«una obra famosa pertenece a un solo género»',
-      why: 'Una obra pertenece a un solo género → (1,1) junto a GENERO. En un género hay varias obras famosas, o ninguna registrada → (0,n) junto a OBRA. Máximos 1 y n → 1:N.' },
-    { id: 'r4', n: 'pertenece', a: ['gen', '(1,1)'], b: ['mus', '(1,n)'], tipo: '1:N', cita: '«Un género tiene varios músicos, pero un músico pertenece a un solo género»',
-      why: 'Un músico pertenece a un solo género → (1,1) junto a GENERO. Un género tiene varios músicos → (1,n) junto a MUSICO. Máximos 1 y n → 1:N.' },
-    { id: 'r5', n: 'compone', a: ['mus', '(1,n)'], b: ['obra', '(0,n)'], tipo: 'N:M', cita: '«una obra famosa la componen varios músicos y un músico compone varias obras»',
-      why: 'Una obra la componen varios músicos → (1,n) junto a MUSICO. Un músico compone varias obras, aunque puede no tener ninguna famosa registrada → (0,n) junto a OBRA. Máximos n y n → N:M.' }],
+    { id: 'r1', n: 'distribuye', a: ['cam', '(1,1)'], b: ['paq', '(1,n)'], tipo: '1:N', cita: 'Un camionero reparte muchos paquetes; cada paquete, un solo camionero.',
+      why: 'Cada paquete lo reparte un solo camionero → (1,1) junto a CAMIONERO. Un camionero reparte muchos paquetes (lo afirma) → (1,n) junto a PAQUETE. 1:N.' },
+    { id: 'r2', n: 'llega', a: ['prv', '(1,1)'], b: ['paq', '(0,n)'], tipo: '1:N', cita: 'Cada paquete va a una provincia; a una provincia pueden llegar muchos.',
+      why: 'Cada paquete llega a una sola provincia → (1,1) junto a PROVINCIA. A una provincia pueden llegar varios paquetes o ninguno → (0,n) junto a PAQUETE. 1:N.' },
+    { id: 'r3', n: 'conduce', a: ['cam', '(0,n)'], b: ['cmn', '(0,n)'], tipo: 'N:M', at: ['fecha'], cita: 'Un camionero puede llevar distintos camiones en fechas distintas; un camión, varios camioneros.',
+      why: 'Un camión pueden conducirlo varios camioneros → (0,n) junto a CAMIONERO. Un camionero puede conducir varios camiones → (0,n) junto a CAMION. N:M, con el atributo fecha porque depende de la pareja camionero-camión.' }],
   tablas: [
-    ['EPOCA', [['nombre_epoca', 'P'], 'caracteristicas', 'anio_inicio', 'anio_fin']],
-    ['GENERO', [['nombre_genero', 'P'], 'caracteristicas', 'origenes', ['nombre_epoca', 'F', '«tiene» es 1:N: la clave de EPOCA viaja como FK a GENERO.']]],
-    ['INSTRUMENTO', [['nombre_instrumento', 'P'], 'foto', 'lugar_creacion', 'creador', 'tipo']],
-    ['INSTRUMENTO_MATERIAL', [['nombre_instrumento', 'PF', 'Tabla del multivaluado «materiales»: clave del instrumento (FK) + material, juntas forman la PK.'], ['material', 'P', 'Un instrumento tiene varios materiales: la PK es (nombre_instrumento, material).']]],
-    ['GENERO_INSTRUMENTO', [['nombre_genero', 'PF', 'Tabla de la N:M «usa»: clave de GENERO, parte de la PK y FK.'], ['nombre_instrumento', 'PF', 'Tabla de la N:M: clave de INSTRUMENTO, parte de la PK y FK.']]],
-    ['OBRA', [['nombre_obra', 'P'], 'anio', 'partitura', ['nombre_genero', 'F', '«incluye» es 1:N: la clave de GENERO viaja como FK a OBRA.']]],
-    ['MUSICO', [['nombre_musico', 'P'], 'fecha_nacimiento', 'fecha_muerte', 'historia', ['nombre_genero', 'F', '«pertenece» es 1:N: la clave de GENERO viaja como FK a MUSICO.']]],
-    ['MUSICO_OBRA', [['nombre_musico', 'PF', 'Tabla de la N:M «compone»: clave de MUSICO, parte de la PK y FK.'], ['nombre_obra', 'PF', 'Tabla de la N:M: clave de OBRA, parte de la PK y FK.']]]]
+    ['CAMIONERO', [['dni', 'P'], 'nombre', 'telefono', 'direccion', 'salario', 'poblacion']],
+    ['PROVINCIA', [['cod_provincia', 'P'], 'nombre']],
+    ['PAQUETE', [['cod_paquete', 'P'], 'descripcion', 'destinatario', 'direccion_destinatario', ['dni_camionero', 'F', '«distribuye» es 1:N: la clave de CAMIONERO viaja como FK a PAQUETE.'], ['cod_provincia', 'F', '«llega» es 1:N: la clave de PROVINCIA viaja como FK a PAQUETE.']]],
+    ['CAMION', [['matricula', 'P'], 'modelo', 'tipo', 'potencia']],
+    ['CONDUCE', [['dni_camionero', 'PF', 'Tabla de la N:M «conduce»: clave de CAMIONERO, parte de la PK y FK.'], ['matricula', 'PF', 'Tabla de la N:M: clave de CAMION, parte de la PK y FK.'], ['fecha', 'P', 'El mismo camionero puede llevar el mismo camión otro día: sin la fecha en la PK no se podría guardar.']]]]
+},
+{
+  id: 'e3', num: 3, t: 'Instituto', sub: 'Profesores, módulos, alumnos y delegados',
+  enun: [
+    'Se quiere la base de datos de un instituto. De los profesores se guarda DNI, nombre, dirección y teléfono.',
+    'Los profesores imparten módulos; cada módulo tiene un código y un nombre. Un profesor puede impartir varios módulos, pero cada módulo lo imparte un solo profesor.',
+    'De cada alumno se guarda el número de expediente, nombre, apellidos y fecha de nacimiento. Cada alumno se matricula en uno o varios módulos.',
+    'Cada curso tiene su grupo de alumnos, y uno de ellos es el delegado del grupo.',
+    'El ejercicio 9 del PDF pide pasarlo al relacional y pregunta además: ¿cómo quedaría si cada profesor solo impartiera un módulo y cada módulo lo impartiera un solo profesor? (La respuesta sale al final, en las tablas.)'],
+  noEnt: [
+    ['instituto', 'Es quien encarga la base de datos.'],
+    ['delegado', 'El delegado es un ALUMNO con un papel especial: sale de una relación entre ALUMNO y CURSO.'],
+    ['grupo', 'El grupo de alumnos de un curso es la relación entre CURSO y ALUMNO, no otra entidad.']],
+  ent: {
+    prof: { n: 'PROFESOR', a: [at('dni', K), at('nombre'), at('direccion'), at('telefono')], kw: 'El DNI identifica al profesor.' },
+    mod: { n: 'MODULO', w: 'módulo', a: [at('cod_modulo', K), at('nombre')], kw: 'Cada módulo tiene un código.' },
+    alu: { n: 'ALUMNO', a: [at('num_expediente', K), at('nombre'), at('apellidos'), at('fecha_nacimiento')], kw: 'El número de expediente identifica al alumno.' },
+    cur: { n: 'CURSO', a: [at('cod_curso', K), at('nombre')], kw: 'El enunciado no da datos del curso: se le pone un código y un nombre.' }
+  },
+  noAt: [['delegado', 'Quién es el delegado sale de la relación «es_delegado» con ALUMNO.']],
+  rels: [
+    { id: 'r1', n: 'imparte', a: ['prof', '(1,1)'], b: ['mod', '(0,n)'], tipo: '1:N', cita: 'Un profesor puede dar varios módulos; cada módulo, un solo profesor.',
+      why: 'Cada módulo lo imparte un solo profesor → (1,1) junto a PROFESOR. Un profesor puede impartir varios módulos → (0,n) junto a MODULO. 1:N.' },
+    { id: 'r2', n: 'matricula', a: ['alu', '(0,n)'], b: ['mod', '(1,n)'], tipo: 'N:M', cita: 'Cada alumno está en uno o varios módulos.',
+      why: 'Un alumno se matricula en uno o varios módulos → (1,n) junto a MODULO. Un módulo puede tener varios alumnos o ninguno → (0,n) junto a ALUMNO. N:M.' },
+    { id: 'r3', n: 'pertenece', a: ['cur', '(1,1)'], b: ['alu', '(1,n)'], tipo: '1:N', cita: 'Cada curso tiene un grupo de alumnos.',
+      why: 'Cada alumno está en un curso → (1,1) junto a CURSO. Un curso tiene un grupo de alumnos → (1,n) junto a ALUMNO. 1:N.' },
+    { id: 'r4', n: 'es_delegado', a: ['alu', '(1,1)'], b: ['cur', '(0,1)'], tipo: '1:1', cita: 'Uno de los alumnos del grupo es el delegado.',
+      why: 'Cada curso tiene exactamente un delegado → (1,1) junto a ALUMNO. Un alumno es delegado como mucho de un curso, y la mayoría de ninguno → (0,1) junto a CURSO. 1:1.' }],
+  tablas: [
+    ['PROFESOR', [['dni', 'P'], 'nombre', 'direccion', 'telefono']],
+    ['MODULO', [['cod_modulo', 'P'], 'nombre', ['dni_profesor', 'F', '«imparte» es 1:N: la clave de PROFESOR viaja como FK a MODULO. Variante del ejercicio 9 (cada profesor un solo módulo): la relación sería 1:1 y no crearía tabla; bastaría esta misma FK en MODULO marcada UNIQUE (o, al revés, una FK cod_modulo en PROFESOR, también UNIQUE).']]],
+    ['CURSO', [['cod_curso', 'P'], 'nombre', ['exp_delegado', 'F', '«es_delegado» es 1:1: la FK va en CURSO, porque todo curso tiene delegado y así nunca queda vacía.']]],
+    ['ALUMNO', [['num_expediente', 'P'], 'nombre', 'apellidos', 'fecha_nacimiento', ['cod_curso', 'F', '«pertenece» es 1:N: la clave de CURSO viaja como FK a ALUMNO.']]],
+    ['MATRICULA', [['num_expediente', 'PF', 'Tabla de la N:M «matricula»: clave de ALUMNO, parte de la PK y FK.'], ['cod_modulo', 'PF', 'Tabla de la N:M: clave de MODULO, parte de la PK y FK.']]]]
+},
+{
+  id: 'e4', num: 4, t: 'Venta de automóviles', sub: 'Coches, clientes y revisiones',
+  enun: [
+    'Una empresa vende coches. De cada coche se guarda matrícula, marca, modelo, color y precio de venta.',
+    'De cada cliente se guarda NIF, nombre, dirección, ciudad y teléfono. Además, la empresa da a cada cliente un código interno que aumenta solo al darlo de alta. Un cliente puede comprar todos los coches que quiera, pero cada coche lo compra un solo cliente.',
+    'El concesionario hace revisiones a los coches. Cada revisión tiene un código que aumenta solo y se apunta si se cambió el filtro, el aceite, los frenos u otras cosas. Un coche puede pasar varias revisiones.',
+    'El ejercicio 10 del PDF pide pasarlo al relacional y pregunta además: ¿cómo quedaría si un cliente solo pudiera comprar un coche y cada coche lo comprara un solo cliente? (La respuesta sale al final, en las tablas.)'],
+  noEnt: [
+    ['empresa', 'Es quien encarga la base de datos.'],
+    ['concesionario', 'Es la propia empresa: no se guardan filas de concesionarios.'],
+    ['filtro', 'Solo se apunta si se cambió o no: es un atributo de REVISION.'],
+    ['aceite', 'Igual que el filtro: atributo (sí/no) de REVISION.']],
+  ent: {
+    coche: { n: 'COCHE', a: [at('matricula', K), at('marca'), at('modelo'), at('color'), at('precio_venta')], kw: 'La matrícula identifica al coche.' },
+    cli: { n: 'CLIENTE', a: [at('cod_cliente', K), at('nif', { nokey: 'El NIF también es único, pero la clave es el código interno que aumenta solo; el NIF queda como clave alternativa (UNIQUE).' }), at('nombre'), at('direccion'), at('ciudad'), at('telefono')], kw: 'Los clientes se identifican por el código interno que aumenta solo.' },
+    rev: { n: 'REVISION', w: 'revisión', a: [at('cod_revision', K), at('cambio_filtro'), at('cambio_aceite'), at('cambio_frenos'), at('otros')], kw: 'Cada revisión tiene un código que aumenta solo.' }
+  },
+  noAt: [
+    ['comprador', 'El comprador de un coche es un CLIENTE: sale de la relación «compra».'],
+    ['coche_revisado', 'El coche de cada revisión sale de la relación «pasa».']],
+  rels: [
+    { id: 'r1', n: 'compra', a: ['cli', '(0,1)'], b: ['coche', '(0,n)'], tipo: '1:N', cita: 'Un cliente puede comprar los coches que quiera; cada coche, un solo cliente.',
+      why: 'Cada coche lo compra como mucho un cliente, y mientras está a la venta no tiene ninguno → (0,1) junto a CLIENTE. Un cliente puede comprar varios coches → (0,n) junto a COCHE. 1:N.' },
+    { id: 'r2', n: 'pasa', a: ['coche', '(1,1)'], b: ['rev', '(0,n)'], tipo: '1:N', cita: 'Un coche puede pasar varias revisiones.',
+      why: 'Cada revisión es de un solo coche → (1,1) junto a COCHE. Un coche puede pasar varias revisiones o ninguna → (0,n) junto a REVISION. 1:N.' }],
+  tablas: [
+    ['CLIENTE', [['cod_cliente', 'P'], 'nif', 'nombre', 'direccion', 'ciudad', 'telefono']],
+    ['COCHE', [['matricula', 'P'], 'marca', 'modelo', 'color', 'precio_venta', ['cod_cliente', 'F', '«compra» es 1:N: la clave de CLIENTE viaja como FK a COCHE (vacía mientras no se venda). Variante del ejercicio 10 (un cliente, un solo coche): la relación sería 1:1 y la FK cod_cliente seguiría en COCHE, pero con UNIQUE para que un cliente no aparezca en dos coches.']]],
+    ['REVISION', [['cod_revision', 'P'], 'cambio_filtro', 'cambio_aceite', 'cambio_frenos', 'otros', ['matricula', 'F', '«pasa» es 1:N: la clave de COCHE viaja como FK a REVISION.']]]]
+},
+{
+  id: 'e5', num: 5, t: 'Clínica', sub: 'Pacientes, médicos e ingresos',
+  enun: [
+    'Una clínica quiere controlar sus pacientes y médicos. Del paciente se guarda código, nombre, apellidos, dirección, población, provincia, código postal, teléfono y fecha de nacimiento.',
+    'Del médico se guarda código, nombre, apellidos, teléfono y especialidad.',
+    'Cada ingreso de un paciente queda registrado con un código que aumenta solo, el número de habitación, la cama y la fecha de ingreso.',
+    'Un médico puede atender varios ingresos, pero cada ingreso lo atiende un único médico. Un paciente puede ingresar varias veces.',
+    'El ejercicio 11 del PDF pide pasarlo al relacional.'],
+  noEnt: [
+    ['clínica', 'Es quien encarga la base de datos.'],
+    ['habitación', 'De la habitación solo se guarda su número dentro del ingreso: atributo de INGRESO.'],
+    ['especialidad', 'Es un dato del médico: atributo.']],
+  ent: {
+    pac: { n: 'PACIENTE', a: [at('cod_paciente', K), at('nombre'), at('apellidos'), at('direccion'), at('poblacion'), at('provincia'), at('cod_postal'), at('telefono'), at('fecha_nacimiento')], kw: 'Cada paciente tiene un código.' },
+    med: { n: 'MEDICO', w: 'médico', a: [at('cod_medico', K), at('nombre'), at('apellidos'), at('telefono'), at('especialidad')], kw: 'Cada médico tiene un código.' },
+    ing: { n: 'INGRESO', a: [at('cod_ingreso', K), at('habitacion'), at('cama'), at('fecha_ingreso')], kw: 'Cada ingreso tiene un código que aumenta solo.' }
+  },
+  noAt: [
+    ['medico_que_atiende', 'El médico de un ingreso sale de la relación «atiende».'],
+    ['paciente_ingresado', 'El paciente del ingreso sale de la relación «realiza».']],
+  rels: [
+    { id: 'r1', n: 'realiza', a: ['pac', '(1,1)'], b: ['ing', '(0,n)'], tipo: '1:N', cita: 'Un paciente puede ingresar varias veces.',
+      why: 'Cada ingreso es de un solo paciente → (1,1) junto a PACIENTE. Un paciente puede tener varios ingresos o ninguno → (0,n) junto a INGRESO. 1:N.' },
+    { id: 'r2', n: 'atiende', a: ['med', '(1,1)'], b: ['ing', '(0,n)'], tipo: '1:N', cita: 'Un médico puede atender varios ingresos; cada ingreso, un solo médico.',
+      why: 'Cada ingreso lo atiende un único médico → (1,1) junto a MEDICO. Un médico puede atender varios ingresos → (0,n) junto a INGRESO. 1:N.' }],
+  tablas: [
+    ['PACIENTE', [['cod_paciente', 'P'], 'nombre', 'apellidos', 'direccion', 'poblacion', 'provincia', 'cod_postal', 'telefono', 'fecha_nacimiento']],
+    ['MEDICO', [['cod_medico', 'P'], 'nombre', 'apellidos', 'telefono', 'especialidad']],
+    ['INGRESO', [['cod_ingreso', 'P'], 'habitacion', 'cama', 'fecha_ingreso', ['cod_paciente', 'F', '«realiza» es 1:N: la clave de PACIENTE viaja como FK a INGRESO.'], ['cod_medico', 'F', '«atiende» es 1:N: la clave de MEDICO viaja como FK a INGRESO.']]]]
+},
+{
+  id: 'e6', num: 6, t: 'Tienda de informática', sub: 'Productos, clientes, compras y proveedores',
+  enun: [
+    'Una tienda de informática vende productos a sus clientes. De cada producto se guarda código, descripción, precio y número de existencias.',
+    'De cada cliente se guarda código, nombre, apellidos, dirección y teléfono. Un cliente puede comprar varios productos y un producto lo pueden comprar varios clientes. Cada compra queda registrada con la fecha.',
+    'Los productos los suministran proveedores; un mismo producto puede venir de varios proveedores. Del proveedor se guarda código, nombre, apellidos, dirección, provincia y teléfono.',
+    'El ejercicio 12 del PDF pide pasarlo al relacional.'],
+  noEnt: [
+    ['tienda', 'Es quien encarga la base de datos.'],
+    ['artículo', 'Es otra forma de llamar al producto: ya está PRODUCTO.'],
+    ['compra', 'Es la relación entre CLIENTE y PRODUCTO, con su fecha.']],
+  ent: {
+    prod: { n: 'PRODUCTO', a: [at('cod_producto', K), at('descripcion'), at('precio'), at('existencias')], kw: 'Cada producto tiene un código.' },
+    cli: { n: 'CLIENTE', a: [at('cod_cliente', K), at('nombre'), at('apellidos'), at('direccion'), at('telefono')], kw: 'Cada cliente tiene un código.' },
+    prov: { n: 'PROVEEDOR', a: [at('cod_proveedor', K), at('nombre'), at('apellidos'), at('direccion'), at('provincia'), at('telefono')], kw: 'Cada proveedor tiene un código.' }
+  },
+  noAt: [['fecha', 'La fecha es de cada compra de un cliente sobre un producto: va en la relación «compra» (paso 4).']],
+  rels: [
+    { id: 'r1', n: 'compra', a: ['cli', '(0,n)'], b: ['prod', '(0,n)'], tipo: 'N:M', at: ['fecha'], cita: 'Un cliente puede comprar varios productos y un producto, varios clientes; se apunta la fecha.',
+      why: 'Un producto pueden comprarlo varios clientes o ninguno → (0,n) junto a CLIENTE. Un cliente puede comprar varios productos → (0,n) junto a PRODUCTO. N:M, con la fecha de la compra como atributo de la relación.' },
+    { id: 'r2', n: 'suministra', a: ['prov', '(1,n)'], b: ['prod', '(1,n)'], tipo: 'N:M', cita: 'Un producto puede venir de varios proveedores; los proveedores son los que suministran los productos.',
+      why: 'Un producto lo suministran uno o varios proveedores → (1,n) junto a PROVEEDOR. Un proveedor está en la base de datos porque suministra algún producto → (1,n) junto a PRODUCTO. N:M.' }],
+  tablas: [
+    ['PRODUCTO', [['cod_producto', 'P'], 'descripcion', 'precio', 'existencias']],
+    ['CLIENTE', [['cod_cliente', 'P'], 'nombre', 'apellidos', 'direccion', 'telefono']],
+    ['PROVEEDOR', [['cod_proveedor', 'P'], 'nombre', 'apellidos', 'direccion', 'provincia', 'telefono']],
+    ['COMPRA', [['cod_cliente', 'PF', 'Tabla de la N:M «compra»: clave de CLIENTE, parte de la PK y FK.'], ['cod_producto', 'PF', 'Tabla de la N:M: clave de PRODUCTO, parte de la PK y FK.'], ['fecha', 'P', 'Un cliente puede comprar el mismo producto otro día: la fecha entra en la PK.']]],
+    ['SUMINISTRA', [['cod_proveedor', 'PF', 'Tabla de la N:M «suministra»: clave de PROVEEDOR, parte de la PK y FK.'], ['cod_producto', 'PF', 'Tabla de la N:M: clave de PRODUCTO, parte de la PK y FK.']]]]
+},
+{
+  id: 'e13', num: 13, t: 'Persona tiene hijos', sub: 'Relación reflexiva',
+  enun: [
+    'Hay una única entidad, PERSONA, con DNI, nombre, dirección y teléfono.',
+    'Una persona puede tener muchos hijos o ninguno, y toda persona es hija de otra persona.',
+    'Hay que pasarlo al modelo relacional.'],
+  noEnt: [
+    ['hijo', 'Un hijo es otra PERSONA: sale de la relación reflexiva «tiene_hijos».'],
+    ['progenitor', 'El padre o la madre también es una PERSONA: es el otro papel de la misma relación.']],
+  ent: {
+    per: { n: 'PERSONA', a: [at('dni', K), at('nombre'), at('direccion'), at('telefono')], kw: 'El DNI identifica a la persona.' }
+  },
+  noAt: [['dni_progenitor', 'El progenitor sale de la relación reflexiva; aparecerá como FK al pasar a tablas, no como atributo del diagrama.']],
+  rels: [
+    { id: 'r1', n: 'tiene_hijos', a: ['per', '(1,1)', 'progenitor'], b: ['per', '(0,n)', 'hijo'], tipo: '1:N', fijas: 1, cita: 'Una persona puede tener muchos hijos o ninguno; siempre es hija de otra.',
+      why: 'Relación reflexiva: une PERSONA consigo misma. Toda persona es hija de otra → (1,1) junto al papel «progenitor». Una persona puede tener muchos hijos o ninguno → (0,n) junto al papel «hijo». 1:N.' }],
+  tablas: [
+    ['PERSONA', [['dni', 'P'], 'nombre', 'direccion', 'telefono', ['dni_progenitor', 'F', '«tiene_hijos» es 1:N reflexiva: PERSONA recibe una FK que apunta a la propia PERSONA (su progenitor).']]]]
+},
+{
+  id: 'e14', num: 14, t: 'Biblioteca', sub: 'Autores, libros, ejemplares, usuarios y préstamos',
+  enun: [
+    'La biblioteca del centro tiene fichas de autores (código y nombre) y de libros (código, título, ISBN, editorial y número de páginas). Un autor puede escribir varios libros y un libro puede tener varios autores.',
+    'Cada libro tiene muchos ejemplares, y cada ejemplar es de un solo libro. Del ejemplar se guarda un código y su localización.',
+    'Los usuarios tienen ficha con código, nombre, dirección y teléfono, y se llevan ejemplares prestados. Un usuario puede llevarse varios ejemplares y un ejemplar se presta a varios usuarios. De cada préstamo se guarda la fecha de préstamo y la de devolución.',
+    'Después hay que pasarlo al relacional.'],
+  noEnt: [
+    ['biblioteca', 'Es quien encarga la base de datos.'],
+    ['ficha', 'Es donde se apuntan los datos de autores y usuarios; no es una entidad.'],
+    ['préstamo', 'Es la relación entre USUARIO y EJEMPLAR, con sus fechas.'],
+    ['editorial', 'Solo se guarda su nombre dentro del libro: atributo de LIBRO.']],
+  ent: {
+    aut: { n: 'AUTOR', a: [at('cod_autor', K), at('nombre')], kw: 'Cada autor tiene un código.' },
+    lib: { n: 'LIBRO', a: [at('cod_libro', K), at('titulo'), at('isbn', { nokey: 'El ISBN también es único, pero la clave elegida es el código; el ISBN queda como clave alternativa (UNIQUE).' }), at('editorial'), at('num_paginas')], kw: 'Cada libro tiene un código.' },
+    eje: { n: 'EJEMPLAR', a: [at('cod_ejemplar', K), at('localizacion')], kw: 'Cada ejemplar tiene su propio código.' },
+    usu: { n: 'USUARIO', a: [at('cod_usuario', K), at('nombre'), at('direccion'), at('telefono')], kw: 'Cada usuario tiene un código.' }
+  },
+  noAt: [
+    ['fecha_prestamo', 'Es de un préstamo concreto de un ejemplar a un usuario: atributo de la relación «presta».'],
+    ['fecha_devolucion', 'Igual que la fecha de préstamo: atributo de la relación «presta».'],
+    ['libro_del_ejemplar', 'El libro de cada ejemplar sale de la relación «tiene».']],
+  rels: [
+    { id: 'r1', n: 'escribe', a: ['aut', '(1,n)'], b: ['lib', '(1,n)'], tipo: 'N:M', cita: 'Un autor escribe varios libros y un libro puede tener varios autores.',
+      why: 'Un libro tiene uno o varios autores → (1,n) junto a AUTOR. Un autor tiene ficha porque ha escrito algún libro del centro → (1,n) junto a LIBRO. N:M.' },
+    { id: 'r2', n: 'tiene', a: ['lib', '(1,1)'], b: ['eje', '(1,n)'], tipo: '1:N', cita: 'Un libro tiene muchos ejemplares; un ejemplar es de un solo libro.',
+      why: 'Cada ejemplar es de un solo libro → (1,1) junto a LIBRO. Un libro tiene muchos ejemplares (lo afirma) → (1,n) junto a EJEMPLAR. 1:N.' },
+    { id: 'r3', n: 'presta', a: ['usu', '(0,n)'], b: ['eje', '(0,n)'], tipo: 'N:M', at: ['fecha_prestamo', 'fecha_devolucion'], cita: 'Un usuario puede llevarse varios ejemplares y un ejemplar se presta a varios usuarios.',
+      why: 'Un ejemplar puede prestarse a varios usuarios o a ninguno → (0,n) junto a USUARIO. Un usuario puede llevarse varios ejemplares → (0,n) junto a EJEMPLAR. N:M, con las fechas como atributos de la relación.' }],
+  tablas: [
+    ['AUTOR', [['cod_autor', 'P'], 'nombre']],
+    ['LIBRO', [['cod_libro', 'P'], 'titulo', 'isbn', 'editorial', 'num_paginas']],
+    ['AUTOR_LIBRO', [['cod_autor', 'PF', 'Tabla de la N:M «escribe»: clave de AUTOR, parte de la PK y FK.'], ['cod_libro', 'PF', 'Tabla de la N:M: clave de LIBRO, parte de la PK y FK.']]],
+    ['EJEMPLAR', [['cod_ejemplar', 'P'], 'localizacion', ['cod_libro', 'F', '«tiene» es 1:N: la clave de LIBRO viaja como FK a EJEMPLAR.']]],
+    ['USUARIO', [['cod_usuario', 'P'], 'nombre', 'direccion', 'telefono']],
+    ['PRESTAMO', [['cod_usuario', 'PF', 'Tabla de la N:M «presta»: clave de USUARIO, parte de la PK y FK.'], ['cod_ejemplar', 'PF', 'Tabla de la N:M: clave de EJEMPLAR, parte de la PK y FK.'], ['fecha_prestamo', 'P', 'El mismo usuario puede llevarse el mismo ejemplar otra vez: la fecha de préstamo entra en la PK.'], 'fecha_devolucion']]]
+},
+{
+  id: 'e15', num: 15, t: 'Concesionario y taller', sub: 'Coches nuevos y usados (jerarquía), clientes y mecánicos',
+  enun: [
+    'A un concesionario llegan clientes a comprar coches. De cada coche se guarda matrícula, modelo, marca y color. Un cliente puede comprar varios coches.',
+    'Cuando un cliente compra, se le hace una ficha con DNI, nombre, apellidos, dirección y teléfono.',
+    'Los coches pueden ser nuevos o usados. De los nuevos se guarda cuántas unidades hay en el concesionario; de los usados, los kilómetros que llevan.',
+    'El taller del concesionario repara los coches de los clientes. Un mecánico repara varios coches y un coche lo pueden reparar varios mecánicos. Del mecánico se guarda DNI, nombre, apellidos, fecha de contratación y salario. De cada reparación se guarda la fecha y las horas que llevó.',
+    'Después hay que pasarlo al relacional.'],
+  noEnt: [
+    ['concesionario', 'Es quien encarga la base de datos.'],
+    ['taller', 'Es el sitio donde se repara: no se guarda ningún dato suyo.'],
+    ['ficha', 'Es la forma de registrar al cliente: sus datos son atributos de CLIENTE.'],
+    ['reparación', 'Es la relación entre MECANICO y COCHE, con su fecha y sus horas.']],
+  ent: {
+    coche: { n: 'COCHE', a: [at('matricula', K), at('marca'), at('modelo'), at('color')], kw: 'La matrícula identifica al coche.' },
+    nue: { n: 'COCHE_NUEVO', w: 'coche nuevo', a: [at('unidades')], kw: 'Es un subtipo: hereda la clave de COCHE (matricula).' },
+    usa: { n: 'COCHE_USADO', w: 'coche usado', a: [at('kilometros')], kw: 'Es un subtipo: hereda la clave de COCHE (matricula).' },
+    cli: { n: 'CLIENTE', a: [at('dni', K), at('nombre'), at('apellidos'), at('direccion'), at('telefono')], kw: 'El DNI identifica al cliente.' },
+    mec: { n: 'MECANICO', w: 'mecánico', a: [at('dni', K), at('nombre'), at('apellidos'), at('fecha_contratacion'), at('salario')], kw: 'El DNI identifica al mecánico.' }
+  },
+  noAt: [
+    ['fecha', 'Es de cada reparación de un coche por un mecánico: atributo de la relación «repara».'],
+    ['horas', 'Igual que la fecha: atributo de la relación «repara».'],
+    ['comprador', 'El comprador es un CLIENTE: sale de la relación «compra».']],
+  rels: [
+    { id: 'r1', n: 'compra', a: ['cli', '(0,1)'], b: ['coche', '(1,n)'], tipo: '1:N', cita: 'Un cliente puede comprar varios coches; se le hace ficha cuando compra.',
+      why: 'Cada coche lo compra como mucho un cliente, y mientras está a la venta ninguno → (0,1) junto a CLIENTE. Un cliente solo tiene ficha si ha comprado algún coche → (1,n) junto a COCHE. 1:N.' },
+    { id: 'r2', n: 'repara', a: ['mec', '(0,n)'], b: ['coche', '(1,n)'], tipo: 'N:M', at: ['fecha', 'horas'], cita: 'Un mecánico repara varios coches y un coche lo pueden reparar varios mecánicos.',
+      why: 'Un coche puede repararlo varios mecánicos o ninguno → (0,n) junto a MECANICO. Un mecánico repara varios coches (lo afirma) → (1,n) junto a COCHE. N:M, con fecha y horas como atributos de la relación.' },
+    { id: 'r3', n: 'es_un', isa: 1, sup: 'coche', subs: ['nue', 'usa'], excl: 'Exclusiva', cob: 'Total', exclWhy: 'Un coche es nuevo o usado, nunca las dos cosas a la vez.', cobWhy: 'Todo coche del concesionario es de uno de los dos tipos.', cita: 'Los coches pueden ser nuevos o usados, y cada tipo tiene un dato propio.',
+      why: 'Es una jerarquía (generalización): COCHE es el supertipo con los datos comunes, y COCHE_NUEVO (unidades) y COCHE_USADO (kilómetros) son los subtipos con sus datos propios. Un coche es nuevo o usado, no las dos cosas: exclusiva y total.' }],
+  tablas: [
+    ['CLIENTE', [['dni', 'P'], 'nombre', 'apellidos', 'direccion', 'telefono']],
+    ['COCHE', [['matricula', 'P'], 'marca', 'modelo', 'color', ['dni_cliente', 'F', '«compra» es 1:N: la clave de CLIENTE viaja como FK a COCHE.']]],
+    ['COCHE_NUEVO', [['matricula', 'PF', 'Subtipo de la jerarquía: lleva la clave de COCHE, que aquí es PK y FK a la vez.'], 'unidades']],
+    ['COCHE_USADO', [['matricula', 'PF', 'Subtipo de la jerarquía: lleva la clave de COCHE, que aquí es PK y FK a la vez.'], 'kilometros']],
+    ['MECANICO', [['dni', 'P'], 'nombre', 'apellidos', 'fecha_contratacion', 'salario']],
+    ['REPARACION', [['dni_mecanico', 'PF', 'Tabla de la N:M «repara»: clave de MECANICO, parte de la PK y FK.'], ['matricula', 'PF', 'Tabla de la N:M: clave de COCHE, parte de la PK y FK.'], ['fecha', 'P', 'El mismo mecánico puede reparar el mismo coche otro día: la fecha entra en la PK.'], 'horas']]]
+},
+{
+  id: 'e17', num: 17, t: 'Centro de enseñanza', sub: 'Alumnos, profesores, asignaturas, cursos, aulas y tutores',
+  enun: [
+    'Un centro de enseñanza quiere controlar alumnos y profesores. De los dos se guarda nombre, apellidos, dirección, población, DNI, fecha de nacimiento, código postal y teléfono.',
+    'Los alumnos se matriculan en una o más asignaturas (código, nombre y horas a la semana). Por cada alumno y asignatura se guarda la nota y las incidencias. Un profesor puede dar varias asignaturas, pero cada asignatura la da un solo profesor.',
+    'De cada curso se guarda código y nombre. Un curso tiene varias asignaturas y cada asignatura es de un solo curso.',
+    'Las asignaturas se dan en aulas (código, piso y número de pupitres). Una asignatura puede darse en varias aulas y en un aula se dan varias asignaturas; se apunta el mes, el día y la hora de cada clase en cada aula.',
+    'Cada curso tiene un único tutor, que es un profesor; un profesor es tutor de un solo curso, y puede haber profesores que no sean tutores.',
+    'Después hay que pasarlo al relacional.'],
+  noEnt: [
+    ['centro', 'Es quien encarga la base de datos.'],
+    ['tutor', 'El tutor es un PROFESOR con un papel: sale de la relación «es_tutor».'],
+    ['nota', 'Es de un alumno en una asignatura: atributo de la relación «matricula».'],
+    ['horario', 'El mes, día y hora son de una asignatura en un aula: atributos de la relación «se_imparte_en».']],
+  ent: {
+    prof: { n: 'PROFESOR', a: [at('dni', K), at('nombre'), at('apellidos'), at('direccion'), at('poblacion'), at('fecha_nacimiento'), at('cod_postal'), at('telefono')], kw: 'El DNI identifica al profesor.' },
+    alu: { n: 'ALUMNO', a: [at('dni', K), at('nombre'), at('apellidos'), at('direccion'), at('poblacion'), at('fecha_nacimiento'), at('cod_postal'), at('telefono')], kw: 'El DNI identifica al alumno.' },
+    asig: { n: 'ASIGNATURA', a: [at('cod_asignatura', K), at('nombre'), at('horas_semana')], kw: 'Cada asignatura tiene un código.' },
+    cur: { n: 'CURSO', a: [at('cod_curso', K), at('nombre')], kw: 'Cada curso tiene un código.' },
+    aula: { n: 'AULA', a: [at('cod_aula', K), at('piso'), at('num_pupitres')], kw: 'Cada aula tiene un código.' }
+  },
+  noAt: [
+    ['nota', 'Depende del alumno y de la asignatura: atributo de la relación «matricula».'],
+    ['incidencias', 'Igual que la nota: atributo de la relación «matricula».'],
+    ['mes', 'Depende de la asignatura y del aula: atributo de la relación «se_imparte_en».'],
+    ['dia', 'Atributo de la relación «se_imparte_en».'],
+    ['hora', 'Atributo de la relación «se_imparte_en».']],
+  rels: [
+    { id: 'r1', n: 'matricula', a: ['alu', '(0,n)'], b: ['asig', '(1,n)'], tipo: 'N:M', at: ['nota', 'incidencias'], cita: 'Los alumnos se matriculan en una o más asignaturas; se guarda nota e incidencias.',
+      why: 'Un alumno se matricula en una o más asignaturas → (1,n) junto a ASIGNATURA. Una asignatura puede tener varios alumnos o ninguno → (0,n) junto a ALUMNO. N:M, con nota e incidencias como atributos.' },
+    { id: 'r2', n: 'imparte', a: ['prof', '(1,1)'], b: ['asig', '(0,n)'], tipo: '1:N', cita: 'Un profesor puede dar varias asignaturas; cada asignatura, un solo profesor.',
+      why: 'Cada asignatura la da un único profesor → (1,1) junto a PROFESOR. Un profesor puede dar varias asignaturas → (0,n) junto a ASIGNATURA. 1:N.' },
+    { id: 'r3', n: 'contiene', a: ['cur', '(1,1)'], b: ['asig', '(1,n)'], tipo: '1:N', cita: 'Un curso tiene varias asignaturas; cada asignatura es de un solo curso.',
+      why: 'Cada asignatura es de un solo curso → (1,1) junto a CURSO. En un curso se dan varias asignaturas (lo afirma) → (1,n) junto a ASIGNATURA. 1:N.' },
+    { id: 'r4', n: 'se_imparte_en', a: ['asig', '(0,n)'], b: ['aula', '(0,n)'], tipo: 'N:M', at: ['mes', 'dia', 'hora'], cita: 'Una asignatura puede darse en varias aulas y un aula acoge varias asignaturas.',
+      why: 'En un aula se pueden dar varias asignaturas o ninguna → (0,n) junto a ASIGNATURA. Una asignatura se puede dar en varias aulas → (0,n) junto a AULA. N:M, con mes, día y hora como atributos.' },
+    { id: 'r5', n: 'es_tutor', a: ['prof', '(1,1)'], b: ['cur', '(0,1)'], tipo: '1:1', cita: 'Cada curso tiene un tutor; un profesor es tutor de un curso como mucho.',
+      why: 'Cada curso tiene un único tutor → (1,1) junto a PROFESOR. Un profesor es tutor de un solo curso y puede no serlo de ninguno → (0,1) junto a CURSO. 1:1.' }],
+  tablas: [
+    ['PROFESOR', [['dni', 'P'], 'nombre', 'apellidos', 'direccion', 'poblacion', 'fecha_nacimiento', 'cod_postal', 'telefono']],
+    ['ALUMNO', [['dni', 'P'], 'nombre', 'apellidos', 'direccion', 'poblacion', 'fecha_nacimiento', 'cod_postal', 'telefono']],
+    ['CURSO', [['cod_curso', 'P'], 'nombre', ['dni_tutor', 'F', '«es_tutor» es 1:1: la FK va en CURSO, porque todo curso tiene tutor y no todos los profesores lo son (así no quedan huecos vacíos).']]],
+    ['ASIGNATURA', [['cod_asignatura', 'P'], 'nombre', 'horas_semana', ['dni_profesor', 'F', '«imparte» es 1:N: la clave de PROFESOR viaja como FK a ASIGNATURA.'], ['cod_curso', 'F', '«contiene» es 1:N: la clave de CURSO viaja como FK a ASIGNATURA.']]],
+    ['AULA', [['cod_aula', 'P'], 'piso', 'num_pupitres']],
+    ['MATRICULA', [['dni_alumno', 'PF', 'Tabla de la N:M «matricula»: clave de ALUMNO, parte de la PK y FK.'], ['cod_asignatura', 'PF', 'Tabla de la N:M: clave de ASIGNATURA, parte de la PK y FK.'], 'nota', 'incidencias']],
+    ['HORARIO', [['cod_asignatura', 'PF', 'Tabla de la N:M «se_imparte_en»: clave de ASIGNATURA, parte de la PK y FK.'], ['cod_aula', 'PF', 'Tabla de la N:M: clave de AULA, parte de la PK y FK.'], ['mes', 'P', 'La misma asignatura vuelve al mismo aula en otras fechas: mes, día y hora entran en la PK.'], ['dia', 'P', 'Forma parte de la PK junto con mes y hora.'], ['hora', 'P', 'Forma parte de la PK junto con mes y día.']]]]
+},
+{
+  id: 'e18', num: 18, t: 'Organización de una empresa', sub: 'Departamentos, centros, empleados, hijos y habilidades',
+  enun: [
+    'Una empresa se organiza en departamentos (código, nombre y presupuesto anual). Cada departamento está en un único centro de trabajo, y un centro tiene uno o más departamentos. Del centro se guarda código, nombre, población y dirección.',
+    'De cada empleado se guarda teléfono, fecha de alta, NIF, nombre, número de hijos y salario. Cada empleado está en un único departamento y un departamento tiene uno o más empleados.',
+    'Se guardan también los hijos de los empleados (código, nombre y fecha de nacimiento). Un empleado puede tener varios hijos.',
+    'Y las habilidades de los empleados (código y descripción; por ejemplo, trato con el cliente). Un empleado puede tener varias habilidades y una habilidad la pueden tener varios empleados.',
+    'Cada centro de trabajo lo dirige un empleado, y un mismo empleado puede dirigir varios centros.',
+    'Después hay que pasarlo al relacional.'],
+  noEnt: [
+    ['empresa', 'Es quien encarga la base de datos.'],
+    ['mercadotecnia', 'Es un ejemplo de habilidad: es un valor (una fila de HABILIDAD), no una entidad.'],
+    ['presupuesto', 'Es un dato del departamento: atributo.'],
+    ['director', 'El director es un EMPLEADO con un papel: sale de la relación «dirige».']],
+  ent: {
+    dep: { n: 'DEPARTAMENTO', a: [at('cod_departamento', K), at('nombre'), at('presupuesto')], kw: 'Cada departamento tiene un código.' },
+    cen: { n: 'CENTRO', w: 'centro de trabajo', a: [at('cod_centro', K), at('nombre'), at('poblacion'), at('direccion')], kw: 'Cada centro tiene un código.' },
+    emp: { n: 'EMPLEADO', a: [at('nif', K), at('nombre'), at('telefono'), at('fecha_alta'), at('num_hijos'), at('salario')], kw: 'El NIF identifica al empleado.' },
+    hijo: { n: 'HIJO', a: [at('cod_hijo', K), at('nombre'), at('fecha_nacimiento')], kw: 'Cada hijo tiene un código.' },
+    hab: { n: 'HABILIDAD', a: [at('cod_habilidad', K), at('descripcion')], kw: 'Cada habilidad tiene un código.' }
+  },
+  noAt: [
+    ['director_del_centro', 'El director del centro sale de la relación «dirige» con EMPLEADO.'],
+    ['departamento_del_empleado', 'El departamento del empleado sale de la relación «trabaja».']],
+  rels: [
+    { id: 'r1', n: 'trabaja', a: ['dep', '(1,1)'], b: ['emp', '(1,n)'], tipo: '1:N', cita: 'Un empleado está en un único departamento; un departamento tiene uno o más empleados.',
+      why: 'Cada empleado está en un solo departamento → (1,1) junto a DEPARTAMENTO. Un departamento tiene uno o más empleados → (1,n) junto a EMPLEADO. 1:N.' },
+    { id: 'r2', n: 'ubica', a: ['cen', '(1,1)'], b: ['dep', '(1,n)'], tipo: '1:N', cita: 'Cada departamento está en un centro; un centro tiene uno o más departamentos.',
+      why: 'Cada departamento está en un único centro → (1,1) junto a CENTRO. Un centro tiene uno o más departamentos → (1,n) junto a DEPARTAMENTO. 1:N.' },
+    { id: 'r3', n: 'tiene', a: ['emp', '(1,1)'], b: ['hijo', '(0,n)'], tipo: '1:N', cita: 'Un empleado puede tener varios hijos.',
+      why: 'Cada hijo es de un empleado → (1,1) junto a EMPLEADO. Un empleado puede tener varios hijos o ninguno → (0,n) junto a HIJO. 1:N.' },
+    { id: 'r4', n: 'posee', a: ['emp', '(0,n)'], b: ['hab', '(0,n)'], tipo: 'N:M', cita: 'Un empleado puede tener varias habilidades y una habilidad, varios empleados.',
+      why: 'Una habilidad la pueden tener varios empleados o ninguno → (0,n) junto a EMPLEADO. Un empleado puede tener varias habilidades → (0,n) junto a HABILIDAD. N:M.' },
+    { id: 'r5', n: 'dirige', a: ['emp', '(1,1)'], b: ['cen', '(0,n)'], tipo: '1:N', cita: 'Cada centro lo dirige un empleado; un empleado puede dirigir varios centros.',
+      why: 'Cada centro lo dirige un empleado → (1,1) junto a EMPLEADO. Un empleado puede dirigir varios centros, y casi todos no dirigen ninguno → (0,n) junto a CENTRO. 1:N.' }],
+  tablas: [
+    ['CENTRO', [['cod_centro', 'P'], 'nombre', 'poblacion', 'direccion', ['nif_director', 'F', '«dirige» es 1:N: la clave del EMPLEADO director viaja como FK a CENTRO.']]],
+    ['DEPARTAMENTO', [['cod_departamento', 'P'], 'nombre', 'presupuesto', ['cod_centro', 'F', '«ubica» es 1:N: la clave de CENTRO viaja como FK a DEPARTAMENTO.']]],
+    ['EMPLEADO', [['nif', 'P'], 'nombre', 'telefono', 'fecha_alta', 'num_hijos', 'salario', ['cod_departamento', 'F', '«trabaja» es 1:N: la clave de DEPARTAMENTO viaja como FK a EMPLEADO.']]],
+    ['HIJO', [['cod_hijo', 'P'], 'nombre', 'fecha_nacimiento', ['nif_empleado', 'F', '«tiene» es 1:N: la clave de EMPLEADO viaja como FK a HIJO.']]],
+    ['HABILIDAD', [['cod_habilidad', 'P'], 'descripcion']],
+    ['EMPLEADO_HABILIDAD', [['nif', 'PF', 'Tabla de la N:M «posee»: clave de EMPLEADO, parte de la PK y FK.'], ['cod_habilidad', 'PF', 'Tabla de la N:M: clave de HABILIDAD, parte de la PK y FK.']]]]
+},
+{
+  id: 'e19', num: 19, t: 'Cadena de hoteles', sub: 'Hoteles, categorías, habitaciones y reservas (jerarquía)',
+  enun: [
+    'Una cadena de hoteles quiere su base de datos. De cada hotel se guarda nombre, dirección, teléfono y año de construcción. Cada hotel está siempre en una categoría (por ejemplo, tres estrellas), aunque puede cambiar de categoría.',
+    'De cada categoría se guarda el tipo de IVA que le corresponde y una descripción.',
+    'Los hoteles tienen habitaciones de distintos tipos (suite, doble, individual…), numeradas de forma que se sepa la planta (101, 305…). De cada habitación se guarda un código propio, su número y su tipo.',
+    'Las reservas las pueden hacer particulares (nombre, dirección y teléfono) o agencias de viajes (los mismos datos y, además, el nombre de la persona para la que reservan). En los dos casos se guarda el precio, la fecha de inicio y la fecha de fin de la reserva.'],
+  noEnt: [
+    ['cadena', 'Es quien encarga la base de datos.'],
+    ['reserva', 'Es la relación entre el cliente (particular o agencia) y la HABITACION, con precio y fechas.'],
+    ['planta', 'Se deduce del número de la habitación (el 305 está en la 3.ª planta): no se guarda aparte.'],
+    ['IVA', 'Solo se guarda el tipo de IVA dentro de la categoría: atributo de CATEGORIA.']],
+  ent: {
+    hot: { n: 'HOTEL', a: [at('nombre_hotel', K), at('direccion'), at('telefono'), at('anio_construccion')], kw: 'No se da un código: dentro de la cadena el nombre del hotel no se repite y sirve de clave.' },
+    cat: { n: 'CATEGORIA', w: 'categoría', a: [at('cod_categoria', K), at('tipo_iva'), at('descripcion')], kw: 'Se le pone un código (por ejemplo, 3 para tres estrellas).' },
+    hab: { n: 'HABITACION', w: 'habitación', a: [at('cod_habitacion', K), at('num_habitacion', { nokey: 'El número (101, 305…) indica la planta, pero se repite en cada hotel de la cadena: no sirve de clave por sí solo.' }), at('tipo')], kw: 'El número de habitación se repite entre hoteles, así que se le pone un código propio. Alternativa válida: entidad débil de HOTEL con clave (nombre_hotel, num_habitacion).' },
+    cli: { n: 'CLIENTE', a: [at('cod_cliente', K), at('nombre'), at('direccion'), at('telefono')], kw: 'Supertipo con los datos comunes; se le pone un código porque el enunciado no da identificador.' },
+    par: { n: 'PARTICULAR', w: 'particular', a: [], kw: 'Subtipo: hereda la clave de CLIENTE y no tiene datos propios.' },
+    age: { n: 'AGENCIA', w: 'agencia de viajes', a: [], kw: 'Subtipo: hereda la clave de CLIENTE.' }
+  },
+  noAt: [
+    ['nombre_huesped', 'Una agencia reserva para muchas personas distintas: el nombre del huésped es de cada reserva, así que va en la relación «reserva» (solo se rellena cuando reserva una agencia).'],
+    ['precio', 'Es de una reserva concreta: atributo de la relación «reserva».'],
+    ['fecha_inicio', 'Atributo de la relación «reserva».'],
+    ['fecha_fin', 'Atributo de la relación «reserva».'],
+    ['hotel_de_la_habitacion', 'El hotel de cada habitación sale de la relación «tiene».']],
+  rels: [
+    { id: 'r1', n: 'clasifica', a: ['cat', '(1,1)'], b: ['hot', '(0,n)'], tipo: '1:N', cita: 'Cada hotel está siempre en una categoría.',
+      why: 'Cada hotel está obligatoriamente en una categoría → (1,1) junto a CATEGORIA. Una categoría puede tener varios hoteles o ninguno → (0,n) junto a HOTEL. 1:N.' },
+    { id: 'r2', n: 'tiene', a: ['hot', '(1,1)'], b: ['hab', '(1,n)'], tipo: '1:N', cita: 'Los hoteles tienen habitaciones de varias clases.',
+      why: 'Cada habitación es de un hotel → (1,1) junto a HOTEL. Un hotel tiene varias habitaciones → (1,n) junto a HABITACION. 1:N.' },
+    { id: 'r3', n: 'reserva', a: ['cli', '(0,n)'], b: ['hab', '(1,n)'], tipo: 'N:M', at: ['precio', 'fecha_inicio', 'fecha_fin', 'nombre_huesped'], cita: 'Particulares y agencias reservan habitaciones; se guarda precio, fechas y, si es una agencia, para quién reserva.',
+      why: 'Una habitación pueden reservarla varios clientes en fechas distintas, o ninguno → (0,n) junto a CLIENTE. Un cliente está en la base de datos porque ha reservado alguna habitación → (1,n) junto a HABITACION. N:M, con precio, fechas y el nombre del huésped (cada reserva de una agencia puede ser para una persona distinta).' },
+    { id: 'r4', n: 'es_un', isa: 1, sup: 'cli', subs: ['par', 'age'], excl: 'Exclusiva', cob: 'Total', exclWhy: 'Quien reserva es un particular o una agencia, no las dos cosas.', cobWhy: 'Toda reserva la hace un particular o una agencia: no hay clientes de otro tipo.', cita: 'Las reservas las hacen particulares o agencias, con casi los mismos datos.',
+      why: 'Jerarquía: CLIENTE es el supertipo con los datos comunes (nombre, dirección y teléfono) y la relación «reserva». PARTICULAR y AGENCIA son los subtipos y dicen quién reserva. El nombre del huésped no es de la agencia sino de cada reserva, por eso va en «reserva». Así la reserva se dibuja una sola vez.' }],
+  tablas: [
+    ['CATEGORIA', [['cod_categoria', 'P'], 'tipo_iva', 'descripcion']],
+    ['HOTEL', [['nombre_hotel', 'P'], 'direccion', 'telefono', 'anio_construccion', ['cod_categoria', 'F', '«clasifica» es 1:N: la clave de CATEGORIA viaja como FK a HOTEL.']]],
+    ['HABITACION', [['cod_habitacion', 'P'], 'num_habitacion', 'tipo', ['nombre_hotel', 'F', '«tiene» es 1:N: la clave de HOTEL viaja como FK a HABITACION.']]],
+    ['CLIENTE', [['cod_cliente', 'P'], 'nombre', 'direccion', 'telefono']],
+    ['PARTICULAR', [['cod_cliente', 'PF', 'Subtipo: la clave de CLIENTE es aquí PK y FK.']]],
+    ['AGENCIA', [['cod_cliente', 'PF', 'Subtipo: la clave de CLIENTE es aquí PK y FK.']]],
+    ['RESERVA', [['cod_cliente', 'PF', 'Tabla de la N:M «reserva»: clave de CLIENTE, parte de la PK y FK.'], ['cod_habitacion', 'PF', 'Tabla de la N:M: clave de HABITACION, parte de la PK y FK.'], ['fecha_inicio', 'P', 'El mismo cliente puede volver a reservar la misma habitación otro día: la fecha de inicio entra en la PK.'], 'precio', 'fecha_fin', 'nombre_huesped']]]
+},
+{
+  id: 'e20', num: 20, t: 'Agencia de seguros', sub: 'Personas, vehículos, accidentes y multas',
+  enun: [
+    'Una agencia de seguros quiere controlar accidentes y multas. Se registran las personas con vehículo: nombre, apellidos, dirección, población, teléfono y DNI.',
+    'De cada vehículo se guarda matrícula, marca y modelo. Una persona puede tener varios vehículos y un vehículo puede ser de varias personas a la vez.',
+    'Cada accidente tiene un número de referencia correlativo, fecha, lugar y hora. En un accidente pueden estar implicadas varias personas y varios vehículos.',
+    'Cada multa tiene un número de referencia correlativo, fecha, hora, lugar de la infracción e importe. Una multa se pone a un solo conductor y a un solo vehículo.',
+    'Después hay que pasarlo al relacional.'],
+  noEnt: [
+    ['agencia', 'Es quien encarga la base de datos.'],
+    ['municipio', 'No se guarda ningún dato suyo.'],
+    ['conductor', 'El conductor multado es una PERSONA: sale de la relación «recibe».'],
+    ['infracción', 'Es lo que registra la multa: su lugar es un atributo de MULTA.']],
+  ent: {
+    per: { n: 'PERSONA', a: [at('dni', K), at('nombre'), at('apellidos'), at('direccion'), at('poblacion'), at('telefono')], kw: 'El DNI identifica a la persona.' },
+    veh: { n: 'VEHICULO', w: 'vehículo', a: [at('matricula', K), at('marca'), at('modelo')], kw: 'La matrícula identifica al vehículo.' },
+    acc: { n: 'ACCIDENTE', a: [at('num_accidente', K), at('fecha'), at('lugar'), at('hora')], kw: 'Cada accidente tiene un número de referencia correlativo.' },
+    mul: { n: 'MULTA', a: [at('num_multa', K), at('fecha'), at('hora'), at('lugar'), at('importe')], kw: 'Cada multa tiene un número de referencia correlativo.' }
+  },
+  noAt: [
+    ['conductor_multado', 'Sale de la relación «recibe» con PERSONA.'],
+    ['vehiculo_multado', 'Sale de la relación «involucra» con VEHICULO.']],
+  rels: [
+    { id: 'r1', n: 'posee', a: ['per', '(1,n)'], b: ['veh', '(1,n)'], tipo: 'N:M', cita: 'Una persona puede tener varios vehículos y un vehículo, varios dueños.',
+      why: 'Un vehículo es de una o varias personas → (1,n) junto a PERSONA. Se registran personas que tienen vehículo, así que cada una tiene al menos uno → (1,n) junto a VEHICULO. N:M.' },
+    { id: 'r2', n: 'implica_persona', a: ['per', '(1,n)'], b: ['acc', '(0,n)'], tipo: 'N:M', cita: 'En un accidente pueden estar varias personas.',
+      why: 'En un accidente hay una o varias personas → (1,n) junto a PERSONA. Una persona puede tener varios accidentes o ninguno → (0,n) junto a ACCIDENTE. N:M.' },
+    { id: 'r3', n: 'implica_vehiculo', a: ['veh', '(1,n)'], b: ['acc', '(0,n)'], tipo: 'N:M', cita: 'En un accidente pueden estar varios vehículos.',
+      why: 'En un accidente hay uno o varios vehículos → (1,n) junto a VEHICULO. Un vehículo puede tener varios accidentes o ninguno → (0,n) junto a ACCIDENTE. N:M.' },
+    { id: 'r4', n: 'recibe', a: ['per', '(1,1)'], b: ['mul', '(0,n)'], tipo: '1:N', cita: 'Cada multa se pone a un solo conductor.',
+      why: 'Cada multa es de un solo conductor → (1,1) junto a PERSONA. Una persona puede tener varias multas o ninguna → (0,n) junto a MULTA. 1:N.' },
+    { id: 'r5', n: 'involucra', a: ['veh', '(1,1)'], b: ['mul', '(0,n)'], tipo: '1:N', cita: 'Cada multa es de un solo vehículo.',
+      why: 'Cada multa es de un solo vehículo → (1,1) junto a VEHICULO. Un vehículo puede tener varias multas o ninguna → (0,n) junto a MULTA. 1:N.' }],
+  tablas: [
+    ['PERSONA', [['dni', 'P'], 'nombre', 'apellidos', 'direccion', 'poblacion', 'telefono']],
+    ['VEHICULO', [['matricula', 'P'], 'marca', 'modelo']],
+    ['PROPIETARIO', [['dni', 'PF', 'Tabla de la N:M «posee»: clave de PERSONA, parte de la PK y FK.'], ['matricula', 'PF', 'Tabla de la N:M: clave de VEHICULO, parte de la PK y FK.']]],
+    ['ACCIDENTE', [['num_accidente', 'P'], 'fecha', 'lugar', 'hora']],
+    ['ACCIDENTE_PERSONA', [['num_accidente', 'PF', 'Tabla de la N:M «implica_persona»: clave de ACCIDENTE, parte de la PK y FK.'], ['dni', 'PF', 'Tabla de la N:M: clave de PERSONA, parte de la PK y FK.']]],
+    ['ACCIDENTE_VEHICULO', [['num_accidente', 'PF', 'Tabla de la N:M «implica_vehiculo»: clave de ACCIDENTE, parte de la PK y FK.'], ['matricula', 'PF', 'Tabla de la N:M: clave de VEHICULO, parte de la PK y FK.']]],
+    ['MULTA', [['num_multa', 'P'], 'fecha', 'hora', 'lugar', 'importe', ['dni_conductor', 'F', '«recibe» es 1:N: la clave de PERSONA viaja como FK a MULTA.'], ['matricula', 'F', '«involucra» es 1:N: la clave de VEHICULO viaja como FK a MULTA.']]]]
+},
+{
+  id: 'e21', num: 21, t: 'Agencia de viajes', sub: 'Viajeros, viajes y lugares de origen y destino',
+  enun: [
+    'Una agencia de viajes quiere guardar los viajeros (DNI, nombre, dirección y teléfono) y los viajes que hacen.',
+    'De cada viaje se guarda código, número de plazas, fecha y otros datos. Un viajero puede hacer todos los viajes que quiera, pero cada viaje lo cubre un solo viajero.',
+    'Cada viaje tiene un único lugar de origen y un único lugar de destino. De cada lugar se guarda código, nombre y otros datos.',
+    'Después hay que pasarlo al relacional.'],
+  noEnt: [
+    ['agencia', 'Es quien encarga la base de datos.'],
+    ['destino', 'El destino es un LUGAR: sale de una relación entre VIAJE y LUGAR.'],
+    ['origen', 'El origen también es un LUGAR: es otra relación distinta entre VIAJE y LUGAR.']],
+  ent: {
+    via: { n: 'VIAJERO', a: [at('dni', K), at('nombre'), at('direccion'), at('telefono')], kw: 'El DNI identifica al viajero.' },
+    viaje: { n: 'VIAJE', a: [at('cod_viaje', K), at('num_plazas'), at('fecha'), at('otros_datos')], kw: 'Cada viaje tiene un código.' },
+    lug: { n: 'LUGAR', a: [at('cod_lugar', K), at('nombre'), at('otros_datos')], kw: 'Cada lugar tiene un código.' }
+  },
+  noAt: [
+    ['lugar_destino', 'El destino sale de la relación «tiene_destino» con LUGAR.'],
+    ['lugar_origen', 'El origen sale de la relación «tiene_origen» con LUGAR.'],
+    ['viajero_del_viaje', 'El viajero sale de la relación «realiza».']],
+  rels: [
+    { id: 'r1', n: 'realiza', a: ['via', '(1,1)'], b: ['viaje', '(0,n)'], tipo: '1:N', cita: 'Un viajero hace los viajes que quiera; cada viaje, un solo viajero.',
+      why: 'Cada viaje lo cubre un solo viajero → (1,1) junto a VIAJERO. Un viajero puede hacer varios viajes → (0,n) junto a VIAJE. 1:N.' },
+    { id: 'r2', n: 'tiene_origen', a: ['lug', '(1,1)'], b: ['viaje', '(0,n)'], tipo: '1:N', cita: 'Cada viaje tiene un único lugar de origen.',
+      why: 'Cada viaje tiene un único origen → (1,1) junto a LUGAR. De un lugar pueden salir varios viajes o ninguno → (0,n) junto a VIAJE. 1:N.' },
+    { id: 'r3', n: 'tiene_destino', a: ['lug', '(1,1)'], b: ['viaje', '(0,n)'], tipo: '1:N', cita: 'Cada viaje tiene un único lugar de destino.',
+      why: 'Cada viaje tiene un único destino → (1,1) junto a LUGAR. A un lugar pueden llegar varios viajes o ninguno → (0,n) junto a VIAJE. Es otra relación con LUGAR porque el lugar cumple otro papel. 1:N.' }],
+  tablas: [
+    ['VIAJERO', [['dni', 'P'], 'nombre', 'direccion', 'telefono']],
+    ['LUGAR', [['cod_lugar', 'P'], 'nombre', 'otros_datos']],
+    ['VIAJE', [['cod_viaje', 'P'], 'num_plazas', 'fecha', 'otros_datos', ['dni_viajero', 'F', '«realiza» es 1:N: la clave de VIAJERO viaja como FK a VIAJE.'], ['cod_origen', 'F', '«tiene_origen» es 1:N: la clave de LUGAR viaja como FK a VIAJE.'], ['cod_destino', 'F', '«tiene_destino» es 1:N: otra FK a LUGAR, con otro nombre.']]]]
+},
+{
+  id: 'e22', num: 22, t: 'Proyectos de una empresa', sub: 'Proyectos, clientes, colaboradores y pagos',
+  enun: [
+    'Una empresa quiere guardar sus proyectos: código, descripción, cuantía, fecha de inicio y fecha de fin.',
+    'Los proyectos los encargan clientes (código, teléfono, domicilio y razón social). Un cliente puede encargar varios proyectos, pero cada proyecto es de un solo cliente.',
+    'En los proyectos participan colaboradores (NIF, nombre, domicilio, teléfono, banco y número de cuenta). Un colaborador puede estar en varios proyectos y cada proyecto lo hacen uno o más colaboradores.',
+    'Los colaboradores reciben pagos (número de pago, concepto, cantidad y fecha). Se guardan también los tipos de pago (código y descripción); un tipo de pago puede aparecer en varios pagos.'],
+  noEnt: [
+    ['empresa', 'Es quien encarga la base de datos.'],
+    ['banco', 'Solo se guarda su nombre dentro del colaborador: atributo de COLABORADOR.'],
+    ['cuantía', 'Es un dato del proyecto: atributo.']],
+  ent: {
+    pro: { n: 'PROYECTO', a: [at('cod_proyecto', K), at('descripcion'), at('cuantia'), at('fecha_inicio'), at('fecha_fin')], kw: 'Cada proyecto tiene un código.' },
+    cli: { n: 'CLIENTE', a: [at('cod_cliente', K), at('telefono'), at('domicilio'), at('razon_social')], kw: 'Cada cliente tiene un código.' },
+    col: { n: 'COLABORADOR', a: [at('nif', K), at('nombre'), at('domicilio'), at('telefono'), at('banco'), at('num_cuenta')], kw: 'El NIF identifica al colaborador.' },
+    pag: { n: 'PAGO', a: [at('num_pago', K), at('concepto'), at('cantidad'), at('fecha_pago')], kw: 'Cada pago tiene un número.' },
+    tip: { n: 'TIPO_PAGO', w: 'tipo de pago', a: [at('cod_tipo', K), at('descripcion')], kw: 'Cada tipo de pago tiene un código.' }
+  },
+  noAt: [
+    ['cliente_del_proyecto', 'El cliente sale de la relación «encarga».'],
+    ['colaborador_pagado', 'El colaborador que cobra sale de la relación «recibe».']],
+  rels: [
+    { id: 'r1', n: 'encarga', a: ['cli', '(1,1)'], b: ['pro', '(0,n)'], tipo: '1:N', cita: 'Un cliente puede encargar varios proyectos; cada proyecto, un solo cliente.',
+      why: 'Cada proyecto es de un único cliente → (1,1) junto a CLIENTE. Un cliente puede encargar varios proyectos → (0,n) junto a PROYECTO. 1:N.' },
+    { id: 'r2', n: 'participa', a: ['col', '(1,n)'], b: ['pro', '(0,n)'], tipo: 'N:M', cita: 'Un colaborador puede estar en varios proyectos; cada proyecto tiene uno o más colaboradores.',
+      why: 'Un proyecto lo hacen uno o más colaboradores → (1,n) junto a COLABORADOR. Un colaborador puede estar en varios proyectos → (0,n) junto a PROYECTO. N:M.' },
+    { id: 'r3', n: 'recibe', a: ['col', '(1,1)'], b: ['pag', '(0,n)'], tipo: '1:N', cita: 'Los colaboradores reciben pagos.',
+      why: 'Cada pago va a un colaborador → (1,1) junto a COLABORADOR. Un colaborador puede recibir varios pagos o ninguno todavía → (0,n) junto a PAGO. 1:N.' },
+    { id: 'r4', n: 'es_de_tipo', a: ['tip', '(1,1)'], b: ['pag', '(0,n)'], tipo: '1:N', cita: 'Un tipo de pago puede aparecer en varios pagos.',
+      why: 'Cada pago es de un tipo → (1,1) junto a TIPO_PAGO. Un tipo puede aparecer en varios pagos o en ninguno → (0,n) junto a PAGO. 1:N.' }],
+  tablas: [
+    ['CLIENTE', [['cod_cliente', 'P'], 'telefono', 'domicilio', 'razon_social']],
+    ['PROYECTO', [['cod_proyecto', 'P'], 'descripcion', 'cuantia', 'fecha_inicio', 'fecha_fin', ['cod_cliente', 'F', '«encarga» es 1:N: la clave de CLIENTE viaja como FK a PROYECTO.']]],
+    ['COLABORADOR', [['nif', 'P'], 'nombre', 'domicilio', 'telefono', 'banco', 'num_cuenta']],
+    ['PARTICIPA', [['nif', 'PF', 'Tabla de la N:M «participa»: clave de COLABORADOR, parte de la PK y FK.'], ['cod_proyecto', 'PF', 'Tabla de la N:M: clave de PROYECTO, parte de la PK y FK.']]],
+    ['TIPO_PAGO', [['cod_tipo', 'P'], 'descripcion']],
+    ['PAGO', [['num_pago', 'P'], 'concepto', 'cantidad', 'fecha_pago', ['nif_colaborador', 'F', '«recibe» es 1:N: la clave de COLABORADOR viaja como FK a PAGO.'], ['cod_tipo', 'F', '«es_de_tipo» es 1:N: la clave de TIPO_PAGO viaja como FK a PAGO.']]]]
 }];
+
 
 /* Normalización. deps: [determinante, dependientes, clase, explicación]. tablas: [nombre, columnas, pk]. */
 const NORM = [
@@ -662,8 +1104,8 @@ function buildER(ex) {
   const steps = [];
 
   /* 1. Entidades */
-  const PAL = { CATEGORIA: 'categoría', EPOCA: 'época', GENERO: 'género', MUSICO: 'músico', OBRA: 'obra famosa' };
-  const words = names.map(n => PAL[n] || n.toLowerCase());
+  const words = ids.map(i => E[i].w || E[i].n.toLowerCase());
+  const RELS = ex.rels.filter(r => !r.isa), ISA = ex.rels.filter(r => r.isa);
   const s1chips = [...words.map((w, k) => ({ label: w, n: names[k] })).map(({ label, n }) => ({ label, why: label + ' (' + n + '): hay muchos y de cada uno se guardan varios datos, con un identificador propio. Es una entidad.' })),
     ...ex.noEnt.map(([n, w]) => ({ label: n, why: w }))]
     .sort((a, b) => a.label.localeCompare(b.label, 'es')).map((c, i) => ({ ...c, id: 'e' + i, cls: 'txt' }));
@@ -709,9 +1151,9 @@ function buildER(ex) {
 
   /* 4. Relaciones */
   const relAttrChips = [];
-  ex.rels.forEach(r => (r.at || []).forEach(a => relAttrChips.push({ id: 'ra' + relAttrChips.length, label: a })));
+  RELS.forEach(r => (r.at || []).forEach(a => relAttrChips.push({ id: 'ra' + relAttrChips.length, label: a })));
   steps.push({
-    t: 'Relaciones', kind: 'rels', rels: ex.rels, ent: E,
+    t: 'Relaciones', kind: 'rels', rels: RELS, ent: E,
     task: 'Para cada relación, arrastra las dos entidades que une, la cardinalidad (mín,máx) de cada lado y el tipo. Si la relación tiene atributos, arrástralos a su hueco.',
     how: '<b>Cardinalidad:</b> la (mín,máx) que pones <b>junto a una entidad</b> responde a: «para <b>una</b> ocurrencia de la otra entidad, ¿cuántas de esta como mínimo y como máximo?». <b>Tipo:</b> sale de los dos máximos: 1 y n → 1:N; n y n → N:M; 1 y 1 → 1:1. Solo las N:M suelen llevar atributos.',
     hint: 'Lee la frase del enunciado que aparece bajo cada relación. «Un X tiene varios Y» pone n junto a Y. «Puede no tener / puede no haber» pone un 0 de mínimo.',
@@ -719,15 +1161,36 @@ function buildER(ex) {
     tokens: [['Entidades', names], ['Cardinalidad', TOK_CARD], ['Tipo', TOK_TIPO]]
   });
 
+  /* 4b. Jerarquías (generalización) */
+  ISA.forEach((h, k) => {
+    const sup = E[h.sup], subs = h.subs.map(s => E[s]);
+    const comunes = sup.a.filter(a => !a.k).map(a => a.n).join(', ');
+    steps.push({
+      t: ISA.length > 1 ? 'Jerarquía ' + (k + 1) : 'Jerarquía', kind: 'slots',
+      task: 'El enunciado describe una jerarquía (generalización). Arrastra a cada entidad su papel y luego di de qué tipo es la jerarquía.',
+      how: '<b>Supertipo:</b> la entidad general, con la clave y los datos comunes a todos. <b>Subtipo:</b> cada caso concreto, con sus datos propios; hereda la clave del supertipo. <b>Exclusiva:</b> un ejemplar solo puede ser de un subtipo; <b>solapada:</b> puede ser de varios. <b>Total:</b> todo ejemplar es de algún subtipo; <b>parcial:</b> puede no ser de ninguno.',
+      hint: h.cita + ' Pregúntate: ¿puede uno ser de los dos tipos a la vez? ¿Puede no ser de ninguno?',
+      tokens: [['Papel', ['Supertipo', 'Subtipo']], ['Exclusividad', ['Exclusiva', 'Solapada']], ['Cobertura', ['Total', 'Parcial']]],
+      slots: [
+        { id: 'sup', txt: '**' + sup.n + '** es el…', expect: 'Supertipo', group: 'Papel', why: sup.n + ' tiene la clave y los datos comunes' + (comunes ? ' (' + comunes + ')' : '') + '.' },
+        ...subs.map((s, j) => ({ id: 'sub' + j, txt: '**' + s.n + '** es un…', expect: 'Subtipo', group: 'Papel', why: s.n + ' es un caso concreto de ' + sup.n + (s.a.length ? ' con datos propios (' + s.a.map(a => a.n).join(', ') + ')' : ', sin datos propios') + '; hereda su clave.' })),
+        { id: 'excl', txt: '¿Un ejemplar puede ser de varios subtipos a la vez? La jerarquía es…', expect: h.excl, group: 'Exclusividad', why: h.exclWhy },
+        { id: 'cob', txt: '¿Todo ejemplar es de algún subtipo? La jerarquía es…', expect: h.cob, group: 'Cobertura', why: h.cobWhy }]
+    });
+  });
+
   /* 5. Qué genera tabla */
   const s5 = [];
   ids.forEach(i => s5.push({ label: E[i].n + ' (entidad)', z: 'tabla', why: 'Toda entidad se convierte en una tabla con sus atributos; su clave pasa a ser la PK.' }));
-  ex.rels.forEach(r => {
+  RELS.forEach(r => {
     const refl = r.a[0] === r.b[0];
     s5.push(r.tipo === 'N:M'
       ? { label: r.n + ' (N:M)', z: 'tabla', why: 'Una relación N:M crea una tabla nueva con las claves de las dos entidades (juntas forman la PK) y los atributos de la relación.' }
+      : r.tipo === '1:1'
+      ? { label: r.n + ' (1:1)', z: 'fk', why: 'Una 1:1 no crea tabla: la clave de un lado viaja como FK (con UNIQUE) al otro: en el lado que participa siempre si el otro es opcional; en cualquiera si los dos son obligatorios; donde lo sugiera el enunciado si los dos son opcionales.' }
       : { label: r.n + ' (1:N' + (refl ? ' reflexiva' : '') + ')', z: 'fk', why: refl ? 'Una 1:N reflexiva no crea tabla: la propia tabla recibe una FK que apunta a sí misma.' : 'Una 1:N no crea tabla: la clave del lado 1 viaja como FK a la tabla del lado N.' });
   });
+  ISA.forEach(h => s5.push({ label: 'jerarquía de ' + E[h.sup].n, z: 'fk', why: 'La jerarquía no crea una tabla más: supertipo y subtipos ya son tablas, y cada subtipo lleva la clave del supertipo como PK y FK a la vez.' }));
   const comps = {};
   ids.forEach(i => E[i].a.forEach(a => {
     if (a.t === 'multi') s5.push({ label: a.n + ' de ' + E[i].n + ' (multivaluado)', z: 'tabla', why: 'Un multivaluado crea una tabla con la clave de la entidad y el atributo; las dos juntas forman la PK.' });
@@ -737,7 +1200,7 @@ function buildER(ex) {
   const s5chips = shuffle(s5, ex.id + 't').map((c, i) => ({ ...c, id: 'g' + i, cls: 'txt' }));
   steps.push({
     t: 'Paso a tablas', task: 'Ahora pasamos al modelo relacional. Arrastra cada elemento del diagrama según lo que produce.',
-    how: '<b>Reglas:</b> cada <b>entidad</b> → tabla. <b>1:N</b> → no crea tabla; la clave del lado 1 viaja como FK al lado N. <b>N:M</b> → tabla nueva con las dos claves. <b>Multivaluado</b> → tabla nueva (clave + atributo). <b>Compuesto</b> → sus partes pasan a ser columnas.',
+    how: '<b>Reglas:</b> cada <b>entidad</b> → tabla. <b>1:N</b> → no crea tabla; la clave del lado 1 viaja como FK al lado N. <b>1:1</b> → no crea tabla; la clave de un lado viaja como FK con UNIQUE al otro (en el lado que participa siempre si el otro es opcional; en cualquiera si los dos son obligatorios; donde lo sugiera el enunciado si los dos son opcionales). <b>N:M</b> → tabla nueva con las dos claves. <b>Jerarquía</b> → no crea tabla extra; cada subtipo lleva la clave del supertipo. <b>Multivaluado</b> → tabla nueva (clave + atributo). <b>Compuesto</b> → sus partes pasan a ser columnas.',
     hint: 'Fíjate solo en el tipo que va entre paréntesis y aplica la regla.',
     chips: s5chips, layout: 'tres',
     zones: [{ id: 'tabla', label: 'Crea una tabla propia', cls: 'si', expect: s5chips.filter(c => c.z === 'tabla').map(c => c.label) },
@@ -750,7 +1213,7 @@ function buildER(ex) {
     n, cols: cols.map(c => typeof c === 'string' ? { n: c, m: [] } : { n: c[0], m: (c[1].includes('P') ? ['PK'] : []).concat(c[1].includes('F') ? ['FK'] : []), why: c[2] })
   })), ['PK', 'FK'], ex.id, {
     task: 'Construye las tablas: mete cada columna en su tabla y luego arrastra «PK» a las columnas de la clave primaria y «FK» a las que apuntan a otra tabla.',
-    how: '<b>Recuerda:</b> el compuesto ya está partido en columnas. En una 1:N, la FK va en la tabla del lado N. En las tablas de N:M y de multivaluados, las columnas que vienen de otra tabla son <b>PK y FK a la vez</b>: ponles las dos etiquetas.',
+    how: '<b>Recuerda:</b> el compuesto ya está partido en columnas. En una 1:N, la FK va en la tabla del lado N; en una 1:1, en uno de los dos lados, con UNIQUE (en el lado que participa siempre si el otro es opcional; en cualquiera si los dos son obligatorios; donde lo sugiera el enunciado si los dos son opcionales). En las tablas de N:M, de multivaluados y de subtipos, las columnas que vienen de otra tabla son <b>PK y FK a la vez</b>: ponles las dos etiquetas.',
     hint: 'Las claves que aparecen repetidas en el montón de fichas son las FK y las de las tablas intermedias: para cada 1:N, pon la clave del lado 1 en la tabla del lado N.'
   }));
   return steps;
@@ -842,7 +1305,7 @@ function shuffle(arr, seed) {
 /* =====================================================================
    ESTADO
    ===================================================================== */
-const EXS = [...ER.map(e => ({ ...e, kind: 'er', grupo: 'er' })), ...NORM.map(n => ({ ...n, kind: 'norm' }))];
+const EXS = [...ER.map(e => ({ ...e, sub: 'Ejercicio ' + e.num + ' · ' + e.sub, kind: 'er', grupo: 'er' })), ...NORM.map(n => ({ ...n, kind: 'norm' }))];
 let cur = null;   // { ex, steps, i }
 const stepsCache = {};
 function stepsOf(ex) { return stepsCache[ex.id] || (stepsCache[ex.id] = ex.kind === 'er' ? buildER(ex) : buildNorm(ex)); }
@@ -862,7 +1325,7 @@ function home() {
   cur = null; res = null; selected = null;
   $('#ex-name').textContent = '';
   const grupos = [
-    ['er', 'Entidad-Relación y paso a relacional', 'Del enunciado al diagrama E/R y después a las tablas con PK y FK. 6 pasos.'],
+    ['er', 'Entidad-Relación y paso a relacional · Ejercicios del PDF', 'Los ejercicios de modelado E-R del PDF de la academia (1–6 y 13–22; los 7–12 son el paso a relacional de los 1–6 y van incluidos). Del enunciado al diagrama y a las tablas con PK y FK. El 16 va primero: es el que más probablemente cae.'],
     ['act', 'Normalización · Actividad 3', 'Tablas con datos reales: anomalías, dependencias, clave, forma normal y descomposición.'],
     ['teo', 'Normalización · Ejemplos de teoría', 'Con las dependencias ya dadas: clave, tipo de dependencia, forma normal y tablas.']];
   $('#app').innerHTML = `
@@ -885,7 +1348,7 @@ function cardHTML(e) {
   const n = stepsOf(e).length, d = (DB[e.id] && DB[e.id].solved || []).length;
   const tag = e.kind === 'er' ? 'E/R + relacional' : e.grupo === 'act' ? 'Con datos' : 'Dependencias dadas';
   return `<button class="card ${d >= n ? 'hecho' : ''}" data-id="${e.id}">
-    <span class="tag">${tag}</span><h3>${esc(e.t)}</h3><span class="sub">${esc(e.sub)}</span>
+    <span class="tag">${tag}</span>${e.top ? '<span class="tag top">El más probable</span>' : ''}<h3>${esc(e.t)}</h3><span class="sub">${esc(e.sub)}</span>
     <span class="prog"><span class="bar"><i style="width:${Math.round(100 * d / n)}%"></i></span>${d >= n ? 'Completado' : d + ' de ' + n + ' pasos'}</span></button>`;
 }
 
@@ -1145,6 +1608,7 @@ const DEF = {
 };
 function slotWhy(sl, v) {
   if (sl.group === 'Forma normal') return 'No está en **' + v + '**. ' + sl.why;
+  if (!DEF[sl.expect]) return '«' + sl.txt.split('**').join('') + '»: no es **' + v + '**. ' + sl.why;
   return '«' + sl.txt + '» no es **' + v + '**: ' + DEF[v] + '. Aquí se trata de **' + sl.expect.toLowerCase() + '**: ' + DEF[sl.expect] + '.';
 }
 
