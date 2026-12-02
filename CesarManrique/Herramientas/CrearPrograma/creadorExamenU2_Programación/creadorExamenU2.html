@@ -9717,12 +9717,12 @@ const drv = llamada => 'class PruebaExamen {\n    public static void main(String
 CE.BANK.push(
 {
   id: 'real3CifradoTexto', tema: 'texto', ut: 3, level: 2, title: 'Cifrado, descifrado, repeticiones y mayúsculas en los extremos', origen: 'Examen real 3 · ejercicio 4 (cifrado y texto)',
-  note: 'Como en el examen, solo hace falta la función: la prueba la llama directamente y el main puede estar vacío. Las tildes no cuentan para el cifrado: la ó de «Canción» se cifra como 0 y al descifrar sale o.',
-  statement: 'Escribe la función <code>static void ejercicio4(String texto, char letra)</code> que:<br>• cifra el texto cambiando <code>a</code> por <code>2</code>, <code>e</code> por <code>3</code>, <code>i</code> por <code>1</code>, <code>o</code> por <code>0</code> y <code>u</code> por <code>4</code> (las tildes no cuentan: <code>á</code> se cifra como <code>a</code>), y muestra el texto cifrado;<br>• descifra ese texto y muestra el resultado;<br>• dice cuántas veces aparece la letra <code>letra</code>;<br>• muestra el texto con la primera y la última letra de cada palabra en mayúscula.<br>Formato: «Cifrado: …», «Descifrado: …», «La letra x aparece N veces» y «Con mayúsculas en primera y última: …».<br>Usa StringBuilder y StringTokenizer.',
+  note: 'Como en el examen, solo hace falta la función: la prueba la llama directamente y el main puede estar vacío. El texto no lleva tildes: se hace como si no existieran.',
+  statement: 'Escribe la función <code>static void ejercicio4(String texto, char letra)</code> que:<br>• cifra el texto cambiando <code>a</code> por <code>2</code>, <code>e</code> por <code>3</code>, <code>i</code> por <code>1</code>, <code>o</code> por <code>0</code> y <code>u</code> por <code>4</code> (el texto no lleva tildes: hazlo como si no existieran), y muestra el texto cifrado;<br>• descifra ese texto y muestra el resultado;<br>• dice cuántas veces aparece la letra <code>letra</code>;<br>• muestra el texto con la primera y la última letra de cada palabra en mayúscula.<br>Formato: «Cifrado: …», «Descifrado: …», «La letra x aparece N veces» y «Con mayúsculas en primera y última: …».<br>Usa StringBuilder y StringTokenizer.',
   tests: [
     { driver: drv('Ejercicio.ejercicio4("Hola mundo", \'o\');'), out: ['Cifrado:', 'H0l2 m4nd0', 'Descifrado:', 'Hola mundo', 'aparece', 2, 'veces', 'HolA MundO'] },
-    { driver: drv('Ejercicio.ejercicio4("Canción de Programación", \'a\');'), out: ['Cifrado:', 'C2nc10n d3 Pr0gr2m2c10n', 'Descifrado:', 'Cancion de Programacion', 'aparece', 3, 'veces', 'CancióN DE ProgramacióN'] },
-    { driver: drv('Ejercicio.ejercicio4("Sí", \'x\');'), out: ['Cifrado:', 'S1', 'Descifrado:', 'Si', 'aparece', 0, 'veces', 'SÍ'] }
+    { driver: drv('Ejercicio.ejercicio4("Cancion de Programacion", \'a\');'), out: ['Cifrado:', 'C2nc10n d3 Pr0gr2m2c10n', 'Descifrado:', 'Cancion de Programacion', 'aparece', 3, 'veces', 'CancioN DE ProgramacioN'] },
+    { driver: drv('Ejercicio.ejercicio4("Si", \'x\');'), out: ['Cifrado:', 'S1', 'Descifrado:', 'Si', 'aparece', 0, 'veces', 'SI'] }
   ],
   req: [
     ['Es la función ejercicio4(String, char)', A => A.method('ejercicio4', { params: ['String', 'char'] }) >= 1],
@@ -9745,20 +9745,10 @@ public class Ejercicio {
         System.out.println("Con mayúsculas en primera y última: " + mayusculasSB(texto));
     }
 
-    static char sinTilde(char c) {
-        String con = "áéíóúÁÉÍÓÚ";
-        String sin = "aeiouAEIOU";
-        int pos = con.indexOf(c);
-        if (pos >= 0) {
-            return sin.charAt(pos);
-        }
-        return c;
-    }
-
-    static String cifrarSB(String texto) {
+        static String cifrarSB(String texto) {
         StringBuilder res = new StringBuilder();
         for (int i = 0; i < texto.length(); i++) {
-            char c = sinTilde(texto.charAt(i));
+            char c = texto.charAt(i);
             if (c == 'a' || c == 'A') {
                 res.append('2');
             } else if (c == 'e' || c == 'E') {

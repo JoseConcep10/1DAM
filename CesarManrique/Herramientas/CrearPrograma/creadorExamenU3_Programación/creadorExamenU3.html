@@ -9717,12 +9717,12 @@ const drv = llamada => 'class PruebaExamen {\n    public static void main(String
 CE.BANK.push(
 {
   id: 'real3CifradoTexto', tema: 'texto', ut: 3, level: 2, title: 'Cifrado, descifrado, repeticiones y mayúsculas en los extremos', origen: 'Examen real 3 · ejercicio 4 (cifrado y texto)',
-  note: 'Como en el examen, solo hace falta la función: la prueba la llama directamente y el main puede estar vacío. Las tildes no cuentan para el cifrado: la ó de «Canción» se cifra como 0 y al descifrar sale o.',
-  statement: 'Escribe la función <code>static void ejercicio4(String texto, char letra)</code> que:<br>• cifra el texto cambiando <code>a</code> por <code>2</code>, <code>e</code> por <code>3</code>, <code>i</code> por <code>1</code>, <code>o</code> por <code>0</code> y <code>u</code> por <code>4</code> (las tildes no cuentan: <code>á</code> se cifra como <code>a</code>), y muestra el texto cifrado;<br>• descifra ese texto y muestra el resultado;<br>• dice cuántas veces aparece la letra <code>letra</code>;<br>• muestra el texto con la primera y la última letra de cada palabra en mayúscula.<br>Formato: «Cifrado: …», «Descifrado: …», «La letra x aparece N veces» y «Con mayúsculas en primera y última: …».<br>Usa StringBuilder y StringTokenizer.',
+  note: 'Como en el examen, solo hace falta la función: la prueba la llama directamente y el main puede estar vacío. El texto no lleva tildes: se hace como si no existieran.',
+  statement: 'Escribe la función <code>static void ejercicio4(String texto, char letra)</code> que:<br>• cifra el texto cambiando <code>a</code> por <code>2</code>, <code>e</code> por <code>3</code>, <code>i</code> por <code>1</code>, <code>o</code> por <code>0</code> y <code>u</code> por <code>4</code> (el texto no lleva tildes: hazlo como si no existieran), y muestra el texto cifrado;<br>• descifra ese texto y muestra el resultado;<br>• dice cuántas veces aparece la letra <code>letra</code>;<br>• muestra el texto con la primera y la última letra de cada palabra en mayúscula.<br>Formato: «Cifrado: …», «Descifrado: …», «La letra x aparece N veces» y «Con mayúsculas en primera y última: …».<br>Usa StringBuilder y StringTokenizer.',
   tests: [
     { driver: drv('Ejercicio.ejercicio4("Hola mundo", \'o\');'), out: ['Cifrado:', 'H0l2 m4nd0', 'Descifrado:', 'Hola mundo', 'aparece', 2, 'veces', 'HolA MundO'] },
-    { driver: drv('Ejercicio.ejercicio4("Canción de Programación", \'a\');'), out: ['Cifrado:', 'C2nc10n d3 Pr0gr2m2c10n', 'Descifrado:', 'Cancion de Programacion', 'aparece', 3, 'veces', 'CancióN DE ProgramacióN'] },
-    { driver: drv('Ejercicio.ejercicio4("Sí", \'x\');'), out: ['Cifrado:', 'S1', 'Descifrado:', 'Si', 'aparece', 0, 'veces', 'SÍ'] }
+    { driver: drv('Ejercicio.ejercicio4("Cancion de Programacion", \'a\');'), out: ['Cifrado:', 'C2nc10n d3 Pr0gr2m2c10n', 'Descifrado:', 'Cancion de Programacion', 'aparece', 3, 'veces', 'CancioN DE ProgramacioN'] },
+    { driver: drv('Ejercicio.ejercicio4("Si", \'x\');'), out: ['Cifrado:', 'S1', 'Descifrado:', 'Si', 'aparece', 0, 'veces', 'SI'] }
   ],
   req: [
     ['Es la función ejercicio4(String, char)', A => A.method('ejercicio4', { params: ['String', 'char'] }) >= 1],
@@ -9745,20 +9745,10 @@ public class Ejercicio {
         System.out.println("Con mayúsculas en primera y última: " + mayusculasSB(texto));
     }
 
-    static char sinTilde(char c) {
-        String con = "áéíóúÁÉÍÓÚ";
-        String sin = "aeiouAEIOU";
-        int pos = con.indexOf(c);
-        if (pos >= 0) {
-            return sin.charAt(pos);
-        }
-        return c;
-    }
-
-    static String cifrarSB(String texto) {
+        static String cifrarSB(String texto) {
         StringBuilder res = new StringBuilder();
         for (int i = 0; i < texto.length(); i++) {
-            char c = sinTilde(texto.charAt(i));
+            char c = texto.charAt(i);
             if (c == 'a' || c == 'A') {
                 res.append('2');
             } else if (c == 'e' || c == 'E') {
@@ -12596,7 +12586,7 @@ CE.REAL = {
     },
     {
       n: 4, pts: 3, tipo: 'Texto · cifrado', title: 'Cifrado, descifrado, repeticiones y mayúsculas en los extremos',
-      statement: 'Crea la función ejercicio4(String texto, char letra). Cifra el texto cambiando a por 2, e por 3, i por 1, o por 0 y u por 4 (las tildes no cuentan: á se cifra como a), muestra el texto cifrado, descífralo y muestra el resultado. Dile también cuántas veces aparece la letra que se pasa por parámetro. Y por último muestra el texto con la primera y la última letra de cada palabra en mayúscula.',
+      statement: 'Crea la función ejercicio4(String texto, char letra). Cifra el texto cambiando a por 2, e por 3, i por 1, o por 0 y u por 4 (el texto no lleva tildes: hazlo como si no existieran), muestra el texto cifrado, descífralo y muestra el resultado. Dile también cuántas veces aparece la letra que se pasa por parámetro. Y por último muestra el texto con la primera y la última letra de cada palabra en mayúscula.',
       solution: `// Solución 1: StringBuilder y StringTokenizer. Arriba del fichero: import java.util.StringTokenizer;
 public static void ejercicio4(String texto, char letra) {
     String cifrado = cifrarSB(texto);
@@ -12606,20 +12596,10 @@ public static void ejercicio4(String texto, char letra) {
     System.out.println("Con mayúsculas en primera y última: " + mayusculasSB(texto));
 }
 
-static char sinTilde(char c) {
-    String con = "áéíóúÁÉÍÓÚ";
-    String sin = "aeiouAEIOU";
-    int pos = con.indexOf(c);
-    if (pos >= 0) {
-        return sin.charAt(pos);
-    }
-    return c;
-}
-
 static String cifrarSB(String texto) {
     StringBuilder res = new StringBuilder();
     for (int i = 0; i < texto.length(); i++) {
-        char c = sinTilde(texto.charAt(i));
+        char c = texto.charAt(i);
         if (c == 'a' || c == 'A') {
             res.append('2');
         } else if (c == 'e' || c == 'E') {
@@ -12700,8 +12680,7 @@ public static void ejercicio4Replace(String texto, char letra) {
 }
 
 static String cifrarReplace(String texto) {
-    String t = texto.replace('á', 'a').replace('é', 'e').replace('í', 'i').replace('ó', 'o').replace('ú', 'u');
-    t = t.replace('Á', 'A').replace('É', 'E').replace('Í', 'I').replace('Ó', 'O').replace('Ú', 'U');
+    String t = texto;
     t = t.replace('a', '2').replace('e', '3').replace('i', '1').replace('o', '0').replace('u', '4');
     t = t.replace('A', '2').replace('E', '3').replace('I', '1').replace('O', '0').replace('U', '4');
     return t;
@@ -12734,10 +12713,10 @@ static String mayusculasCharAt(String texto) {
       example: 'ejercicio4("Canción de Programación", \'a\')\nCifrado: C2nc10n d3 Pr0gr2m2c10n\nDescifrado: Cancion de Programacion\nLa letra a aparece 3 veces\nCon mayúsculas en primera y última: CancióN DE ProgramacióN',
       blocks: [
         { title: 'Idea', text: 'Son cuatro partes que usan el mismo recorrido del texto. Cifrar y descifrar son dos cambios de letra por número y de número por letra. Contar recorre el texto y suma cada coincidencia. Las mayúsculas se hacen palabra a palabra: StringTokenizer trocea el texto por los espacios (está en java.util, hay que escribir import java.util.StringTokenizer; arriba) y StringBuilder vuelve a juntarlo.' },
-        { title: 'Lo que pierde el cifrado con tildes', text: 'Como las tildes no cuentan, la ó de «Canción» se cifra como 0 y al descifrar sale o: el resultado es «Cancion», sin tilde. Es lo que pide el enunciado, pero conviene avisar de que descifrar no devuelve el texto original exacto.' }
+        { title: 'Sin tildes', text: 'Como el texto no lleva tildes, el cifrado y el descifrado devuelven exactamente las mismas letras. Hay que tratar las tildes como si no existieran.' }
       ],
-      why: ['sinTilde pasa á, é, í, ó, ú (y sus mayúsculas) a la vocal sin tilde, así que la tilde no cambia el cifrado.', 'El cifrado mira cada carácter con if: cada vocal cambia por su número y el resto se copia tal cual, y StringBuilder va montando el resultado.', 'El descifrado hace lo contrario: cada número vuelve a su vocal. Una cifra que ya estaba en el texto original (por ejemplo, un 2) también se cambiaría, así que es mejor avisar de eso.', 'Contar pasa todo a minúsculas antes de comparar, para que A y a cuenten igual.', 'Las mayúsculas se aplican a la primera y a la última letra de cada palabra; con una sola letra se pone en mayúscula y ya.'],
-      variants: ['La solución 2 hace el cifrado con replace: menos líneas, pero hay que cambiar primero las tildes y después las vocales en minúscula y en mayúscula.', 'Sin StringTokenizer: se recorre con charAt y se mira si el carácter anterior o el siguiente es un espacio (es lo que hace la solución 2).'],
+      why: ['Como no hay tildes, no hace falta nada especial: cada vocal (en minúscula o en mayúscula) se cambia directamente.', 'El cifrado mira cada carácter con if: cada vocal cambia por su número y el resto se copia tal cual, y StringBuilder va montando el resultado.', 'El descifrado hace lo contrario: cada número vuelve a su vocal. Una cifra que ya estaba en el texto original (por ejemplo, un 2) también se cambiaría, así que es mejor avisar de eso.', 'Contar pasa todo a minúsculas antes de comparar, para que A y a cuenten igual.', 'Las mayúsculas se aplican a la primera y a la última letra de cada palabra; con una sola letra se pone en mayúscula y ya.'],
+      variants: ['La solución 2 hace el cifrado con replace: menos líneas, pero hay que cambiar primero las vocales en minúscula y después las mayúsculas.', 'Sin StringTokenizer: se recorre con charAt y se mira si el carácter anterior o el siguiente es un espacio (es lo que hace la solución 2).'],
       errors: ['Cifrar en dos pasos (a→2 y luego 2→…) sin cuidado: el 2 recién puesto se vuelve a cambiar.', 'Olvidar las mayúsculas al contar o al cifrar: «A» no sería vocal.', 'Pasar la letra como String y comparar con == en vez de con charAt.', 'Poner mayúscula solo a la primera letra y olvidar la última.'],
       practice: 'real3CifradoTexto'
     },
