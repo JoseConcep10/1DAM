@@ -24,6 +24,44 @@
   --ok: #34D399; --warn: #FBBF24; --error: #FF2E93;
   color-scheme: dark;
 }
+/* ---- Tema claro (botón sol/luna o ?tema=light desde el menú de repaso) ---- */
+html[data-tema="claro"] {
+  --bg: #FFFFFF; --surface: #F6F6F9; --surface-2: #EEEEF3; --surface-3: #E4E4EB;
+  --border: #E4E4EB; --border-strong: #CFCFD9;
+  --text: #0B0B0C; --text-2: #4E4E5A; --text-3: #6F6F7C;
+  --accent-text: #0047E0; --focus: #7A22FF;
+  --ok: #0E9F6E; --warn: #C27803; --error: #E0115F;
+  color-scheme: light;
+}
+html[data-tema="claro"] .top { background: rgba(255,255,255,.86); }
+html[data-tema="claro"] .card:hover { background: var(--bg); box-shadow: 0 8px 24px rgba(11,11,12,.08); }
+html[data-tema="claro"] .paso, html[data-tema="claro"] .enun { box-shadow: 0 1px 2px rgba(11,11,12,.05), 0 8px 24px rgba(11,11,12,.05); }
+html[data-tema="claro"] .chip:hover { border-color: rgba(122,34,255,.5); }
+html[data-tema="claro"] .chip.sel { box-shadow: 0 0 0 3px rgba(122,34,255,.22); }
+html[data-tema="claro"] .chip.mal { background: rgba(224,17,95,.07); }
+html[data-tema="claro"] .chip.bien { border-color: rgba(14,159,110,.6); }
+html[data-tema="claro"] .tok.k-Clave, html[data-tema="claro"] .tok.k-PK { color: #8A5300; border-color: rgba(194,120,3,.5); }
+html[data-tema="claro"] .tok.k-FK { color: #0047E0; border-color: rgba(0,71,224,.4); }
+html[data-tema="claro"] .tok.k-Compuesto { color: #5B16C9; border-color: rgba(122,34,255,.4); }
+html[data-tema="claro"] .tok.k-Multivaluado { color: #B0065A; border-color: rgba(224,17,95,.4); }
+html[data-tema="claro"] .badge.k-Clave, html[data-tema="claro"] .badge.k-PK { background: rgba(194,120,3,.14); color: #8A5300; }
+html[data-tema="claro"] .badge.k-FK { background: rgba(0,71,224,.1); color: #0047E0; }
+html[data-tema="claro"] .badge.k-Compuesto { background: rgba(122,34,255,.1); color: #5B16C9; }
+html[data-tema="claro"] .badge.k-Multivaluado { background: rgba(224,17,95,.1); color: #B0065A; }
+html[data-tema="claro"] .pista { background: rgba(194,120,3,.08); border-color: rgba(194,120,3,.35); color: #6B4200; }
+html[data-tema="claro"] .fb.mal { background: rgba(224,17,95,.05); border-color: rgba(224,17,95,.3); }
+html[data-tema="claro"] .fb.mal h3 { color: #B0065A; }
+html[data-tema="claro"] .fb.ok { background: rgba(14,159,110,.06); border-color: rgba(14,159,110,.35); }
+html[data-tema="claro"] .fb.ok h3 { color: #0B7A55; }
+html[data-tema="claro"] .fb.sol { background: rgba(0,71,224,.05); border-color: rgba(0,71,224,.3); }
+html[data-tema="claro"] .fb.sol h3 { color: #0047E0; }
+html[data-tema="claro"] .paso-btn.hecho .n { background: rgba(14,159,110,.14); }
+html[data-tema="claro"] .res-tablas .pk { color: #8A5300; }
+html[data-tema="claro"] .fantasma { box-shadow: 0 14px 34px rgba(11,11,12,.22); }
+html[data-tema="claro"] .pool-wrap { box-shadow: 0 10px 14px -12px rgba(11,11,12,.25); }
+.rombo polygon { fill: var(--surface); }
+.btn.icono { width: 40px; padding: 0; }
+.btn.icono svg { width: 18px; height: 18px; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--f-texto); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; margin: 0 0 .5em; text-wrap: balance; }
@@ -233,6 +271,7 @@ table.datos td { padding: 6px 9px; border-top: 1px solid var(--border); color: v
   </button>
   <span class="sp"></span>
   <span class="ex-name" id="ex-name"></span>
+  <button class="btn ghost icono" id="tema-btn" type="button" title="Cambiar tema" aria-label="Cambiar tema claro u oscuro"></button>
 </header>
 <main id="app"></main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1386,6 +1425,30 @@ function changed() { res = null; save(); render(); }
 /* =====================================================================
    ARRANQUE
    ===================================================================== */
+/* Tema: ?tema=light|dark (lo pasa el menú de repaso) > elección guardada > claro, como los creadores */
+const WM = { dark: $('.lockup img').src, light: 'data:image/png;base64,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' };
+const IC_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const IC_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+let tema = (() => {
+  const q = new URLSearchParams(location.search).get('tema');
+  if (q === 'light' || q === 'dark') return q;
+  try { const s = localStorage.getItem('tutorbd.tema'); if (s === 'light' || s === 'dark') return s; } catch (e) { /* sin almacenamiento */ }
+  return 'light';
+})();
+function aplicarTema() {
+  document.documentElement.dataset.tema = tema === 'light' ? 'claro' : 'oscuro';
+  $('.lockup img').src = WM[tema];
+  const b = $('#tema-btn');
+  b.innerHTML = tema === 'light' ? IC_MOON : IC_SUN;
+  b.title = tema === 'light' ? 'Pasar a tema oscuro' : 'Pasar a tema claro';
+}
+$('#tema-btn').addEventListener('click', () => {
+  tema = tema === 'light' ? 'dark' : 'light';
+  try { localStorage.setItem('tutorbd.tema', tema); } catch (e) { /* sin almacenamiento */ }
+  aplicarTema();
+});
+aplicarTema();
+
 $('#home-btn').addEventListener('click', home);
 home();
 })();
