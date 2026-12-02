@@ -9625,7 +9625,7 @@ public class Ejercicio {
 
 /* =====================================================================
    Banco · ejercicio 3 del TERCER EXAMEN REAL (UT3, clase)
-   Array aleatorio de 0 a 10, ordenado con burbuja; mayor, menor, media y mediana.
+   Array aleatorio de 0 a 10 ordenado con burbuja; mayor, menor, media y moda.
    Origen «Examen real 3 · ejercicio 3»: solo sale en el creador de UT3 (build.js).
    Las pruebas usan valores fijos (rand) porque el resultado depende del azar.
    ===================================================================== */
@@ -9639,18 +9639,19 @@ const azar = ks => ks.map(k => (k + 0.5) / 11);
 
 CE.BANK.push(
 {
-  id: 'real3ArrayBurbuja', tema: 'arrays', ut: 3, level: 2, title: 'Array aleatorio ordenado con burbuja: mayor, menor, media y mediana', origen: 'Examen real 3 · ejercicio 3 (array aleatorio y burbuja)',
-  note: 'Como en el examen, solo hace falta la función: la prueba la llama directamente y el main puede estar vacío. El array tiene 10 elementos.',
-  statement: 'Escribe la función <code>static void ejercicio3()</code>. Crea un array de 10 enteros aleatorios entre 0 y 10 (ambos incluidos) con <code>Math.random()</code>, ordénalo de menor a mayor con el <b>algoritmo de la burbuja</b> e imprime:<br>• el mayor;<br>• el menor;<br>• la media;<br>• la mediana.<br>Antes de los datos, imprime el array ya ordenado en una línea («Ordenado: …»).',
+  id: 'real3ArrayBurbuja', tema: 'arrays', ut: 3, level: 2, title: 'Array aleatorio ordenado con burbuja: mayor, menor, media y moda', origen: 'Examen real 3 · ejercicio 3 (array aleatorio y burbuja)',
+  note: 'Como en el examen, solo hace falta la función: la prueba la llama directamente y el main puede estar vacío. El array tiene 10 elementos. Si hay empate en la moda, se da el menor de los que más se repiten.',
+  statement: 'Escribe la función <code>static void ejercicio3()</code>. Crea un array de 10 enteros aleatorios entre 0 y 10 (ambos incluidos) con <code>Math.random()</code>, ordénalo de menor a mayor con el <b>algoritmo de la burbuja</b> e imprime:<br>• el mayor;<br>• el menor;<br>• la media;<br>• la moda (el valor que más se repite).<br>Antes de los datos, imprime el array ya ordenado en una línea («Ordenado: …»).',
   tests: [
-    { driver: drv('Ejercicio.ejercicio3();'), rand: azar([7, 2, 9, 2, 5, 0, 10, 3, 8, 5]), out: ['mayor', 10, 'menor', 0, 'media', '~5[.,]1', 'mediana', '~5([.,]0)?'] },
-    { driver: drv('Ejercicio.ejercicio3();'), rand: azar([4, 4, 4, 4, 4, 4, 4, 4, 4, 4]), out: ['mayor', 4, 'menor', 4, 'media', 4, 'mediana', '~4([.,]0)?'] },
-    { driver: drv('Ejercicio.ejercicio3();'), rand: azar([1, 9, 0, 3, 6, 2, 8, 4, 7, 10]), out: ['mayor', 10, 'menor', 0, 'media', '~5([.,]0)?', 'mediana', '~5([.,]0)?'] }
+    { driver: drv('Ejercicio.ejercicio3();'), rand: azar([7, 2, 9, 2, 5, 0, 10, 3, 8, 2]), out: ['mayor', 10, 'menor', 0, 'media', '~4[.,]8', 'moda', 2] },
+    { driver: drv('Ejercicio.ejercicio3();'), rand: azar([4, 4, 4, 4, 4, 4, 4, 4, 4, 4]), out: ['mayor', 4, 'menor', 4, 'media', 4, 'moda', 4] },
+    { driver: drv('Ejercicio.ejercicio3();'), rand: azar([1, 9, 0, 3, 6, 2, 8, 4, 7, 9]), out: ['mayor', 9, 'menor', 0, 'media', '~4[.,]9', 'moda', 9] },
+    { driver: drv('Ejercicio.ejercicio3();'), rand: azar([1, 9, 0, 3, 6, 2, 8, 4, 7, 10]), out: ['mayor', 10, 'menor', 0, 'media', '~5([.,]0)?', 'moda', 0] }
   ],
   req: [
     ['Genera el array con Math.random()', A => A.calls_('random') >= 1],
     ['Ordena con burbuja: bucles anidados y un intercambio', A => A.has('loop') >= 2 && A.has('if') >= 1],
-    ['Calcula la media y la mediana', A => A.has('loop') >= 2]
+    ['Calcula la moda con un array de contadores o comparando repeticiones', A => A.has('loop') >= 2]
   ],
   ref: `public class Ejercicio {
 
@@ -9681,12 +9682,20 @@ CE.BANK.push(
         for (int x : v) {
             suma += x;
         }
-        double media = (double) suma / v.length;
-        double mediana = v.length % 2 == 0 ? (v[v.length / 2 - 1] + v[v.length / 2]) / 2.0 : v[v.length / 2];
+        int[] veces = new int[11];
+        for (int x : v) {
+            veces[x]++;
+        }
+        int moda = 0;
+        for (int k = 0; k <= 10; k++) {
+            if (veces[k] > veces[moda]) {
+                moda = k;
+            }
+        }
         System.out.println("Mayor: " + v[v.length - 1]);
         System.out.println("Menor: " + v[0]);
-        System.out.println("Media: " + media);
-        System.out.println("Mediana: " + mediana);
+        System.out.println("Media: " + (double) suma / v.length);
+        System.out.println("Moda: " + moda);
     }
 }`
 }
@@ -12514,8 +12523,8 @@ CE.REAL = {
       practice: 'real3PintarValoresMatriz'
     },
     {
-      n: 3, pts: 2, tipo: 'Arrays · ordenación', title: 'Array aleatorio ordenado con burbuja: mayor, menor, media y mediana',
-      statement: 'Crea la función ejercicio3(). Crea un array de enteros aleatorios entre 0 y 10 (ambos incluidos) con Math.random() y ordénalo de menor a mayor con el algoritmo de la burbuja. Después di cuál es el mayor, cuál es el menor, cuánto es la media y cuál es la mediana.',
+      n: 3, pts: 2, tipo: 'Arrays · ordenación', title: 'Array aleatorio ordenado con burbuja: mayor, menor, media y moda',
+      statement: 'Crea la función ejercicio3(). Crea un array de enteros aleatorios entre 0 y 10 (ambos incluidos) con Math.random() y ordénalo de menor a mayor con el algoritmo de la burbuja. Después di cuál es el mayor, cuál es el menor, cuánto es la media y cuál es la moda (el valor que más se repite; si hay empate, el menor de los que más se repiten).',
       solution: `public static void ejercicio3() {
     int[] v = new int[10];
     for (int i = 0; i < v.length; i++) {
@@ -12539,21 +12548,29 @@ CE.REAL = {
     for (int x : v) {
         suma += x;
     }
-    double media = (double) suma / v.length;
-    double mediana = v.length % 2 == 0 ? (v[v.length / 2 - 1] + v[v.length / 2]) / 2.0 : v[v.length / 2];
+    int[] veces = new int[11];
+    for (int x : v) {
+        veces[x]++;
+    }
+    int moda = 0;
+    for (int k = 0; k <= 10; k++) {
+        if (veces[k] > veces[moda]) {
+            moda = k;
+        }
+    }
     System.out.println("Mayor: " + v[v.length - 1]);
     System.out.println("Menor: " + v[0]);
-    System.out.println("Media: " + media);
-    System.out.println("Mediana: " + mediana);
+    System.out.println("Media: " + (double) suma / v.length);
+    System.out.println("Moda: " + moda);
 }`,
-      example: 'Ordenado: 0 2 2 3 5 5 7 8 9 10\nMayor: 10\nMenor: 0\nMedia: 5.1\nMediana: 5.0',
+      example: 'Ordenado: 0 2 2 2 3 5 7 8 9 10\nMayor: 10\nMenor: 0\nMedia: 4.8\nModa: 2',
       blocks: [
-        { title: 'Idea', text: 'Son tres partes: generar el array con (int) (Math.random() * 11), ordenarlo con burbuja (dos bucles: en cada pasada se llevan al final los valores mayores, comparando parejas vecinas e intercambiándolas si están al revés) y calcular los datos a partir del array ya ordenado.' },
-        { title: 'Datos a partir del array ordenado', text: 'Mayor: el último elemento (v[v.length - 1]). Menor: el primero (v[0]). Media: suma de todos dividida entre el número de elementos, con cast a double para que no sea división entera. Mediana: el valor del centro; si el número de elementos es par, la media de los dos centrales.' }
+        { title: 'Idea', text: 'Son tres partes: generar el array con (int) (Math.random() * 11), ordenarlo con burbuja (en cada pasada se llevan al final los valores mayores, comparando parejas vecinas e intercambiándolas si están al revés) y calcular los datos a partir del array ya ordenado.' },
+        { title: 'Moda', text: 'Se cuenta cuántas veces sale cada valor de 0 a 10 en un array de contadores (veces[x]++). Después se recorren los contadores y se queda con el valor que tiene el contador más alto. Con > (y no >=) un empate se queda con el primero, que es el menor.' }
       ],
-      why: ['Math.random() da un valor de 0 a 1 sin incluir el 1: multiplicarlo por 11 y convertirlo a int da de 0 a 10.', 'La burbuja compara v[j] con v[j + 1] y cambia si el primero es mayor. El bucle interno va hasta length - 1 - i porque tras cada pasada el mayor ya está al final.', 'La mediana solo se puede calcular después de ordenar: los valores centrales dependen del orden.', 'La media necesita (double) antes de dividir, si no 51 / 10 daría 5.'],
-      variants: ['Con un bucle while que repite pasadas mientras haya intercambios (burbuja optimizada).', 'Mayor y menor se pueden buscar sin ordenar, pero el enunciado pide ordenar: después de la burbuja salen directamente.'],
-      errors: ['Dividir suma / length con dos int: la media sale redondeada.', 'Calcular la mediana con v[length / 2] en todos los casos: en un número par hay que hacer la media de los dos centrales.', 'Olvidar el intercambio con variable auxiliar: al pisar un valor se pierde.', 'Usar Math.random() * 10 en lugar de * 11: no sale nunca el 10.'],
+      why: ['Math.random() da un valor de 0 a 1 sin incluir el 1: multiplicarlo por 11 y convertirlo a int da de 0 a 10.', 'La burbuja compara v[j] con v[j + 1] y cambia si el primero es mayor. El bucle interno va hasta length - 1 - i porque tras cada pasada el mayor ya está al final.', 'Los valores van de 0 a 10, así que el array de contadores tiene 11 posiciones: veces[x] cuenta las veces que sale x.', 'La media necesita (double) antes de dividir, si no 48 / 10 daría 4.'],
+      variants: ['Contar las repeticiones sin array de contadores: para cada valor se recorre el array y se cuenta (más lento, pero válido).', 'Como el array ya está ordenado, la moda sale de buscar la racha más larga de valores iguales.'],
+      errors: ['Dividir suma / length con dos int: la media sale redondeada.', 'Confundir moda con mediana: la moda es el valor que más se repite, no el del centro.', 'Olvidar el intercambio con variable auxiliar: al pisar un valor se pierde.', 'Usar Math.random() * 10 en lugar de * 11: no sale nunca el 10.'],
       practice: 'real3ArrayBurbuja'
     },
     {
