@@ -1,0 +1,1394 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TutorBD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --c-azul: #0052FF; --c-morado: #7A22FF; --c-rosa: #FF007A;
+  --c-gradiente: linear-gradient(135deg, #0052FF 0%, #7A22FF 50%, #FF007A 100%);
+  --c-gradiente-h: linear-gradient(90deg, #0052FF 0%, #7A22FF 50%, #FF007A 100%);
+  --f-titulo: "Poppins", "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-texto: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --bg: #0B0B0C; --surface: #131316; --surface-2: #1B1B20; --surface-3: #24242B;
+  --border: rgba(255,255,255,.08); --border-strong: rgba(255,255,255,.16);
+  --text: #F5F5F7; --text-2: #A6A6B3; --text-3: #6F6F7C;
+  --accent-text: #7DA2FF; --focus: #A274FF;
+  --ok: #34D399; --warn: #FBBF24; --error: #FF2E93;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--f-texto); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; margin: 0 0 .5em; text-wrap: balance; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+b, strong { font-weight: 600; color: var(--text); }
+.mono { font-family: var(--f-mono); font-size: .92em; }
+
+/* Barra superior */
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; padding: calc(10px + env(safe-area-inset-top, 0px)) 20px 10px; background: rgba(11,11,12,.82); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+.lockup { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); cursor: pointer; background: none; border: 0; padding: 0; }
+.lockup svg { width: 30px; height: 30px; }
+.lockup img { height: 15px; width: auto; display: block; }
+.lockup .app { font: 600 15px/1 var(--f-titulo); color: var(--text-2); padding-left: 10px; border-left: 1px solid var(--border-strong); }
+.top .sp { flex: 1; }
+.top .ex-name { color: var(--text-2); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: var(--r-md); border: 1px solid var(--border-strong); background: var(--surface); font: 600 13.5px/1 var(--f-titulo); cursor: pointer; transition: background .2s, transform .14s var(--ease-out), box-shadow .2s; }
+.btn:hover { background: var(--surface-2); }
+.btn:active { transform: scale(.97); }
+.btn.pri { background: var(--c-gradiente); border-color: transparent; color: #fff; box-shadow: 0 6px 24px -10px rgba(122,34,255,.7); }
+.btn.pri:hover { box-shadow: 0 10px 30px -10px rgba(255,0,122,.6); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+.btn.ghost:hover { color: var(--text); background: var(--surface); }
+.btn.ok { background: rgba(52,211,153,.12); border-color: rgba(52,211,153,.4); color: var(--ok); }
+.btn[hidden] { display: none; }
+
+main { max-width: 1320px; margin: 0 auto; padding: 24px 20px 80px; }
+
+/* Inicio */
+.hero { padding: 28px 0 8px; }
+.eyebrow { font: 600 11.5px/1 var(--f-titulo); letter-spacing: .18em; text-transform: uppercase; background: var(--c-gradiente-h); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero h1 { font-size: clamp(28px, 4.4vw, 44px); margin: 12px 0 10px; }
+.hero p { color: var(--text-2); max-width: 70ch; margin: 0; }
+.grupo { margin-top: 34px; }
+.grupo h2 { font-size: 18px; margin-bottom: 4px; }
+.grupo > p { color: var(--text-2); margin: 0 0 14px; font-size: 14px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.card { position: relative; overflow: hidden; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px 18px 16px; cursor: pointer; transition: border-color .2s, transform .2s var(--ease-out), background .2s; display: flex; flex-direction: column; gap: 8px; }
+.card:hover { border-color: var(--border-strong); background: var(--surface-2); transform: translateY(-2px); }
+.card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--c-gradiente-h); opacity: 0; transition: opacity .2s; }
+.card:hover::before, .card.hecho::before { opacity: 1; }
+.card h3 { font-size: 15.5px; margin: 0; }
+.card .sub { color: var(--text-2); font-size: 13px; }
+.card .prog { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 6px; font-size: 12px; color: var(--text-3); }
+.bar { flex: 1; height: 5px; border-radius: 5px; background: var(--surface-3); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--c-gradiente-h); border-radius: 5px; transition: width .4s var(--ease-out); }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 99px; background: var(--surface-3); color: var(--text-2); font-size: 11.5px; font-weight: 500; align-self: flex-start; }
+
+/* Ejercicio */
+.ej { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.enun { position: sticky; top: 72px; max-height: calc(100vh - 92px); overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px; }
+.enun h2 { font-size: 16px; }
+.enun p { color: var(--text-2); font-size: 13.5px; margin: 0 0 10px; }
+.enun details summary { cursor: pointer; font: 600 13px var(--f-titulo); color: var(--text-2); }
+.datos-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-md); margin: 6px 0 12px; }
+table.datos { border-collapse: collapse; font-size: 12px; width: 100%; }
+table.datos th { background: var(--surface-3); text-align: left; padding: 7px 9px; font: 600 11.5px var(--f-mono); white-space: nowrap; }
+table.datos td { padding: 6px 9px; border-top: 1px solid var(--border); color: var(--text-2); white-space: nowrap; }
+.dfs { font-family: var(--f-mono); font-size: 12.5px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; color: var(--text); white-space: pre-wrap; }
+
+.trabajo { min-width: 0; }
+.pasos { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.paso-btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px 0 6px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--text-3); font: 500 12.5px var(--f-texto); cursor: pointer; }
+.paso-btn .n { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--surface-3); font: 600 11.5px var(--f-titulo); }
+.paso-btn.hecho { color: var(--text-2); }
+.paso-btn.hecho .n { background: rgba(52,211,153,.18); color: var(--ok); }
+.paso-btn.actual { color: var(--text); border-color: var(--border-strong); background: var(--surface-2); }
+.paso-btn.actual .n { background: var(--c-gradiente); color: #fff; }
+.paso-btn:disabled { cursor: not-allowed; opacity: .5; }
+
+.paso { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 20px; }
+.paso > h2 { font-size: 20px; margin-bottom: 6px; }
+.tarea { color: var(--text); margin: 0 0 12px; }
+.como { border-left: 3px solid; border-image: var(--c-gradiente) 1; background: var(--surface-2); padding: 10px 14px; border-radius: 0 var(--r-md) var(--r-md) 0; color: var(--text-2); font-size: 13.5px; margin-bottom: 14px; }
+.como b { color: var(--text); }
+.pista { background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.3); color: #FDE68A; border-radius: var(--r-md); padding: 10px 14px; font-size: 13.5px; margin-bottom: 14px; }
+
+/* Fichas y zonas */
+.pool-wrap { position: relative; background: var(--surface); padding: 8px 0 10px; margin-bottom: 6px; }
+@media (min-width: 901px) and (min-height: 640px) {
+  .pool-wrap { position: sticky; top: 61px; z-index: 5; max-height: 42vh; overflow: auto; box-shadow: 0 10px 14px -12px rgba(0,0,0,.8); }
+}
+.pool-lbl { font: 600 11px/1 var(--f-titulo); letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); margin: 6px 0 8px; }
+.pool { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; padding: 10px; border: 1.5px dashed var(--border-strong); border-radius: var(--r-md); background: var(--bg); }
+.pool.vacio::after { content: "Todas las fichas colocadas. Pulsa «Comprobar»."; color: var(--text-3); font-size: 13px; align-self: center; }
+.tokens { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 4px; }
+.tok-grupo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tok-grupo .pool-lbl { margin: 0 4px 0 0; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font: 500 13px var(--f-mono); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition: border-color .15s, background .15s, box-shadow .15s, transform .15s var(--ease-out); text-align: left; }
+.chip:hover { border-color: rgba(162,116,255,.6); background: var(--surface-3); }
+.chip.txt { font-family: var(--f-texto); font-size: 13px; }
+.chip.fijo { cursor: default; }
+.chip.sel { border-color: var(--focus); box-shadow: 0 0 0 3px rgba(162,116,255,.35); }
+.chip.origen { opacity: .35; }
+.chip.mal { border-color: var(--error); background: rgba(255,46,147,.12); }
+.chip.bien { border-color: rgba(52,211,153,.6); }
+.tok { border-radius: 99px; font-family: var(--f-titulo); font-weight: 600; font-size: 12.5px; background: var(--bg); }
+.tok.k-Clave, .tok.k-PK { color: #FDE68A; border-color: rgba(251,191,36,.45); }
+.tok.k-FK { color: var(--accent-text); border-color: rgba(125,162,255,.45); }
+.tok.k-Compuesto { color: #C4B5FD; border-color: rgba(162,116,255,.45); }
+.tok.k-Multivaluado { color: #F9A8D4; border-color: rgba(255,46,147,.45); }
+.fantasma { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; opacity: .95; box-shadow: 0 14px 40px rgba(0,0,0,.55); transform-origin: center; }
+.badge { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 6px; font: 700 10px/1 var(--f-titulo); letter-spacing: .04em; cursor: pointer; border: 0; }
+.badge.k-Clave, .badge.k-PK { background: rgba(251,191,36,.18); color: #FDE68A; }
+.badge.k-FK { background: rgba(125,162,255,.18); color: var(--accent-text); }
+.badge.k-Compuesto { background: rgba(162,116,255,.2); color: #C4B5FD; }
+.badge.k-Multivaluado { background: rgba(255,46,147,.18); color: #F9A8D4; }
+.badge:hover { outline: 1px solid currentColor; }
+.chip .u { text-decoration: underline; text-underline-offset: 3px; }
+
+.zonas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
+.zonas.dos { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.zona { background: var(--bg); border: 1.5px solid var(--border-strong); border-radius: var(--r-md); padding: 10px; display: flex; flex-direction: column; gap: 8px; transition: border-color .15s, background .15s; min-height: 96px; }
+.zona h4 { margin: 0; font: 600 13.5px var(--f-titulo); display: flex; align-items: center; gap: 8px; }
+.zona .desc { font-size: 12px; color: var(--text-3); margin-top: -4px; }
+.zona .dentro { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; align-content: flex-start; min-height: 40px; border-radius: 8px; }
+.zona.entidad h4::before { content: ""; width: 14px; height: 10px; border: 1.5px solid var(--text-2); border-radius: 2px; }
+.zona.tabla h4 { font-family: var(--f-mono); }
+.zona.tabla .dentro { flex-direction: column; align-items: stretch; }
+.zona.tabla .dentro .chip { justify-content: space-between; }
+.zona.si { border-color: rgba(52,211,153,.35); }
+.zona.no { border-color: rgba(255,46,147,.3); }
+.hover-dz { border-color: var(--focus) !important; background: rgba(122,34,255,.08) !important; }
+.zona.mal-z { border-color: var(--error); }
+
+/* Huecos de una sola ficha */
+.slot { display: inline-flex; align-items: center; justify-content: center; min-width: 74px; min-height: 36px; padding: 2px 6px; border: 1.5px dashed var(--border-strong); border-radius: 10px; color: var(--text-3); font-size: 12px; background: var(--bg); transition: border-color .15s, background .15s; }
+.slot.lleno { border-style: solid; color: var(--text); padding: 2px; }
+.slot.lleno .chip { min-height: 30px; }
+.slot.mal { border-color: var(--error); }
+.slot.bien { border-color: rgba(52,211,153,.6); }
+.slot.ancho { min-width: 130px; }
+
+/* Relaciones */
+.rels { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
+.rel { background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--r-md); padding: 14px; }
+.rel-fila { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.rel-lado { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rel-lado .rol { font-size: 11px; color: var(--text-3); }
+.linea { flex: 1 1 10px; max-width: 40px; min-width: 6px; height: 2px; background: var(--border-strong); }
+.rombo { position: relative; display: grid; place-items: center; width: 124px; height: 62px; flex: none; }
+.rombo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rombo span { position: relative; font: 600 12px var(--f-mono); }
+.rel-extra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; margin-top: 10px; font-size: 12.5px; color: var(--text-3); }
+.rel-extra .zona { min-height: 0; flex-direction: row; align-items: center; padding: 6px 8px; }
+.rel-extra .zona .dentro { min-height: 32px; min-width: 120px; }
+.rel .pista-rel { font-size: 12px; color: var(--text-3); text-align: center; margin-top: 8px; font-style: italic; }
+.conv { font-size: 12.5px; color: var(--text-2); background: var(--surface-2); border-radius: var(--r-md); padding: 10px 12px; margin-bottom: 12px; }
+
+/* Escenarios (anomalías, forma normal) */
+.escenarios { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.esc { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--r-md); padding: 12px 14px; font-size: 13.5px; color: var(--text-2); }
+
+/* Comprobación */
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; align-items: center; }
+.acciones .sp { flex: 1; }
+.fb { margin-top: 14px; border-radius: var(--r-md); padding: 14px 16px; font-size: 13.5px; }
+.fb h3 { font-size: 14.5px; margin: 0 0 8px; }
+.fb ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.fb li { color: var(--text-2); }
+.fb.mal { background: rgba(255,46,147,.07); border: 1px solid rgba(255,46,147,.3); }
+.fb.mal h3 { color: #F9A8D4; }
+.fb.ok { background: rgba(52,211,153,.07); border: 1px solid rgba(52,211,153,.3); }
+.fb.ok h3 { color: var(--ok); }
+.fb.sol { background: rgba(125,162,255,.07); border: 1px solid rgba(125,162,255,.3); }
+.fb.sol h3 { color: var(--accent-text); }
+
+.final { text-align: center; padding: 26px 16px 10px; }
+.final h2 { font-size: 24px; }
+.final .grad { background: var(--c-gradiente-h); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.res-tablas { text-align: left; display: grid; gap: 8px; margin: 16px auto; max-width: 760px; }
+.res-tablas div { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; font: 13px var(--f-mono); color: var(--text-2); }
+.res-tablas b { color: var(--text); }
+.res-tablas .pk { text-decoration: underline; text-underline-offset: 3px; color: #FDE68A; }
+.res-tablas .fk { color: var(--accent-text); }
+
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--surface-3); border: 1px solid var(--border-strong); padding: 10px 16px; border-radius: var(--r-md); font-size: 13.5px; transition: opacity .2s, transform .25s var(--ease-out); z-index: 200; pointer-events: none; max-width: calc(100vw - 32px); }
+.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+.ayuda-dnd { font-size: 12.5px; color: var(--text-3); margin: 0 0 8px; }
+
+@media (max-width: 900px) {
+  .ej { grid-template-columns: 1fr; }
+  .enun { position: static; max-height: 300px; }
+  .pool-wrap { top: 56px; }
+}
+@media (max-width: 520px) {
+  main { padding: 16px 16px 70px; }
+  .top { padding-left: 16px; padding-right: 16px; gap: 10px; }
+  .top .ex-name, .lockup .app { display: none; }
+  .paso { padding: 14px; }
+  .paso-btn .t { display: none; }
+  .paso-btn { padding-right: 6px; }
+  .esc { grid-template-columns: 1fr; }
+  .rel { padding: 10px 6px; } .rel .slot.ancho { min-width: 88px; } .rombo { width: 98px; height: 52px; } .rombo span { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="lockup" id="home-btn" aria-label="Volver al inicio">
+    <svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="cg" x1="20" y1="180" x2="180" y2="20" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF007A"/><stop offset=".5" stop-color="#7A22FF"/><stop offset="1" stop-color="#0052FF"/></linearGradient><radialGradient id="cf"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".25" stop-color="#FF2E93" stop-opacity=".9"/><stop offset="1" stop-color="#FF007A" stop-opacity="0"/></radialGradient></defs><g fill="none" stroke="url(#cg)"><circle cx="100" cy="100" r="80" pathLength="100" stroke-width="8" stroke-dasharray="30 3 28 3 22 14" transform="rotate(-20 100 100)"/><circle cx="100" cy="100" r="64" pathLength="100" stroke-width="7" stroke-dasharray="18 4 40 4 20 14" transform="rotate(-8 100 100)"/><circle cx="100" cy="100" r="48" pathLength="100" stroke-width="6" stroke-dasharray="44 5 36 15" transform="rotate(-34 100 100)"/></g><g transform="translate(152 48)"><circle r="22" fill="url(#cf)"/><path d="M1.4 -1.4 L-46 46 L-1.4 1.4 Z" fill="#FF2E93" opacity=".85"/><path d="M-1 1 L30 -30 L1 -1 Z" fill="#7A9BFF"/><path d="M0 -24 L2.6 -2.6 L24 0 L2.6 2.6 L0 24 L-2.6 2.6 L-24 0 L-2.6 -2.6 Z" fill="#FFFFFF"/><path d="M0 -12 L1.6 -1.6 L12 0 L1.6 1.6 L0 12 L-1.6 1.6 L-12 0 L-1.6 -1.6 Z" fill="#FF2E93" transform="rotate(45)"/><circle r="3.2" fill="#FFFFFF"/></g></svg>
+    <img src="data:image/png;base64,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" alt="CONCEP">
+    <span class="app">TutorBD</span>
+  </button>
+  <span class="sp"></span>
+  <span class="ex-name" id="ex-name"></span>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   DATOS: los ejercicios del CuadernoBD (enunciados y soluciones revisadas)
+   ===================================================================== */
+
+const K = { k: 1 }, M = { t: 'multi' };
+const C = parts => ({ t: 'comp', parts });
+const at = (n, o = {}) => ({ n, ...o });
+
+const ER = [
+{
+  id: 'ventas', t: 'Sistema de ventas', sub: 'Proveedores, clientes, productos, categorías y ventas',
+  enun: [
+    'Se quiere diseñar una BD que permita registrar las ventas de una empresa. Específicamente, esta empresa necesita llevar un control de proveedores, clientes, productos y ventas.',
+    'Un proveedor se modela con CUIT, nombre, dirección, teléfono y página web. Un cliente también se modela con CUIT, nombre y dirección, pero puede tener varios teléfonos de contacto. De cada dirección, nos interesa su calle, número, comuna y ciudad. Tanto para los proveedores como los clientes, el CUIT es un valor único (equivalente al DNI).',
+    'De los productos, sabemos que tienen un identificador único, nombre, precio actual, stock y nombre del proveedor que los comercializa. Además se organizan en categorías, y cada producto se clasifica solamente en una de ellas, pero sin embargo una categoría clasifica varios productos. De ellas nos interesa saber su id, nombre y descripción.',
+    'Sabemos que un producto es comercializado por varios proveedores, pero que un proveedor provee un solo producto.',
+    'Por razones de contabilidad, se debe registrar la información de cada venta, las cuales tienen un número de factura (que es único), fecha, cliente, descuento y monto final. A su vez, sabemos que una venta se compone de varios productos, y por eso nos interesa el precio al momento de la venta del producto, la cantidad vendida y el monto total por él. Tenga en cuenta que un producto puede estar en varias ventas, pero que podemos tener un producto que no haya sido vendido. Adicionalmente, sabemos que cada cliente puede realizar varias ventas, y en una venta solamente participa un cliente.'],
+  noEnt: [
+    ['empresa', 'Es quien encarga la base de datos. Solo hay una, así que no se guardan filas de empresas.'],
+    ['dirección', 'Es un dato de proveedores y clientes, formado por calle, número, comuna y ciudad: un atributo compuesto, no una entidad.'],
+    ['teléfono', 'Es un dato del proveedor o del cliente. Aunque el cliente tenga varios, es un atributo (multivaluado), no una entidad.'],
+    ['factura', 'El número de factura identifica cada venta: es la clave de VENTA, no una entidad aparte.'],
+    ['stock', 'Es un dato del producto: atributo de PRODUCTO.'],
+    ['contabilidad', 'Es el motivo por el que se registran las ventas, no algo de lo que se guarden datos.']],
+  ent: {
+    cat: { n: 'CATEGORIA', a: [at('id_categoria', K), at('nombre'), at('descripcion')], kw: 'El enunciado dice que de las categorías interesa su id.' },
+    prod: { n: 'PRODUCTO', a: [at('id_producto', K), at('nombre'), at('precio_actual'), at('stock')], kw: 'Los productos tienen un identificador único.' },
+    prov: { n: 'PROVEEDOR', a: [at('cuit', K), at('nombre'), at('direccion', C(['calle', 'numero', 'comuna', 'ciudad'])), at('telefono', { simple: 'El proveedor tiene un solo teléfono: atributo simple. El que tiene varios es el cliente.' }), at('pagina_web')], kw: 'El CUIT es un valor único, equivalente al DNI.' },
+    ven: { n: 'VENTA', a: [at('num_factura', K), at('fecha'), at('descuento'), at('monto_final')], kw: 'El número de factura es único.' },
+    cli: { n: 'CLIENTE', a: [at('cuit', K), at('nombre'), at('direccion', C(['calle', 'numero', 'comuna', 'ciudad'])), at('telefono', { ...M, why: 'Un cliente puede tener varios teléfonos de contacto: multivaluado.' })], kw: 'El CUIT es un valor único, equivalente al DNI.' }
+  },
+  noAt: [
+    ['nombre_proveedor', 'El proveedor de un producto es otra entidad: sale de la relación «provee». Guardarlo como atributo sería repetir datos.'],
+    ['cliente', 'El cliente de una venta es la entidad CLIENTE: sale de la relación «realiza».'],
+    ['precio_venta', 'Depende de la pareja venta-producto, no de una sola entidad: es un atributo de la relación «contiene» (lo pondrás en el paso 4).'],
+    ['cantidad', 'Depende de la pareja venta-producto: atributo de la relación «contiene».'],
+    ['monto_total', 'Es el total de un producto dentro de una venta: atributo de la relación «contiene».']],
+  rels: [
+    { id: 'r1', n: 'clasifica', a: ['cat', '(1,1)'], b: ['prod', '(0,n)'], tipo: '1:N', cita: '«cada producto se clasifica solamente en una de ellas… una categoría clasifica varios productos»',
+      why: 'Cada producto tiene una sola categoría → (1,1) junto a CATEGORIA. Una categoría clasifica varios productos y, recién creada, puede no tener ninguno → (0,n) junto a PRODUCTO. Máximos 1 y n → 1:N.' },
+    { id: 'r2', n: 'provee', a: ['prod', '(1,1)'], b: ['prov', '(1,n)'], tipo: '1:N', cita: '«un producto es comercializado por varios proveedores, pero un proveedor provee un solo producto»',
+      why: 'Un proveedor provee un solo producto → (1,1) junto a PRODUCTO. Un producto lo comercializan varios proveedores → (1,n) junto a PROVEEDOR. Máximos 1 y n → 1:N.' },
+    { id: 'r3', n: 'contiene', a: ['ven', '(0,n)'], b: ['prod', '(1,n)'], tipo: 'N:M', at: ['precio_venta', 'cantidad', 'monto_total'], cita: '«una venta se compone de varios productos… un producto puede estar en varias ventas… puede no haber sido vendido»',
+      why: 'Una venta se compone de varios productos → (1,n) junto a PRODUCTO. Un producto puede estar en varias ventas o en ninguna → (0,n) junto a VENTA. Máximos n y n → N:M, y por eso la relación puede llevar atributos: precio_venta, cantidad y monto_total dependen de la pareja venta-producto.' },
+    { id: 'r4', n: 'realiza', a: ['cli', '(1,1)'], b: ['ven', '(0,n)'], tipo: '1:N', cita: '«cada cliente puede realizar varias ventas, y en una venta solamente participa un cliente»',
+      why: 'En una venta participa un solo cliente → (1,1) junto a CLIENTE. Un cliente puede hacer varias ventas o ninguna todavía → (0,n) junto a VENTA. Máximos 1 y n → 1:N.' }],
+  tablas: [
+    ['CATEGORIA', [['id_categoria', 'P'], 'nombre', 'descripcion']],
+    ['PRODUCTO', [['id_producto', 'P'], 'nombre', 'precio_actual', 'stock', ['id_categoria', 'F', 'La relación «clasifica» es 1:N: la clave de CATEGORIA (lado 1) viaja como FK a PRODUCTO (lado N).']]],
+    ['PROVEEDOR', [['cuit', 'P'], 'nombre', 'calle', 'numero', 'comuna', 'ciudad', 'telefono', 'pagina_web', ['id_producto', 'F', '«provee» es 1:N: cada proveedor provee un solo producto, así que la clave de PRODUCTO viaja como FK a PROVEEDOR.']]],
+    ['CLIENTE', [['cuit', 'P'], 'nombre', 'calle', 'numero', 'comuna', 'ciudad']],
+    ['CLIENTE_TELEFONO', [['cuit', 'PF', 'Tabla del multivaluado: lleva la clave del cliente (FK a CLIENTE) y el teléfono; las dos juntas forman la PK.'], ['telefono', 'P', 'Un cliente tiene varios teléfonos: la PK es (cuit, telefono).']]],
+    ['VENTA', [['num_factura', 'P'], 'fecha', 'descuento', 'monto_final', ['cuit_cliente', 'F', '«realiza» es 1:N: la clave del cliente viaja como FK a VENTA.']]],
+    ['VENTA_PRODUCTO', [['num_factura', 'PF', 'Tabla de la N:M «contiene»: lleva las claves de VENTA y PRODUCTO, que juntas forman la PK y cada una es FK.'], ['id_producto', 'PF', 'Tabla de la N:M: clave de PRODUCTO, parte de la PK y FK.'], 'precio_venta', 'cantidad', 'monto_total']]]
+},
+{
+  id: 'blogs', t: 'Sistema de blogs', sub: 'Programas de radio, notas, categorías, usuarios y comentarios',
+  enun: [
+    'Una importante radio decide realizar un sistema de blogs para que cada uno de sus programas escriba notas que puedan resultar de interés a los oyentes. Para ello cuentan con un Modelo Entidad-Relación en el cual se identifican las siguientes entidades del dominio que van a manejar.',
+    'En primer lugar contamos con los programas, de los mismos conocemos el nombre (único), descripción, la lista de conductores y un horario compuesto por la hora en la que inicia y la hora en la que termina. Estos programas son los que escriben las notas, de ellas conocemos su título (único), contenido, una imagen y un resumen de la misma para mostrar en los listados de notas. Un programa puede escribir muchas notas pero cada una está escrita solo por un programa.',
+    'Para diferenciar las notas en distintos grupos, el sistema cuenta con la posibilidad de asignar categorías a las mismas. De ellas conocemos el nombre (único), descripción y una imagen que la identifica. Una ventaja que tiene el sistema de categorías es que se pueden crear jerarquías muy fácilmente, esto quiere decir que una categoría puede pertenecer a otra, por ejemplo, podría existir la categoría «Arte» y esta a su vez contener dos categorías hijas «Música» y «Pintura».',
+    'Para lograr interacción con los oyentes, el sistema permite que los mismos se registren y comenten las notas. De los usuarios conocemos su username, password, fecha de registro, avatar y un email el cual solo puede registrarse una vez. Los comentarios poseen un número de id y el texto que lo compone.'],
+  noEnt: [
+    ['radio', 'Es quien encarga el sistema. Solo hay una: no se guardan filas de radios.'],
+    ['oyente', 'Los oyentes que interactúan son los que se registran: ya están representados por USUARIO.'],
+    ['conductor', 'Del programa solo se guarda la lista de nombres de sus conductores: es un atributo multivaluado de PROGRAMA.'],
+    ['horario', 'Es un dato del programa con hora de inicio y hora de fin: atributo compuesto.'],
+    ['jerarquía', 'Es la relación de una categoría con otra (relación reflexiva), no una entidad.'],
+    ['blog', 'Es el sistema entero, no algo de lo que se guarden muchas filas.']],
+  ent: {
+    prog: { n: 'PROGRAMA', a: [at('nombre_programa', K), at('descripcion'), at('conductores', { ...M, why: 'Un programa tiene una lista de conductores: multivaluado.' }), at('horario', C(['hora_inicio', 'hora_fin']))], kw: 'El nombre del programa es único.' },
+    nota: { n: 'NOTA', a: [at('titulo', K), at('contenido'), at('imagen'), at('resumen')], kw: 'El título de la nota es único.' },
+    cat: { n: 'CATEGORIA', a: [at('nombre_categoria', K), at('descripcion'), at('imagen')], kw: 'El nombre de la categoría es único.' },
+    com: { n: 'COMENTARIO', a: [at('id_comentario', K), at('texto')], kw: 'Los comentarios tienen un número de id.' },
+    usu: { n: 'USUARIO', a: [at('username', K), at('password'), at('fecha_registro'), at('avatar'), at('email', { nokey: 'El email no se puede repetir, pero la clave primaria es el username. El email queda como clave alternativa (UNIQUE en SQL).' })], kw: 'El username identifica al usuario; el email también es único pero queda como clave alternativa.' }
+  },
+  noAt: [
+    ['categoria_padre', 'La categoría padre es otra CATEGORIA: sale de la relación reflexiva «pertenece_a».'],
+    ['programa_autor', 'El programa que escribe la nota sale de la relación «escribe».'],
+    ['autor_comentario', 'Quién escribe el comentario sale de la relación «realiza» con USUARIO.']],
+  rels: [
+    { id: 'r1', n: 'escribe', a: ['prog', '(1,1)'], b: ['nota', '(0,n)'], tipo: '1:N', cita: '«Un programa puede escribir muchas notas pero cada una está escrita solo por un programa»',
+      why: 'Cada nota la escribe un solo programa → (1,1) junto a PROGRAMA. Un programa puede escribir muchas notas o ninguna → (0,n) junto a NOTA. Máximos 1 y n → 1:N.' },
+    { id: 'r2', n: 'se_clasifica', a: ['nota', '(0,n)'], b: ['cat', '(0,n)'], tipo: 'N:M', cita: '«la posibilidad de asignar categorías a las notas»',
+      why: 'A una nota se le pueden asignar varias categorías y una categoría agrupa varias notas. Las dos mínimas son 0 porque el enunciado habla de la «posibilidad» de asignar categorías. Máximos n y n → N:M.' },
+    { id: 'r3', n: 'pertenece_a', a: ['cat', '(0,1)', 'padre'], b: ['cat', '(0,n)', 'hija'], tipo: '1:N', fijas: 1, cita: '«una categoría puede pertenecer a otra… Arte contiene Música y Pintura»',
+      why: 'Relación reflexiva: une CATEGORIA consigo misma. Cada categoría tiene como mucho una categoría padre (puede no tener) → (0,1) junto al papel «padre». Una categoría puede tener varias hijas o ninguna → (0,n) junto a «hija». Máximos 1 y n → 1:N.' },
+    { id: 'r4', n: 'recibe', a: ['nota', '(1,1)'], b: ['com', '(0,n)'], tipo: '1:N', cita: '«los usuarios se registran y comentan las notas»',
+      why: 'Cada comentario es sobre una sola nota → (1,1) junto a NOTA. Una nota puede tener muchos comentarios o ninguno → (0,n) junto a COMENTARIO. Máximos 1 y n → 1:N.' },
+    { id: 'r5', n: 'realiza', a: ['usu', '(1,1)'], b: ['com', '(0,n)'], tipo: '1:N', cita: '«el sistema permite que los oyentes se registren y comenten»',
+      why: 'Cada comentario lo escribe un solo usuario → (1,1) junto a USUARIO. Un usuario puede escribir muchos comentarios o ninguno → (0,n) junto a COMENTARIO. Máximos 1 y n → 1:N.' }],
+  tablas: [
+    ['PROGRAMA', [['nombre_programa', 'P'], 'descripcion', 'hora_inicio', 'hora_fin']],
+    ['PROGRAMA_CONDUCTOR', [['nombre_programa', 'PF', 'Tabla del multivaluado «conductores»: clave del programa (FK) + conductor, juntas forman la PK.'], ['conductor', 'P', 'Un programa tiene varios conductores: la PK es (nombre_programa, conductor).']]],
+    ['NOTA', [['titulo', 'P'], 'contenido', 'imagen', 'resumen', ['nombre_programa', 'F', '«escribe» es 1:N: la clave de PROGRAMA viaja como FK a NOTA.']]],
+    ['CATEGORIA', [['nombre_categoria', 'P'], 'descripcion', 'imagen', ['categoria_padre', 'F', '«pertenece_a» es una 1:N reflexiva: CATEGORIA recibe una FK que apunta a la propia CATEGORIA (su padre).']]],
+    ['NOTA_CATEGORIA', [['titulo', 'PF', 'Tabla de la N:M «se_clasifica»: clave de NOTA, parte de la PK y FK.'], ['nombre_categoria', 'PF', 'Tabla de la N:M: clave de CATEGORIA, parte de la PK y FK.']]],
+    ['COMENTARIO', [['id_comentario', 'P'], 'texto', ['titulo', 'F', '«recibe» es 1:N: la clave de NOTA viaja como FK a COMENTARIO.'], ['username', 'F', '«realiza» es 1:N: la clave de USUARIO viaja como FK a COMENTARIO.']]],
+    ['USUARIO', [['username', 'P'], 'password', 'fecha_registro', 'avatar', 'email']]]
+},
+{
+  id: 'cultural', t: 'Centro cultural', sub: 'Épocas, géneros, músicos, instrumentos y obras',
+  enun: [
+    'Un centro cultural quiere desarrollar un sistema para mantener y consultar la información de la historia de la música. Para esto se organiza la información por épocas, de las cuales se sabe el nombre único, diferentes características relevantes, el período (año de comienzo y año final) y los géneros musicales de la época.',
+    'A su vez, de cada género, se quiere saber su nombre único, diversas características, sus orígenes, los músicos asociados a ese género y los instrumentos que intervenían en la ejecución de ese género.',
+    'Sabemos que una época tiene varios géneros, pero que un género pertenece a una sola época.',
+    'De cada músico, se sabe el nombre único, fecha de nacimiento, fecha de muerte y una historia de su vida.',
+    'Un género tiene varios músicos, pero un músico pertenece a un solo género.',
+    'De cada instrumento musical se tiene el nombre único, una foto, el lugar donde se creó, quién fue el creador, el tipo de instrumento (viento, teclado, etc.) y los materiales con que se hace. En un género se usan varios instrumentos, y un instrumento aparece en varios géneros.',
+    'Adicionalmente, se quiere conocer la lista de obras famosas que se hicieron dentro de un género. De las obras famosas, se conoce un nombre único, el año en que se hizo, los músicos autores y la partitura. Tenga en cuenta que una obra famosa pertenece a un solo género, que una obra famosa la componen varios músicos y que un músico compone varias obras.'],
+  noEnt: [
+    ['centro cultural', 'Es quien encarga el sistema, no algo de lo que se guarden filas.'],
+    ['historia de la música', 'Es el tema del sistema, no una entidad con datos propios.'],
+    ['período', 'Es el año de comienzo y el año final de una época: atributo compuesto de EPOCA.'],
+    ['material', 'Un instrumento se hace con varios materiales, pero de cada material no se guarda nada más: atributo multivaluado de INSTRUMENTO.'],
+    ['partitura', 'Es un dato de la obra: atributo de OBRA.']],
+  ent: {
+    epo: { n: 'EPOCA', a: [at('nombre_epoca', K), at('caracteristicas'), at('periodo', C(['anio_inicio', 'anio_fin']))], kw: 'El nombre de la época es único.' },
+    gen: { n: 'GENERO', a: [at('nombre_genero', K), at('caracteristicas'), at('origenes')], kw: 'El nombre del género es único.' },
+    ins: { n: 'INSTRUMENTO', a: [at('nombre_instrumento', K), at('foto'), at('lugar_creacion'), at('creador'), at('tipo'), at('materiales', { ...M, why: 'Un instrumento se hace con varios materiales: multivaluado.' })], kw: 'El nombre del instrumento es único.' },
+    obra: { n: 'OBRA', a: [at('nombre_obra', K), at('anio'), at('partitura')], kw: 'El nombre de la obra famosa es único.' },
+    mus: { n: 'MUSICO', a: [at('nombre_musico', K), at('fecha_nacimiento'), at('fecha_muerte'), at('historia')], kw: 'El nombre del músico es único.' }
+  },
+  noAt: [
+    ['generos_epoca', 'Los géneros de una época son otra entidad: salen de la relación «tiene».'],
+    ['musicos_autores', 'Los autores de una obra son músicos: salen de la relación «compone».'],
+    ['instrumentos_genero', 'Los instrumentos de un género salen de la relación «usa».']],
+  rels: [
+    { id: 'r1', n: 'tiene', a: ['epo', '(1,1)'], b: ['gen', '(1,n)'], tipo: '1:N', cita: '«una época tiene varios géneros, pero un género pertenece a una sola época»',
+      why: 'Un género pertenece a una sola época → (1,1) junto a EPOCA. Una época tiene varios géneros → (1,n) junto a GENERO. Máximos 1 y n → 1:N.' },
+    { id: 'r2', n: 'usa', a: ['gen', '(1,n)'], b: ['ins', '(1,n)'], tipo: 'N:M', cita: '«En un género se usan varios instrumentos, y un instrumento aparece en varios géneros»',
+      why: 'Un instrumento aparece en varios géneros → (1,n) junto a GENERO. En un género se usan varios instrumentos → (1,n) junto a INSTRUMENTO. Máximos n y n → N:M.' },
+    { id: 'r3', n: 'incluye', a: ['gen', '(1,1)'], b: ['obra', '(0,n)'], tipo: '1:N', cita: '«una obra famosa pertenece a un solo género»',
+      why: 'Una obra pertenece a un solo género → (1,1) junto a GENERO. En un género hay varias obras famosas, o ninguna registrada → (0,n) junto a OBRA. Máximos 1 y n → 1:N.' },
+    { id: 'r4', n: 'pertenece', a: ['gen', '(1,1)'], b: ['mus', '(1,n)'], tipo: '1:N', cita: '«Un género tiene varios músicos, pero un músico pertenece a un solo género»',
+      why: 'Un músico pertenece a un solo género → (1,1) junto a GENERO. Un género tiene varios músicos → (1,n) junto a MUSICO. Máximos 1 y n → 1:N.' },
+    { id: 'r5', n: 'compone', a: ['mus', '(1,n)'], b: ['obra', '(0,n)'], tipo: 'N:M', cita: '«una obra famosa la componen varios músicos y un músico compone varias obras»',
+      why: 'Una obra la componen varios músicos → (1,n) junto a MUSICO. Un músico compone varias obras, aunque puede no tener ninguna famosa registrada → (0,n) junto a OBRA. Máximos n y n → N:M.' }],
+  tablas: [
+    ['EPOCA', [['nombre_epoca', 'P'], 'caracteristicas', 'anio_inicio', 'anio_fin']],
+    ['GENERO', [['nombre_genero', 'P'], 'caracteristicas', 'origenes', ['nombre_epoca', 'F', '«tiene» es 1:N: la clave de EPOCA viaja como FK a GENERO.']]],
+    ['INSTRUMENTO', [['nombre_instrumento', 'P'], 'foto', 'lugar_creacion', 'creador', 'tipo']],
+    ['INSTRUMENTO_MATERIAL', [['nombre_instrumento', 'PF', 'Tabla del multivaluado «materiales»: clave del instrumento (FK) + material, juntas forman la PK.'], ['material', 'P', 'Un instrumento tiene varios materiales: la PK es (nombre_instrumento, material).']]],
+    ['GENERO_INSTRUMENTO', [['nombre_genero', 'PF', 'Tabla de la N:M «usa»: clave de GENERO, parte de la PK y FK.'], ['nombre_instrumento', 'PF', 'Tabla de la N:M: clave de INSTRUMENTO, parte de la PK y FK.']]],
+    ['OBRA', [['nombre_obra', 'P'], 'anio', 'partitura', ['nombre_genero', 'F', '«incluye» es 1:N: la clave de GENERO viaja como FK a OBRA.']]],
+    ['MUSICO', [['nombre_musico', 'P'], 'fecha_nacimiento', 'fecha_muerte', 'historia', ['nombre_genero', 'F', '«pertenece» es 1:N: la clave de GENERO viaja como FK a MUSICO.']]],
+    ['MUSICO_OBRA', [['nombre_musico', 'PF', 'Tabla de la N:M «compone»: clave de MUSICO, parte de la PK y FK.'], ['nombre_obra', 'PF', 'Tabla de la N:M: clave de OBRA, parte de la PK y FK.']]]]
+}];
+
+/* Normalización. deps: [determinante, dependientes, clase, explicación]. tablas: [nombre, columnas, pk]. */
+const NORM = [
+{
+  id: 'n-libros', grupo: 'act', t: 'Préstamo de libros', sub: 'Actividad 3 · ejercicio 1', name: 'LIBROS',
+  attrs: ['CodLibro', 'Titulo', 'Autor', 'Editorial', 'NombreLector', 'FechaDev'],
+  datos: [['CodLibro', 'Titulo', 'Autor', 'Editorial', 'NombreLector', 'FechaDev'],
+    ['1001', 'Variable compleja', 'Murray Spiegel', 'McGraw Hill', 'Pérez Gómez, Juan', '15/04/2005'],
+    ['1004', 'Visual Basic 5', 'E. Petroustsos', 'Anaya', 'Ríos Terán, Ana', '17/04/2005'],
+    ['1005', 'Estadística', 'Murray Spiegel', 'McGraw Hill', 'Roca, René', '16/04/2005'],
+    ['1006', 'Oracle University', 'Nancy Greenberg y Priya Nathan', 'Oracle Corp.', 'García Roque, Luis', '20/04/2005'],
+    ['1007', 'Clipper 5.01', 'Ramalho', 'McGraw Hill', 'Pérez Gómez, Juan', '18/04/2005']],
+  anom: [
+    ['Grupo repetitivo', 'El libro 1006 guarda dos autores en la misma celda («Nancy Greenberg y Priya Nathan»).'],
+    ['Modificación', 'Si cambia el título o la editorial de un libro hay que corregirlo en todas las filas de sus préstamos; si se olvida una, los datos se contradicen.'],
+    ['Inserción', 'No se puede dar de alta un libro que todavía no se ha prestado, porque no tendría lector ni fecha.'],
+    ['Borrado', 'Si se borra el préstamo del libro 1004 se pierde también que existe Visual Basic 5, su autor y su editorial.']],
+  multi: [['Autor', ['CodLibro']]],
+  deps: [
+    [['CodLibro'], ['Titulo', 'Editorial'], 'parcial', 'CodLibro es solo una parte de la clave (CodLibro, FechaDev): dependencia parcial. Incumple la 2FN.'],
+    [['CodLibro', 'FechaDev'], ['NombreLector'], 'completa', 'Hace falta la clave entera: con el libro solo no sabes quién lo tenía, porque cada préstamo es de alguien distinto. Con libro y fecha sí.']],
+  pistaDeps: 'Con el código del libro sabes su título y su editorial. El lector cambia en cada préstamo: para saber quién tenía el libro necesitas también la fecha. Un libro con dos autores en una celda indica un multivaluado.',
+  key: ['CodLibro', 'FechaDev'],
+  keyWhy: 'Con CodLibro sacas título y editorial, pero no el lector: el mismo libro lo tiene una persona distinta en cada préstamo. Hace falta la fecha. El lector no sirve: Pérez Gómez, Juan aparece con dos libros. Clave: (CodLibro, FechaDev).',
+  fn: 'Ni 1FN', fnWhy: 'Autor tiene dos valores en una misma celda (libro 1006): hay un grupo repetitivo, así que la tabla no llega ni a 1FN.',
+  tablas: [['LIBRO', ['CodLibro', 'Titulo', 'Editorial'], ['CodLibro']], ['LIBRO_AUTOR', ['CodLibro', 'Autor'], ['CodLibro', 'Autor']], ['PRESTAMO', ['CodLibro', 'FechaDev', 'NombreLector'], ['CodLibro', 'FechaDev']]]
+},
+{
+  id: 'n-peliculas', grupo: 'act', t: 'Películas y actores', sub: 'Actividad 3 · ejercicio 2', name: 'PELICULA',
+  attrs: ['Titulo', 'Año', 'Duracion', 'Tipo', 'Estudio', 'Direccion_Estudio', 'Actor'],
+  datos: [['Titulo', 'Año', 'Duracion', 'Tipo', 'Estudio', 'Direccion_Estudio', 'Actor'],
+    ['Star Wars', '1977', '124', 'Color', 'Fox', 'Hollywood', 'Carrie Fisher'],
+    ['Star Wars', '1977', '124', 'Color', 'Fox', 'Hollywood', 'Mark Hamill'],
+    ['Star Wars', '1977', '124', 'Color', 'Fox', 'Hollywood', 'Harrison Ford'],
+    ['Mighty Ducks', '1991', '104', 'Color', 'Disney', 'Buena Vista', 'Emilio Estevez'],
+    ['Ben Hur', '1959', '212', 'Color', 'MGM', 'Hollywood', 'Charlton Heston'],
+    ['Ben Hur', '1959', '212', 'Color', 'MGM', 'Hollywood', 'Martha Scott'],
+    ['El retorno del Jedi', '1983', '124', 'Color', 'Fox', 'Hollywood', 'Carrie Fisher']],
+  anom: [
+    ['Redundancia', 'La duración, el tipo y el estudio de Star Wars se repiten tres veces, una por actor.'],
+    ['Modificación', 'Si Fox cambia de dirección hay que cambiarla en todas sus películas; si se olvida una fila, los datos se contradicen.'],
+    ['Inserción', 'No se puede dar de alta un estudio ni una película sin al menos un actor.'],
+    ['Borrado', 'Si se borra la única fila de Mighty Ducks se pierde también la dirección del estudio Disney.']],
+  deps: [
+    [['Titulo'], ['Año', 'Duracion', 'Tipo', 'Estudio'], 'parcial', 'Titulo es solo una parte de la clave (Titulo, Actor): dependencia parcial. Incumple la 2FN.'],
+    [['Estudio'], ['Direccion_Estudio'], 'transitiva', 'Estudio no es parte de la clave: Titulo → Estudio → Direccion_Estudio. Dependencia transitiva. Incumple la 3FN.']],
+  pistaDeps: 'Cada título tiene un solo año, duración, tipo y estudio (no hay dos películas con el mismo título). La dirección es del estudio, no de la película: Fox siempre está en Hollywood.',
+  key: ['Titulo', 'Actor'],
+  keyWhy: 'Hay una fila por actor, así que el título solo no basta. Con (Titulo, Actor) identificas cada fila. (Titulo, Año, Actor) también, pero le sobra el año (sale del título): no es mínima.',
+  fn: '1FN', fnWhy: 'Todas las celdas son atómicas (1FN), pero hay una dependencia parcial (Titulo → Año…), así que no llega a 2FN.',
+  tablas: [['PELICULA', ['Titulo', 'Año', 'Duracion', 'Tipo', 'Estudio'], ['Titulo']], ['ESTUDIO', ['Estudio', 'Direccion_Estudio'], ['Estudio']], ['REPARTO', ['Titulo', 'Actor'], ['Titulo', 'Actor']]]
+},
+{
+  id: 'n-estudiantes', grupo: 'act', t: 'Estudiantes y materias', sub: 'Actividad 3 · ejercicio 3', name: 'ESTUDIANTE',
+  attrs: ['Nombre_Estudiante', 'Numero_identificacion', 'Sexo', 'Docente', 'Materias'],
+  datos: [['Nombre_Estudiante', 'Numero_identificacion', 'Sexo', 'Docente', 'Materias'],
+    ['Melisa Rios Buritica', '1007306575', 'Femenino', 'Daniel perez', 'Matematicas'],
+    ['Jhon Cuervo Naranjo', '1305879059', 'Masculino', 'Claudia Naranjo', 'Ingles'],
+    ['Maria Angel Bustamante', '1010141526', 'Femenino', 'Esteban Piedarhita', 'Español'],
+    ['Melisa Rios Buritica', '1007306575', 'Femenino', 'Claudia Naranjo', 'Ingles']],
+  anom: [
+    ['Redundancia', 'El nombre y el sexo de Melisa se repiten en cada materia que cursa.'],
+    ['Modificación', 'Si cambia la docente de Inglés hay que corregir todas las filas de esa materia.'],
+    ['Inserción', 'No se puede registrar una materia con su docente hasta que se matricule un estudiante.'],
+    ['Borrado', 'Si Maria Angel Bustamante se da de baja se pierde que Esteban Piedarhita imparte Español.']],
+  deps: [
+    [['Numero_identificacion'], ['Nombre_Estudiante', 'Sexo'], 'parcial', 'Numero_identificacion es solo una parte de la clave: dependencia parcial. Incumple la 2FN.'],
+    [['Materias'], ['Docente'], 'parcial', 'Materias es solo una parte de la clave: dependencia parcial. Incumple la 2FN.']],
+  pistaDeps: 'El número de identificación es como el DNI: con él sabes nombre y sexo. Cada materia la imparte un solo docente (Inglés siempre es Claudia Naranjo).',
+  key: ['Numero_identificacion', 'Materias'],
+  keyWhy: 'Una estudiante puede cursar varias materias (Melisa aparece dos veces), así que el número solo no identifica la fila. Clave: (Numero_identificacion, Materias).',
+  fn: '1FN', fnWhy: 'Celdas atómicas (1FN), pero hay dependencias parciales, así que no está en 2FN.',
+  tablas: [['ESTUDIANTE', ['Numero_identificacion', 'Nombre_Estudiante', 'Sexo'], ['Numero_identificacion']], ['MATERIA', ['Materias', 'Docente'], ['Materias']], ['MATRICULA', ['Numero_identificacion', 'Materias'], ['Numero_identificacion', 'Materias']]]
+},
+{
+  id: 'n-deportistas', grupo: 'act', t: 'Deportistas y patrocinadores', sub: 'Actividad 3 · ejercicio 4', name: 'DEPORTISTA',
+  attrs: ['DNI', 'Apellidos', 'Nombre', 'Deporte', 'Patrocinador', 'Edad'],
+  datos: [['DNI', 'Apellidos', 'Nombre', 'Deporte', 'Patrocinador', 'Edad'],
+    ['6754567B', 'Ruiz García', 'Luis', 'Ciclismo, Triatlón', 'Nike', '24'],
+    ['8976345K', 'Pérez Illán', 'Marta', 'Atletismo', 'Reebok, Asics', '2fí'],
+    ['5436725 H', 'Juárez Lis', 'Ana', 'Atletismo', 'Adidas', '29']],
+  anom: [
+    ['Grupo repetitivo', 'Luis tiene dos deportes en la misma celda y Marta dos patrocinadores.'],
+    ['Modificación', 'Si un deportista practicara varios deportes en filas distintas, sus apellidos, nombre y edad se repetirían, y al cumplir años habría que cambiar la edad en todas esas filas.'],
+    ['Inserción', 'No se puede registrar un patrocinador que todavía no patrocine a nadie.'],
+    ['Borrado', 'Si se borra a Luis se pierde que Nike es patrocinador.']],
+  multi: [['Deporte', ['DNI']], ['Patrocinador', ['DNI']]],
+  deps: [[['DNI'], ['Apellidos', 'Nombre', 'Edad'], 'completa', 'DNI es la clave entera: dependencia completa.']],
+  pistaDeps: 'Con el DNI sabes apellidos, nombre y edad. Deporte y Patrocinador tienen varios valores en una celda, y no dependen el uno del otro (Nike patrocina a Luis, no a su ciclismo): cada uno irá a su propia tabla.',
+  key: ['DNI'],
+  keyWhy: 'Sin contar los multivaluados (salen en la 1FN), con el DNI se sacan apellidos, nombre y edad. Clave: DNI.',
+  fn: 'Ni 1FN', fnWhy: 'Deporte y Patrocinador tienen varios valores en una celda: grupos repetitivos, no está ni en 1FN.',
+  tablas: [['DEPORTISTA', ['DNI', 'Apellidos', 'Nombre', 'Edad'], ['DNI']], ['DEPORTISTA_DEPORTE', ['DNI', 'Deporte'], ['DNI', 'Deporte']], ['DEPORTISTA_PATROCINADOR', ['DNI', 'Patrocinador'], ['DNI', 'Patrocinador']]]
+},
+{
+  id: 'n-ordenes', grupo: 'act', t: 'Órdenes de compra', sub: 'Actividad 3 · ejercicio 5', name: 'ORDENES',
+  attrs: ['id_orden', 'fecha', 'id_cliente', 'nom_cliente', 'estado', 'num_art', 'nom_art', 'cant', 'precio'],
+  datos: [['id_orden', 'fecha', 'id_cliente', 'nom_cliente', 'estado', 'num_art', 'nom_art', 'cant', 'precio'],
+    ['2301', '23/02/11', '101', 'Martin', 'Caracas', '3786', 'Red', '3', '35,00'],
+    ['2301', '23/02/11', '101', 'Martin', 'Caracas', '4011', 'Raqueta', '6', '65,00'],
+    ['2301', '23/02/11', '101', 'Martin', 'Caracas', '9132', 'Paq-3', '8', '4,75'],
+    ['2302', '25/02/11', '107', 'Herman', 'Coro', '5794', 'Paq-6', '4', '5,00'],
+    ['2303', '27/02/11', '110', 'Pedro', 'Maracay', '4011', 'Raqueta', '2', '65,00'],
+    ['2303', '27/02/11', '110', 'Pedro', 'Maracay', '3141', 'Funda', '2', '10,00']],
+  anom: [
+    ['Redundancia', 'La fecha y el cliente de la orden 2301 se repiten tres veces.'],
+    ['Modificación', 'Si sube el precio de la Raqueta hay que cambiarlo en todas las filas donde aparece.'],
+    ['Inserción', 'No se puede dar de alta un cliente o un artículo que todavía no esté en ninguna orden.'],
+    ['Borrado', 'Si se borra la orden 2302 se pierde el cliente Herman y el artículo Paq-6.']],
+  deps: [
+    [['id_orden'], ['fecha', 'id_cliente'], 'parcial', 'id_orden es solo una parte de la clave (id_orden, num_art): dependencia parcial.'],
+    [['id_cliente'], ['nom_cliente', 'estado'], 'transitiva', 'id_cliente no forma parte de la clave: id_orden → id_cliente → nom_cliente. Dependencia transitiva.'],
+    [['num_art'], ['nom_art', 'precio'], 'parcial', 'num_art es solo una parte de la clave: dependencia parcial.'],
+    [['id_orden', 'num_art'], ['cant'], 'completa', 'La cantidad es de un artículo dentro de una orden: necesita la clave entera. Completa.']],
+  pistaDeps: 'Cada orden tiene una fecha y un cliente. El nombre y el estado son del cliente. Cada artículo tiene su nombre y su precio (la Raqueta vale 65,00 en las dos órdenes). La cantidad depende de qué artículo y en qué orden.',
+  key: ['id_orden', 'num_art'],
+  keyWhy: 'Una orden tiene varios artículos y un artículo sale en varias órdenes. La cantidad necesita las dos cosas. Clave: (id_orden, num_art).',
+  fn: '1FN', fnWhy: 'Celdas atómicas (1FN), pero hay dependencias parciales (id_orden → fecha…), así que no llega a 2FN.',
+  tablas: [['ORDEN', ['id_orden', 'fecha', 'id_cliente'], ['id_orden']], ['CLIENTE', ['id_cliente', 'nom_cliente', 'estado'], ['id_cliente']], ['ARTICULO', ['num_art', 'nom_art', 'precio'], ['num_art']], ['LINEA_ORDEN', ['id_orden', 'num_art', 'cant'], ['id_orden', 'num_art']]]
+},
+{
+  id: 't-reparto', grupo: 'teo', t: 'Repartos de proveedores', sub: 'Teoría · ejemplo 1', name: 'REPARTO',
+  attrs: ['Cod_Pr', 'Cod_Mat', 'Ciudad', 'Categoria', 'Cant'],
+  dadas: 'Cod_Pr → Ciudad\nCiudad → Categoria\nCod_Pr, Cod_Mat → Cant',
+  deps: [
+    [['Cod_Pr'], ['Ciudad'], 'parcial', 'Cod_Pr es solo una parte de la clave (Cod_Pr, Cod_Mat): parcial.'],
+    [['Ciudad'], ['Categoria'], 'transitiva', 'Ciudad no es parte de la clave: Cod_Pr → Ciudad → Categoria. Transitiva.'],
+    [['Cod_Pr', 'Cod_Mat'], ['Cant'], 'completa', 'Necesita la clave entera: completa.']],
+  key: ['Cod_Pr', 'Cod_Mat'],
+  keyWhy: 'Cod_Pr y Cod_Mat no salen a la derecha de ninguna flecha, así que tienen que estar en la clave. Con los dos llegas a Ciudad, Categoria y Cant.',
+  fn: '1FN', fnWhy: 'Hay una dependencia parcial (Cod_Pr → Ciudad): está en 1FN pero no en 2FN.',
+  tablas: [['PROVEEDOR', ['Cod_Pr', 'Ciudad'], ['Cod_Pr']], ['CIUDAD', ['Ciudad', 'Categoria'], ['Ciudad']], ['REPARTO', ['Cod_Pr', 'Cod_Mat', 'Cant'], ['Cod_Pr', 'Cod_Mat']]]
+},
+{
+  id: 't-cursos', grupo: 'teo', t: 'Cursos y profesores', sub: 'Teoría · ejemplo 2', name: 'CURSOS',
+  attrs: ['Prof', 'Fecha', 'Curso', 'Precio', 'Dom', 'C_Pos'],
+  dadas: 'Curso → Precio\nProf → Dom\nDom → C_Pos',
+  deps: [
+    [['Curso'], ['Precio'], 'parcial', 'Curso es solo una parte de la clave (Prof, Fecha, Curso): parcial.'],
+    [['Prof'], ['Dom'], 'parcial', 'Prof es solo una parte de la clave: parcial.'],
+    [['Dom'], ['C_Pos'], 'transitiva', 'Dom no es parte de la clave: Prof → Dom → C_Pos. Transitiva.']],
+  key: ['Prof', 'Fecha', 'Curso'],
+  keyWhy: 'Prof, Fecha y Curso no salen a la derecha de ninguna flecha: los tres tienen que estar en la clave, y con ellos llegas a todo lo demás.',
+  fn: '1FN', fnWhy: 'Hay dependencias parciales (Curso → Precio, Prof → Dom): 1FN.',
+  tablas: [['CURSO', ['Curso', 'Precio'], ['Curso']], ['PROFESOR', ['Prof', 'Dom'], ['Prof']], ['DOMICILIO', ['Dom', 'C_Pos'], ['Dom']], ['IMPARTE', ['Prof', 'Fecha', 'Curso'], ['Prof', 'Fecha', 'Curso']]]
+},
+{
+  id: 't-prestamo', grupo: 'teo', t: 'Préstamo de libros (2FN)', sub: 'Teoría · ejemplo de 2FN', name: 'PRESTAMO',
+  attrs: ['ISBN', 'Cod_socio', 'Fecha', 'num_dias', 'editorial'],
+  dadas: 'ISBN, Cod_socio, Fecha → num_dias\nISBN → editorial',
+  deps: [
+    [['ISBN', 'Cod_socio', 'Fecha'], ['num_dias'], 'completa', 'Necesita la clave entera: completa.'],
+    [['ISBN'], ['editorial'], 'parcial', 'ISBN es solo una parte de la clave: parcial. Incumple la 2FN.']],
+  key: ['ISBN', 'Cod_socio', 'Fecha'],
+  keyWhy: 'ISBN, Cod_socio y Fecha no salen a la derecha de ninguna flecha, y juntos determinan num_dias y editorial.',
+  fn: '1FN', fnWhy: 'ISBN → editorial es parcial: 1FN.',
+  tablas: [['LIBRO', ['ISBN', 'editorial'], ['ISBN']], ['PRESTAMO', ['ISBN', 'Cod_socio', 'Fecha', 'num_dias'], ['ISBN', 'Cod_socio', 'Fecha']]]
+},
+{
+  id: 't-empleado', grupo: 'teo', t: 'Empleado y código postal (3FN)', sub: 'Teoría · ejemplo de 3FN', name: 'EMPLEADO',
+  attrs: ['Nombre', 'Direccion', 'Cod_Postal'],
+  dadas: 'Nombre → Direccion\nDireccion → Cod_Postal',
+  deps: [
+    [['Nombre'], ['Direccion'], 'completa', 'Nombre es la clave entera: completa.'],
+    [['Direccion'], ['Cod_Postal'], 'transitiva', 'Direccion no es clave: Nombre → Direccion → Cod_Postal. Transitiva. Incumple la 3FN.']],
+  key: ['Nombre'],
+  keyWhy: 'Nombre no depende de nada y con él sacas la dirección y, a través de ella, el código postal.',
+  fn: '2FN', fnWhy: 'La clave es un solo atributo, así que no puede haber dependencias parciales (2FN). Pero hay una transitiva: no llega a 3FN.',
+  tablas: [['EMPLEADO', ['Nombre', 'Direccion'], ['Nombre']], ['DIRECCION', ['Direccion', 'Cod_Postal'], ['Direccion']]]
+},
+{
+  id: 't-evaluacion', grupo: 'teo', t: 'Evaluación (FNBC)', sub: 'Teoría · ejemplo de FNBC', name: 'EVALUACION',
+  attrs: ['dni', 'nombre', 'codalumno', 'codasig', 'nota'],
+  dadas: 'dni → nombre, codalumno\ncodalumno → dni\ndni, codasig → nota',
+  deps: [
+    [['dni'], ['nombre', 'codalumno'], 'parcial', 'dni es solo una parte de la clave (dni, codasig): parcial.'],
+    [['codalumno'], ['dni'], 'fnbc', 'codalumno no es clave pero determina dni, que sí forma parte de la clave. No es parcial ni transitiva (dni es atributo clave), pero rompe la FNBC: todo determinante debe ser clave candidata.'],
+    [['dni', 'codasig'], ['nota'], 'completa', 'Necesita la clave entera: completa.']],
+  key: ['dni', 'codasig'], altKeys: [['codalumno', 'codasig']],
+  keyWhy: 'codasig no depende de nada, así que siempre está en la clave. Con (dni, codasig) llegas a todo. (codalumno, codasig) también es clave candidata, porque codalumno → dni.',
+  fn: '1FN', fnWhy: 'dni → nombre es parcial (nombre no es atributo clave): 1FN.',
+  tablas: [['ALUMNO', ['dni', 'nombre', 'codalumno'], ['dni']], ['NOTA', ['dni', 'codasig', 'nota'], ['dni', 'codasig']]]
+},
+{
+  id: 't-alumno', grupo: 'teo', t: 'Alumno con varias asignaturas (1FN)', sub: 'Teoría · ejemplo de 1FN', name: 'ALUMNO',
+  attrs: ['dni', 'nombre', 'asignatura'],
+  dadas: 'dni → nombre\nasignatura: multivaluado (un alumno tiene varias)',
+  multi: [['asignatura', ['dni']]],
+  deps: [[['dni'], ['nombre'], 'completa', 'dni es la clave entera: completa.']],
+  key: ['dni'],
+  keyWhy: 'Sin contar el multivaluado (sale en la 1FN), con el dni sacas el nombre.',
+  fn: 'Ni 1FN', fnWhy: 'asignatura guarda varios valores por alumno: grupo repetitivo, no está en 1FN.',
+  tablas: [['ALUMNO', ['dni', 'nombre'], ['dni']], ['ALUMNO_ASIGNATURA', ['dni', 'asignatura'], ['dni', 'asignatura']]]
+}];
+
+/* =====================================================================
+   UTILIDADES
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/«([^»]+)»/g, '«<span class="mono">$1</span>»');
+const fmt = a => a.length > 1 ? '(' + a.join(', ') + ')' : a[0];
+const same = (a, b) => a.length === b.length && a.slice().sort().join('\u0001') === b.slice().sort().join('\u0001');
+const lista = arr => arr.length <= 1 ? arr.join('') : arr.slice(0, -1).join(', ') + ' y ' + arr[arr.length - 1];
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
+
+const STORE = 'tutorbd.v1';
+let DB = {};
+try { DB = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { DB = {}; }
+if (!DB || typeof DB !== 'object' || Array.isArray(DB)) DB = {};
+Object.keys(DB).forEach(k => { const v = DB[k]; if (!v || typeof v !== 'object' || !Array.isArray(v.solved) || !v.st || typeof v.st !== 'object') delete DB[k]; });
+function save() { try { localStorage.setItem(STORE, JSON.stringify(DB)); } catch (e) { /* sin almacenamiento: se sigue sin guardar */ } }
+
+/* =====================================================================
+   CONSTRUCCIÓN DE PASOS
+   Cada paso tiene fichas (chips), zonas que esperan una lista de fichas,
+   huecos (slots) de una sola etiqueta y etiquetas (tokens) que se pegan
+   encima de fichas ya colocadas (marks).
+   ===================================================================== */
+
+const TOK_CARD = ['(0,1)', '(1,1)', '(0,n)', '(1,n)'];
+const TOK_TIPO = ['1:1', '1:N', 'N:M'];
+
+function chipsFrom(labels, prefix, extra = {}) {
+  return labels.map((l, i) => ({ id: prefix + i, label: l, ...extra }));
+}
+
+function buildER(ex) {
+  const E = ex.ent, ids = Object.keys(E);
+  const names = ids.map(i => E[i].n);
+  const steps = [];
+
+  /* 1. Entidades */
+  const PAL = { CATEGORIA: 'categoría', EPOCA: 'época', GENERO: 'género', MUSICO: 'músico', OBRA: 'obra famosa' };
+  const words = names.map(n => PAL[n] || n.toLowerCase());
+  const s1chips = [...words.map((w, k) => ({ label: w, n: names[k] })).map(({ label, n }) => ({ label, why: label + ' (' + n + '): hay muchos y de cada uno se guardan varios datos, con un identificador propio. Es una entidad.' })),
+    ...ex.noEnt.map(([n, w]) => ({ label: n, why: w }))]
+    .sort((a, b) => a.label.localeCompare(b.label, 'es')).map((c, i) => ({ ...c, id: 'e' + i, cls: 'txt' }));
+  steps.push({
+    t: 'Entidades', task: 'Arrastra cada palabra del enunciado a su sitio: ¿es una entidad o no?',
+    how: '<b>Cómo pensarlo:</b> una entidad es algo de lo que habrá <b>muchos ejemplares</b> (muchos clientes, muchas ventas) y de lo que se guardan <b>varios datos</b>. Si la palabra es solo un dato de otra cosa (la dirección de un cliente), es un atributo. Si es quien encarga el sistema, tampoco es entidad.',
+    hint: 'Hay ' + names.length + ' entidades. Busca los sustantivos que llevan detrás «de los que sabemos…», «se modela con…» o «nos interesa…».',
+    chips: s1chips,
+    zones: [{ id: 'si', label: 'Es entidad', cls: 'si', expect: words, names, desc: 'Se dibuja como un rectángulo.' },
+            { id: 'no', label: 'No es entidad', cls: 'no', expect: ex.noEnt.map(x => x[0]), desc: 'Atributo, dato suelto o quien encarga el sistema.' }],
+    layout: 'dos'
+  });
+
+  /* 2. Atributos */
+  const owners = {};
+  ids.forEach(i => E[i].a.forEach(a => (owners[a.n] = owners[a.n] || []).push(E[i].n)));
+  const s2labels = [];
+  ids.forEach(i => E[i].a.forEach(a => s2labels.push({ label: a.n, why: '«' + a.n + '» es un dato de ' + lista(owners[a.n]) + '.' })));
+  ex.noAt.forEach(([n, w]) => s2labels.push({ label: n, why: w }));
+  const s2chips = shuffle(s2labels, ex.id + 'a').map((c, i) => ({ ...c, id: 'a' + i }));
+  steps.push({
+    t: 'Atributos', task: 'Mete cada dato dentro de la entidad a la que pertenece. Lo que no sea un dato propio de una entidad, al recuadro de la derecha.',
+    how: '<b>Cómo pensarlo:</b> cada cosa que el enunciado dice que «se sabe», «se modela» o «interesa» de una entidad es un atributo suyo. Si el dato es <b>otra entidad</b> (el cliente de una venta), no se pone como atributo: saldrá de una relación. Si depende de <b>dos entidades a la vez</b> (la cantidad vendida de un producto en una venta), va en la relación.',
+    hint: 'Hay nombres repetidos (por ejemplo «nombre» o «descripcion») porque varias entidades los tienen: pon una copia en cada una.',
+    chips: s2chips,
+    zones: [...ids.map(i => ({ id: i, label: E[i].n, cls: 'entidad', expect: E[i].a.map(a => a.n) })),
+            { id: 'no', label: 'No va en ninguna entidad', cls: 'no', expect: ex.noAt.map(x => x[0]), desc: 'Sale de una relación o es atributo de una relación.' }]
+  });
+
+  /* 3. Claves y tipos de atributo */
+  const s3chips = [];
+  ids.forEach(i => E[i].a.forEach((a, j) => {
+    const marks = []; if (a.k) marks.push('Clave'); if (a.t === 'comp') marks.push('Compuesto'); if (a.t === 'multi') marks.push('Multivaluado');
+    s3chips.push({ id: i + '.' + j, label: a.n, fixed: 1, zone: i, marks, info: a, ent: E[i] });
+  }));
+  steps.push({
+    t: 'Claves y tipos', task: 'Arrastra las etiquetas encima de los atributos: «Clave» al identificador de cada entidad y «Compuesto» o «Multivaluado» a los que lo sean. Los atributos simples se quedan sin etiqueta.',
+    how: '<b>Clave:</b> el dato que el enunciado llama «único» o «identificador» (se subraya). <b>Compuesto:</b> se divide en partes (dirección = calle + número + …). <b>Multivaluado:</b> puede tener varios valores para el mismo ejemplar, como varios teléfonos (doble elipse). Pulsa una etiqueta ya puesta para quitarla.',
+    hint: 'Busca en el enunciado las palabras «único», «identificador», «compuesto por», «lista de» y «varios».',
+    chips: s3chips, tokens: [['Etiquetas', ['Clave', 'Compuesto', 'Multivaluado']]], marksOn: 'fixed',
+    zones: ids.map(i => ({ id: i, label: E[i].n, cls: 'entidad' }))
+  });
+
+  /* 4. Relaciones */
+  const relAttrChips = [];
+  ex.rels.forEach(r => (r.at || []).forEach(a => relAttrChips.push({ id: 'ra' + relAttrChips.length, label: a })));
+  steps.push({
+    t: 'Relaciones', kind: 'rels', rels: ex.rels, ent: E,
+    task: 'Para cada relación, arrastra las dos entidades que une, la cardinalidad (mín,máx) de cada lado y el tipo. Si la relación tiene atributos, arrástralos a su hueco.',
+    how: '<b>Cardinalidad:</b> la (mín,máx) que pones <b>junto a una entidad</b> responde a: «para <b>una</b> ocurrencia de la otra entidad, ¿cuántas de esta como mínimo y como máximo?». <b>Tipo:</b> sale de los dos máximos: 1 y n → 1:N; n y n → N:M; 1 y 1 → 1:1. Solo las N:M suelen llevar atributos.',
+    hint: 'Lee la frase del enunciado que aparece bajo cada relación. «Un X tiene varios Y» pone n junto a Y. «Puede no tener / puede no haber» pone un 0 de mínimo.',
+    chips: relAttrChips,
+    tokens: [['Entidades', names], ['Cardinalidad', TOK_CARD], ['Tipo', TOK_TIPO]]
+  });
+
+  /* 5. Qué genera tabla */
+  const s5 = [];
+  ids.forEach(i => s5.push({ label: E[i].n + ' (entidad)', z: 'tabla', why: 'Toda entidad se convierte en una tabla con sus atributos; su clave pasa a ser la PK.' }));
+  ex.rels.forEach(r => {
+    const refl = r.a[0] === r.b[0];
+    s5.push(r.tipo === 'N:M'
+      ? { label: r.n + ' (N:M)', z: 'tabla', why: 'Una relación N:M crea una tabla nueva con las claves de las dos entidades (juntas forman la PK) y los atributos de la relación.' }
+      : { label: r.n + ' (1:N' + (refl ? ' reflexiva' : '') + ')', z: 'fk', why: refl ? 'Una 1:N reflexiva no crea tabla: la propia tabla recibe una FK que apunta a sí misma.' : 'Una 1:N no crea tabla: la clave del lado 1 viaja como FK a la tabla del lado N.' });
+  });
+  const comps = {};
+  ids.forEach(i => E[i].a.forEach(a => {
+    if (a.t === 'multi') s5.push({ label: a.n + ' de ' + E[i].n + ' (multivaluado)', z: 'tabla', why: 'Un multivaluado crea una tabla con la clave de la entidad y el atributo; las dos juntas forman la PK.' });
+    if (a.t === 'comp') (comps[a.n] = comps[a.n] || []).push(E[i].n);
+  }));
+  Object.keys(comps).forEach(c => s5.push({ label: c + ' de ' + lista(comps[c]) + ' (compuesto)', z: 'cols', why: 'Un compuesto no crea tabla: se sustituye por sus partes, cada una como columna.' }));
+  const s5chips = shuffle(s5, ex.id + 't').map((c, i) => ({ ...c, id: 'g' + i, cls: 'txt' }));
+  steps.push({
+    t: 'Paso a tablas', task: 'Ahora pasamos al modelo relacional. Arrastra cada elemento del diagrama según lo que produce.',
+    how: '<b>Reglas:</b> cada <b>entidad</b> → tabla. <b>1:N</b> → no crea tabla; la clave del lado 1 viaja como FK al lado N. <b>N:M</b> → tabla nueva con las dos claves. <b>Multivaluado</b> → tabla nueva (clave + atributo). <b>Compuesto</b> → sus partes pasan a ser columnas.',
+    hint: 'Fíjate solo en el tipo que va entre paréntesis y aplica la regla.',
+    chips: s5chips, layout: 'tres',
+    zones: [{ id: 'tabla', label: 'Crea una tabla propia', cls: 'si', expect: s5chips.filter(c => c.z === 'tabla').map(c => c.label) },
+            { id: 'fk', label: 'Solo pasa una FK', expect: s5chips.filter(c => c.z === 'fk').map(c => c.label), desc: 'No crea tabla.' },
+            { id: 'cols', label: 'Se convierte en columnas', expect: s5chips.filter(c => c.z === 'cols').map(c => c.label) }]
+  });
+
+  /* 6. Tablas con PK y FK */
+  steps.push(tablesStep(ex.tablas.map(([n, cols]) => ({
+    n, cols: cols.map(c => typeof c === 'string' ? { n: c, m: [] } : { n: c[0], m: (c[1].includes('P') ? ['PK'] : []).concat(c[1].includes('F') ? ['FK'] : []), why: c[2] })
+  })), ['PK', 'FK'], ex.id, {
+    task: 'Construye las tablas: mete cada columna en su tabla y luego arrastra «PK» a las columnas de la clave primaria y «FK» a las que apuntan a otra tabla.',
+    how: '<b>Recuerda:</b> el compuesto ya está partido en columnas. En una 1:N, la FK va en la tabla del lado N. En las tablas de N:M y de multivaluados, las columnas que vienen de otra tabla son <b>PK y FK a la vez</b>: ponles las dos etiquetas.',
+    hint: 'Las claves que aparecen repetidas en el montón de fichas son las FK y las de las tablas intermedias: para cada 1:N, pon la clave del lado 1 en la tabla del lado N.'
+  }));
+  return steps;
+}
+
+function tablesStep(tablas, toks, seed, txt) {
+  const labels = [];
+  tablas.forEach(t => t.cols.forEach(c => labels.push({ label: c.n })));
+  const chips = shuffle(labels, seed + 'c').map((c, i) => ({ ...c, id: 'c' + i }));
+  return {
+    t: 'Tablas finales', ...txt, chips, tokens: [['Etiquetas', toks]], marksOn: 'placed', tablas,
+    zones: tablas.map((t, i) => ({ id: 't' + i, label: t.n, cls: 'tabla', expect: t.cols.map(c => c.n) }))
+  };
+}
+
+function buildNorm(ex) {
+  const steps = [];
+  const multi = (ex.multi || []).map(m => m[0]);
+  const main = ex.attrs.filter(a => !multi.includes(a));
+  if (ex.anom) {
+    steps.push({
+      t: 'Anomalías', kind: 'slots', task: 'Mira los datos de la tabla. Arrastra a cada situación el problema que describe.',
+      how: '<b>Redundancia:</b> el mismo dato repetido en varias filas. <b>Grupo repetitivo:</b> varios valores en una misma celda. <b>Inserción:</b> no puedes añadir un dato sin inventarte otro. <b>Modificación:</b> cambiar un dato obliga a cambiarlo en varias filas. <b>Borrado:</b> al borrar una fila pierdes información que no querías perder.',
+      hint: 'Fíjate en el verbo de cada frase: «dar de alta» → inserción; «cambiar/corregir» → modificación; «borrar» → borrado; «se repiten» → redundancia; «en la misma celda» → grupo repetitivo.',
+      tokens: [['Problemas', ['Redundancia', 'Grupo repetitivo', 'Inserción', 'Modificación', 'Borrado']]],
+      slots: shuffle(ex.anom.map(([tipo, txt], i) => ({ id: 's' + i, txt, expect: tipo, group: 'Problemas' })), ex.id + 's')
+    });
+  }
+  if (!ex.dadas) {
+    const labels = [];
+    ex.deps.forEach(d => d[1].forEach(a => labels.push({ label: a, why: '«' + a + '» depende de ' + fmt(d[0]) + '.' })));
+    multi.forEach(a => labels.push({ label: a, why: '«' + a + '» tiene varios valores por fila: es multivaluado.' }));
+    const chips = shuffle(labels, ex.id + 'd').map((c, i) => ({ ...c, id: 'd' + i }));
+    const zones = ex.deps.map((d, i) => ({ id: 'dep' + i, label: fmt(d[0]) + ' →', expect: d[1], mono: 1 }));
+    if (multi.length) zones.push({ id: 'multi', label: 'Multivaluado', desc: 'Varios valores en una misma celda.', cls: 'no', expect: multi });
+    steps.push({
+      t: 'Dependencias', task: 'Arrastra cada atributo al determinante del que depende. Si un atributo tiene varios valores por celda, al recuadro de multivaluados.',
+      how: '<b>X → Y</b> se lee «con un valor de X sabes un único valor de Y». Compruébalo en los datos: si cada vez que se repite X se repite también el mismo Y, Y depende de X. Si con X no basta (en filas con el mismo X hay Y distintos), Y no depende solo de X.',
+      hint: ex.pistaDeps, chips, zones
+    });
+  }
+  /* Clave */
+  const keyChips = shuffle(main.map(a => ({ label: a })), ex.id + 'k').map((c, i) => ({ ...c, id: 'k' + i }));
+  steps.push({
+    t: 'Clave primaria', kind: 'key', task: 'Arrastra al recuadro los atributos que forman la clave primaria. Los demás déjalos arriba.',
+    how: '<b>La clave</b> es el conjunto <b>mínimo</b> de atributos con el que sacas todos los demás. Truco: los atributos que no aparecen a la derecha de ninguna flecha tienen que estar sí o sí en la clave. Luego comprueba si con ellos llegas a todo. ' + (multi.length ? 'Los multivaluados (' + multi.join(', ') + ') no entran: en la 1FN se van a su propia tabla.' : ''),
+    hint: 'Mira las dependencias del paso anterior: ¿qué atributos no dependen de nadie?',
+    chips: keyChips, ex,
+    zones: [{ id: 'key', label: 'Clave primaria', cls: 'si', expect: ex.key }]
+  });
+  /* Tipo de dependencia */
+  const clases = [['completa', 'Completa', 'El determinante es la clave entera.'], ['parcial', 'Parcial', 'El determinante es solo una parte de la clave. Rompe 2FN.'], ['transitiva', 'Transitiva', 'El determinante no es clave: A → B → C. Rompe 3FN.']];
+  if (ex.deps.some(d => d[2] === 'fnbc')) clases.push(['fnbc', 'Rompe FNBC', 'El determinante no es clave candidata y determina un atributo clave.']);
+  const depChips = shuffle(ex.deps.map(d => ({ label: fmt(d[0]) + ' → ' + d[1].join(', '), z: d[2], why: d[3] })), ex.id + 'c').map((c, i) => ({ ...c, id: 'p' + i }));
+  steps.push({
+    t: 'Tipo de dependencia', task: 'Con la clave ' + fmt(ex.key) + ', clasifica cada dependencia.',
+    how: '<b>Completa:</b> el determinante es la clave entera. <b>Parcial:</b> el determinante es solo una parte de una clave compuesta (rompe la 2FN). <b>Transitiva:</b> el determinante no forma parte de la clave, así que se llega a través de otro atributo (rompe la 3FN).',
+    hint: 'Compara el lado izquierdo de cada flecha con la clave ' + fmt(ex.key) + ': ¿es igual, es un trozo o no tiene nada que ver?',
+    chips: depChips, layout: 'tres',
+    zones: clases.map(([id, l, d]) => ({ id, label: l, desc: d, expect: depChips.filter(c => c.z === id).map(c => c.label) }))
+  });
+  /* Forma normal */
+  steps.push({
+    t: 'Forma normal', kind: 'slots', task: '¿En qué forma normal está la tabla original ' + ex.name + '?',
+    how: '<b>Ni 1FN:</b> hay celdas con varios valores. <b>1FN:</b> todo atómico, pero hay dependencias parciales. <b>2FN:</b> sin parciales, pero con transitivas. <b>3FN:</b> sin transitivas. <b>FNBC:</b> todo determinante es clave candidata. Se queda en la primera que falla.',
+    hint: 'Repasa el paso anterior: la primera regla que se incumple marca la forma normal.',
+    tokens: [['Forma normal', ['Ni 1FN', '1FN', '2FN', '3FN', 'FNBC']]],
+    slots: [{ id: 'fn', txt: 'La relación ' + ex.name + ' (' + ex.attrs.join(', ') + ') está en…', expect: ex.fn, group: 'Forma normal', why: ex.fnWhy }]
+  });
+  /* Tablas finales */
+  steps.push(tablesStep(ex.tablas.map(([n, cols, pk]) => ({ n, cols: cols.map(c => ({ n: c, m: pk.includes(c) ? ['PK'] : [] })) })), ['PK'], ex.id, {
+    task: 'Descompón hasta FNBC: mete cada atributo en su tabla y arrastra «PK» a las columnas de la clave de cada tabla.',
+    how: '<b>Cómo se descompone:</b> cada multivaluado sale a una tabla con la clave de su dueño (1FN). Cada dependencia parcial o transitiva sale a su propia tabla: el determinante es su PK y se queda también en la tabla original para no perder la unión. En la tabla original queda la clave con lo que depende de ella entera.',
+    hint: 'Hay una tabla por cada determinante. El determinante se repite: es PK en su tabla y sigue estando en la tabla de la que salió.'
+  }));
+  return steps;
+}
+
+/* Barajado estable (mismo orden cada vez para el mismo ejercicio) */
+function shuffle(arr, seed) {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+/* =====================================================================
+   ESTADO
+   ===================================================================== */
+const EXS = [...ER.map(e => ({ ...e, kind: 'er', grupo: 'er' })), ...NORM.map(n => ({ ...n, kind: 'norm' }))];
+let cur = null;   // { ex, steps, i }
+const stepsCache = {};
+function stepsOf(ex) { return stepsCache[ex.id] || (stepsCache[ex.id] = ex.kind === 'er' ? buildER(ex) : buildNorm(ex)); }
+function exState(id) { return DB[id] || (DB[id] = { i: 0, st: {}, solved: [] }); }
+function stState() {
+  const E = exState(cur.ex.id);
+  const s = E.st[cur.i] || (E.st[cur.i] = { place: {}, slots: {}, marks: {}, tries: 0 });
+  return s;
+}
+let res = null;      // resultado de la última comprobación (no se guarda)
+let selected = null; // ficha o etiqueta seleccionada con clic
+
+/* =====================================================================
+   PINTADO
+   ===================================================================== */
+function home() {
+  cur = null; res = null; selected = null;
+  $('#ex-name').textContent = '';
+  const grupos = [
+    ['er', 'Entidad-Relación y paso a relacional', 'Del enunciado al diagrama E/R y después a las tablas con PK y FK. 6 pasos.'],
+    ['act', 'Normalización · Actividad 3', 'Tablas con datos reales: anomalías, dependencias, clave, forma normal y descomposición.'],
+    ['teo', 'Normalización · Ejemplos de teoría', 'Con las dependencias ya dadas: clave, tipo de dependencia, forma normal y tablas.']];
+  $('#app').innerHTML = `
+    <section class="hero">
+      <span class="eyebrow">Bases de datos · UT5</span>
+      <h1>Aprende a hacer los ejercicios, paso a paso</h1>
+      <p>Cada ejercicio se resuelve en pasos cortos. Arrastra las fichas a su sitio (o tócalas y luego toca el destino), pulsa «Comprobar» y te explico lo que esté mal para que lo corrijas y sigas.</p>
+    </section>
+    ${grupos.map(([g, t, d]) => `<section class="grupo"><h2>${t}</h2><p>${d}</p><div class="cards">${EXS.filter(e => e.grupo === g).map(cardHTML).join('')}</div></section>`).join('')}
+    <p class="ayuda-dnd" style="margin-top:36px">Tu progreso se guarda en este navegador. <button class="btn ghost" id="reset-all">Borrar todo el progreso</button></p>`;
+  document.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => openEx(c.dataset.id)));
+  const ra = $('#reset-all');
+  ra.addEventListener('click', () => {
+    if (ra.dataset.ok) { DB = {}; save(); home(); toast('Progreso borrado.'); }
+    else { ra.dataset.ok = 1; ra.textContent = 'Pulsa otra vez para confirmar'; }
+  });
+  window.scrollTo(0, 0);
+}
+function cardHTML(e) {
+  const n = stepsOf(e).length, d = (DB[e.id] && DB[e.id].solved || []).length;
+  const tag = e.kind === 'er' ? 'E/R + relacional' : e.grupo === 'act' ? 'Con datos' : 'Dependencias dadas';
+  return `<button class="card ${d >= n ? 'hecho' : ''}" data-id="${e.id}">
+    <span class="tag">${tag}</span><h3>${esc(e.t)}</h3><span class="sub">${esc(e.sub)}</span>
+    <span class="prog"><span class="bar"><i style="width:${Math.round(100 * d / n)}%"></i></span>${d >= n ? 'Completado' : d + ' de ' + n + ' pasos'}</span></button>`;
+}
+
+function openEx(id) {
+  const ex = EXS.find(e => e.id === id);
+  const steps = stepsOf(ex), E = exState(id);
+  cur = { ex, steps, i: Math.min(E.i, steps.length) };
+  res = null; selected = null;
+  $('#ex-name').textContent = ex.t;
+  $('#app').innerHTML = `<div class="ej"><aside class="enun" id="enun"></aside><section class="trabajo"><nav class="pasos" id="pasos" aria-label="Pasos"></nav><div id="paso"></div></section></div>`;
+  $('#enun').innerHTML = enunHTML(ex);
+  render();
+  window.scrollTo(0, 0);
+}
+
+function enunHTML(ex) {
+  if (ex.kind === 'er') return `<h2>Enunciado</h2>${ex.enun.map(p => `<p>${esc(p)}</p>`).join('')}`;
+  let h = `<h2>Relación ${esc(ex.name)}</h2><p class="mono" style="color:var(--text)">${esc(ex.name)} (${ex.attrs.map(esc).join(', ')})</p>`;
+  if (ex.datos) h += `<p>Normaliza hasta FNBC indicando las anomalías.</p><div class="datos-wrap"><table class="datos"><thead><tr>${ex.datos[0].map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${ex.datos.slice(1).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  if (ex.dadas) h += `<p>Dependencias funcionales que da el enunciado:</p><div class="dfs">${esc(ex.dadas)}</div>`;
+  return h;
+}
+
+function render() {
+  const { steps, i } = cur, E = exState(cur.ex.id);
+  $('#pasos').innerHTML = steps.map((s, j) => {
+    const done = E.solved.includes(j), can = j <= i || done || E.solved.includes(j - 1);
+    return `<button class="paso-btn ${done ? 'hecho' : ''} ${j === i ? 'actual' : ''}" data-j="${j}" ${can ? '' : 'disabled'}><span class="n">${done ? '✓' : j + 1}</span><span class="t">${esc(s.t)}</span></button>`;
+  }).join('') + `<button class="paso-btn ${i === steps.length ? 'actual' : ''}" data-j="${steps.length}" ${E.solved.length >= steps.length ? '' : 'disabled'}><span class="n">★</span><span class="t">Resultado</span></button>`;
+  document.querySelectorAll('.paso-btn').forEach(b => b.addEventListener('click', () => { cur.i = +b.dataset.j; E.i = cur.i; save(); res = null; selected = null; render(); }));
+  if (i >= steps.length) return renderFinal();
+  const s = steps[i], st = stState();
+  const solved = E.solved.includes(i);
+  let body = '';
+  if (s.kind === 'rels') body = relsHTML(s, st);
+  else if (s.kind === 'slots') body = `<div class="pool-wrap">${tokensHTML(s)}</div>` + slotsHTML(s, st);
+  else body = `<div class="pool-wrap">${s.tokens ? tokensHTML(s) : ''}${poolHTML(s, st)}</div>` + zonesHTML(s, st);
+  $('#paso').innerHTML = `<article class="paso">
+    <span class="eyebrow">Paso ${i + 1} de ${steps.length}</span>
+    <h2>${esc(s.t)}</h2>
+    <p class="tarea">${esc(s.task)}</p>
+    <div class="como">${s.how}</div>
+    ${st.hint ? `<div class="pista"><b>Pista:</b> ${esc(s.hint)}</div>` : ''}
+    <p class="ayuda-dnd">Arrastra con el ratón o el dedo. También puedes tocar una ficha y después tocar dónde va. Toca una ficha ya colocada para devolverla.</p>
+    ${body}
+    <div class="acciones">
+      <button class="btn pri" id="b-check">Comprobar</button>
+      ${st.hint ? '' : '<button class="btn" id="b-hint">Pista</button>'}
+      ${st.tries > 0 && !solved ? '<button class="btn ghost" id="b-sol">Ver solución</button>' : ''}
+      <span class="sp"></span>
+      <button class="btn ghost" id="b-reset">Empezar el paso de nuevo</button>
+      ${solved ? `<button class="btn pri" id="b-next">${i + 1 < steps.length ? 'Siguiente paso →' : 'Ver resultado →'}</button>` : ''}
+    </div>
+    <div id="fb">${fbHTML(s)}</div>
+  </article>`;
+  $('#b-check').onclick = () => check(true);
+  const bh = $('#b-hint'); if (bh) bh.onclick = () => { st.hint = 1; save(); render(); };
+  const bs = $('#b-sol'); if (bs) bs.onclick = () => showSolution();
+  $('#b-reset').onclick = () => { E.st[i] = { place: {}, slots: {}, marks: {}, tries: st.tries, hint: st.hint }; save(); res = null; render(); };
+  const bn = $('#b-next'); if (bn) bn.onclick = () => { cur.i = i + 1; E.i = cur.i; save(); res = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+}
+
+function chipHTML(c, st, step, opts = {}) {
+  const marks = (st.marks[c.id] || []);
+  const bad = res && res.bad.has(c.id), good = res && res.ok && !opts.noGood;
+  const drag = c.fixed ? '' : `data-drag="c|${esc(c.id)}"`;
+  const isKey = marks.includes('Clave');
+  return `<button type="button" class="chip ${c.cls || ''} ${c.fixed ? 'fijo' : ''} ${bad ? 'mal' : ''} ${good ? 'bien' : ''} ${selected === 'c|' + c.id ? 'sel' : ''}" ${drag} data-chip="${esc(c.id)}">
+    <span class="${isKey ? 'u' : ''}">${esc(c.label)}</span>${marks.map(m => `<span class="badge k-${m}" data-unmark="${esc(m)}" title="Quitar «${esc(m)}»">${esc(m === 'Multivaluado' ? 'Multi' : m === 'Compuesto' ? 'Comp' : m)}</span>`).join('')}</button>`;
+}
+function tokHTML(group, v) {
+  const key = 't|' + group + '|' + v;
+  return `<button type="button" class="chip tok k-${esc(v)} ${selected === key ? 'sel' : ''}" data-drag="${esc(key)}">${esc(v)}</button>`;
+}
+function tokensHTML(s) {
+  return `<div class="tokens">${s.tokens.map(([g, vals]) => `<div class="tok-grupo"><span class="pool-lbl">${esc(g)}</span>${vals.map(v => tokHTML(g, v)).join('')}</div>`).join('')}</div>`;
+}
+function poolHTML(s, st) {
+  const inPool = s.chips.filter(c => !c.fixed && !st.place[c.id]);
+  if (!s.chips.some(c => !c.fixed)) return '';
+  return `<div class="pool-lbl">Fichas</div><div tabindex="0" role="button" aria-label="Devolver al montón" class="pool dz ${inPool.length ? '' : 'vacio'}" data-zone="pool">${inPool.map(c => chipHTML(c, st, s, { noGood: 1 })).join('')}</div>`;
+}
+function zonesHTML(s, st) {
+  return `<div class="zonas ${s.layout || ''}">${s.zones.map(z => {
+    const inside = s.chips.filter(c => (c.fixed ? c.zone : st.place[c.id]) === z.id);
+    return `<div tabindex="0" role="button" aria-label="Soltar aquí" class="zona dz ${z.cls || ''} ${res && res.badZones.has(z.id) ? 'mal-z' : ''}" data-zone="${esc(z.id)}">
+      <h4 class="${z.mono ? 'mono' : ''}">${esc(z.label)}</h4>${z.desc ? `<div class="desc">${esc(z.desc)}</div>` : ''}
+      <div class="dentro">${inside.map(c => chipHTML(c, st, s)).join('')}</div></div>`;
+  }).join('')}</div>`;
+}
+function slotHTML(id, st, group, ph, cls = '') {
+  const v = st.slots[id];
+  const bad = res && res.bad.has(id), good = res && res.ok;
+  return `<span tabindex="0" role="button" aria-label="Hueco" class="slot dz ${v ? 'lleno' : ''} ${bad ? 'mal' : ''} ${good ? 'bien' : ''} ${cls}" data-zone="${esc(id)}" data-group="${esc(group)}">${v ? `<button type="button" class="chip tok k-${esc(v)}" data-clear="${esc(id)}" title="Quitar">${esc(v)}</button>` : esc(ph)}</span>`;
+}
+function slotsHTML(s, st) {
+  return `<div class="escenarios">${s.slots.map(sl => `<div class="esc"><span>${md(sl.txt)}</span>${slotHTML(sl.id, st, sl.group, 'Suelta aquí', 'ancho')}</div>`).join('')}</div>`;
+}
+function relsHTML(s, st) {
+  const rombo = `<svg viewBox="0 0 132 66" aria-hidden="true"><polygon points="66,2 130,33 66,64 2,33" fill="#131316" stroke="url(#rg)" stroke-width="1.6"/><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#0052FF"/><stop offset=".5" stop-color="#7A22FF"/><stop offset="1" stop-color="#FF007A"/></linearGradient></defs></svg>`;
+  const relChips = s.chips;
+  const pool = relChips.filter(c => !st.place[c.id]);
+  return `<div class="pool-wrap">${tokensHTML(s)}</div>
+    ${relChips.length ? `<div class="pool-lbl">Atributos de relación</div><div tabindex="0" role="button" aria-label="Devolver al montón" class="pool dz ${pool.length ? '' : 'vacio'}" data-zone="pool">${pool.map(c => chipHTML(c, st, s, { noGood: 1 })).join('')}</div>` : ''}
+    <div class="conv" style="margin-top:12px">Convención: la cardinalidad que pones <b>al lado de una entidad</b> dice cuántas de <b>esa</b> entidad le corresponden a <b>una</b> de la otra.</div>
+    <div class="rels">${s.rels.map(r => {
+      const fixed = r.fijas;
+      if (fixed) { st.slots[r.id + ':ea'] = s.ent[r.a[0]].n; st.slots[r.id + ':eb'] = s.ent[r.b[0]].n; }
+      const lado = (k, cardId, role) => `<div class="rel-lado">${fixed ? `<span class="chip fijo">${esc(s.ent[r.a[0]].n)}</span>` : slotHTML(r.id + ':' + k, st, 'Entidades', 'Entidad', 'ancho')}${role ? `<span class="rol">papel: ${esc(role)}</span>` : ''}${slotHTML(r.id + ':' + cardId, st, 'Cardinalidad', '(?,?)')}</div>`;
+      const inAt = relChips.filter(c => st.place[c.id] === r.id + ':at');
+      return `<div class="rel">
+        <div class="rel-fila">
+          ${lado('ea', 'ca', r.a[2])}<span class="linea"></span>
+          <div class="rombo">${rombo}<span>${esc(r.n)}</span></div>
+          <span class="linea"></span>${lado('eb', 'cb', r.b[2])}
+        </div>
+        <div class="rel-extra"><span>Tipo:</span>${slotHTML(r.id + ':t', st, 'Tipo', '?')}
+          ${relChips.length ? `<div tabindex="0" role="button" aria-label="Soltar aquí" class="zona dz ${res && res.badZones.has(r.id + ':at') ? 'mal-z' : ''}" data-zone="${r.id}:at"><span>Atributos:</span><div class="dentro">${inAt.map(c => chipHTML(c, st, s)).join('')}</div></div>` : ''}
+        </div>
+        <div class="pista-rel">${esc(r.cita)}</div>
+      </div>`;
+    }).join('')}</div>`;
+}
+
+function fbHTML(s) {
+  if (!res) {
+    const E = exState(cur.ex.id);
+    if (E.solved.includes(cur.i)) return `<div class="fb ok"><h3>Paso superado</h3>${s.recap ? '' : '<p style="margin:0;color:var(--text-2)">Puedes repasarlo o seguir con el siguiente.</p>'}</div>`;
+    return '';
+  }
+  if (res.sol) return `<div class="fb sol"><h3>Solución de este paso</h3><ul>${res.items.map(t => `<li>${md(t)}</li>`).join('')}</ul></div>`;
+  if (res.ok) return `<div class="fb ok"><h3>¡Correcto!</h3><ul>${res.items.map(t => `<li>${md(t)}</li>`).join('')}</ul></div>`;
+  return `<div class="fb mal"><h3>${res.items.length === 1 ? 'Hay una cosa que corregir' : 'Hay ' + res.items.length + ' cosas que corregir'}</h3><ul>${res.items.map(t => `<li>${md(t)}</li>`).join('')}</ul></div>`;
+}
+
+function renderFinal() {
+  const ex = cur.ex;
+  const s = cur.steps[cur.steps.length - 1];
+  const tablas = s.tablas.map(t => `<div><b>${esc(t.n)}</b> (${t.cols.map(c => {
+    const cls = [c.m.includes('PK') ? 'pk' : '', c.m.includes('FK') ? 'fk' : ''].join(' ');
+    return `<span class="${cls}">${esc(c.n)}</span>${c.m.includes('FK') ? '<sup class="fk"> FK</sup>' : ''}`;
+  }).join(', ')})</div>`).join('');
+  const idx = EXS.indexOf(ex), next = EXS[idx + 1];
+  $('#paso').innerHTML = `<article class="paso final">
+    <span class="eyebrow">Ejercicio completado</span>
+    <h2>Has resuelto <span class="grad">${esc(ex.t)}</span></h2>
+    <p style="color:var(--text-2);margin:0">${ex.kind === 'er' ? 'Este es el modelo relacional al que has llegado. La clave primaria va subrayada y las claves ajenas en azul.' : 'Estas son las tablas en FNBC. La clave primaria va subrayada.'}</p>
+    <div class="res-tablas">${tablas}</div>
+    <div class="acciones" style="justify-content:center">
+      <button class="btn" id="f-home">Volver al inicio</button>
+      <button class="btn ghost" id="f-again">Repetir este ejercicio</button>
+      ${next ? `<button class="btn pri" id="f-next">Siguiente: ${esc(next.t)} →</button>` : ''}
+    </div></article>`;
+  $('#f-home').onclick = home;
+  $('#f-again').onclick = () => { DB[ex.id] = { i: 0, st: {}, solved: [] }; save(); openEx(ex.id); };
+  if (next) $('#f-next').onclick = () => openEx(next.id);
+}
+
+/* =====================================================================
+   COMPROBACIÓN
+   ===================================================================== */
+function check(user) {
+  const s = cur.steps[cur.i], st = stState();
+  let r;
+  if (s.kind === 'rels') r = checkRels(s, st);
+  else if (s.kind === 'slots') r = checkSlots(s, st);
+  else if (s.kind === 'key') r = checkKey(s, st);
+  else r = checkZones(s, st);
+  res = r;
+  const E = exState(cur.ex.id);
+  if (r.ok) {
+    if (!E.solved.includes(cur.i)) E.solved.push(cur.i);
+    r.items = r.items.length ? r.items : ['Todo en su sitio.'];
+  } else if (user) st.tries++;
+  save(); render();
+  const fb = $('#fb'); if (fb && user) fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function checkZones(s, st) {
+  const items = [], bad = new Set(), badZones = new Set();
+  s.zones.forEach(z => {
+    if (!z.expect) return;
+    const inside = s.chips.filter(c => !c.fixed && st.place[c.id] === z.id);
+    const need = z.expect.slice();
+    inside.forEach(c => {
+      const k = need.indexOf(c.label);
+      if (k >= 0) need.splice(k, 1);
+      else {
+        bad.add(c.id); badZones.add(z.id);
+        items.push(z.expect.includes(c.label)
+          ? '«' + z.label + '» ya tiene su **' + c.label + '**: esta copia sobra. Llévala a otro recuadro que también lo necesite.'
+          : '**' + c.label + '** no va en «' + z.label + '». ' + (c.why || ''));
+      }
+    });
+  });
+  const pool = s.chips.filter(c => !c.fixed && !st.place[c.id]);
+  if (pool.length) items.push('Te quedan ' + pool.length + ' ficha' + (pool.length > 1 ? 's' : '') + ' sin colocar' + (pool.length <= 6 ? ': ' + pool.map(c => '«' + c.label + '»').join(', ') : '') + '.');
+  /* Etiquetas encima de fichas */
+  if (s.marksOn) {
+    s.chips.forEach(c => {
+      const z = c.fixed ? c.zone : st.place[c.id]; if (!z || bad.has(c.id)) return;
+      const want = c.fixed ? c.marks : expectedMarks(s, z, c.label, c, st);
+      if (!want) return;
+      const have = st.marks[c.id] || [];
+      const missing = want.filter(m => !have.includes(m)), extra = have.filter(m => !want.includes(m));
+      if (missing.length || extra.length) { bad.add(c.id); items.push(markMsg(s, z, c, missing, extra)); }
+    });
+  }
+  const ok = !items.length;
+  if (ok) items.push(...recap(s));
+  return { ok, items, bad, badZones };
+}
+function expectedMarks(s, z, label, c, st) {
+  const t = s.tablas[+z.slice(1)];
+  const col = t && t.cols.find(x => x.n === label);
+  return col ? col.m : [];
+}
+function markMsg(s, z, c, missing, extra) {
+  const zl = (s.zones.find(x => x.id === z) || {}).label;
+  if (c.fixed) {
+    const a = c.info, parts = [];
+    if (missing.includes('Clave')) parts.push('**' + c.label + '** es la clave de ' + zl + '. ' + c.ent.kw);
+    if (extra.includes('Clave')) parts.push('**' + c.label + '** no es la clave de ' + zl + '. ' + (a.nokey || c.ent.kw));
+    if (missing.includes('Compuesto')) parts.push('**' + c.label + '** es compuesto: se divide en ' + lista(a.parts) + '.');
+    if (extra.includes('Compuesto')) parts.push('**' + c.label + '** no se divide en partes: no es compuesto.');
+    if (missing.includes('Multivaluado')) parts.push('**' + c.label + '**: ' + a.why);
+    if (extra.includes('Multivaluado')) parts.push('**' + c.label + '** tiene un solo valor en ' + zl + ': no es multivaluado. ' + (a.simple || ''));
+    return parts.join(' ');
+  }
+  const t = s.tablas[+z.slice(1)], col = t.cols.find(x => x.n === c.label);
+  const parts = [];
+  if (missing.includes('PK')) parts.push('En **' + t.n + '**, «' + c.label + '» forma parte de la PK' + (t.cols.filter(x => x.m.includes('PK')).length > 1 ? ' (la clave es compuesta: ' + fmt(t.cols.filter(x => x.m.includes('PK')).map(x => x.n)) + ')' : '') + '.');
+  if (extra.includes('PK')) parts.push('En **' + t.n + '**, «' + c.label + '» no es PK. La clave es ' + fmt(t.cols.filter(x => x.m.includes('PK')).map(x => x.n)) + '.');
+  if (missing.includes('FK')) parts.push('En **' + t.n + '**, «' + c.label + '» es FK. ' + (col.why || ''));
+  if (extra.includes('FK')) parts.push('En **' + t.n + '**, «' + c.label + '» no apunta a otra tabla: no es FK.');
+  if (!parts.length && col && col.why) parts.push(col.why);
+  return parts.join(' ');
+}
+
+function checkSlots(s, st) {
+  const items = [], bad = new Set();
+  s.slots.forEach(sl => {
+    const v = st.slots[sl.id];
+    if (!v) { bad.add(sl.id); items.push('Falta poner una etiqueta en: «' + sl.txt + '»'); }
+    else if (v !== sl.expect) { bad.add(sl.id); items.push(slotWhy(sl, v)); }
+  });
+  const ok = !items.length;
+  if (ok) s.slots.forEach(sl => items.push('**' + sl.expect + '**: ' + (sl.why || sl.txt)));
+  return { ok, items, bad, badZones: new Set() };
+}
+const DEF = {
+  'Redundancia': 'redundancia es el mismo dato repetido en varias filas',
+  'Grupo repetitivo': 'un grupo repetitivo son varios valores dentro de una misma celda',
+  'Inserción': 'una anomalía de inserción es no poder añadir un dato sin tener otro',
+  'Modificación': 'una anomalía de modificación es tener que cambiar el mismo dato en varias filas',
+  'Borrado': 'una anomalía de borrado es perder información al borrar una fila'
+};
+function slotWhy(sl, v) {
+  if (sl.group === 'Forma normal') return 'No está en **' + v + '**. ' + sl.why;
+  return '«' + sl.txt + '» no es **' + v + '**: ' + DEF[v] + '. Aquí se trata de **' + sl.expect.toLowerCase() + '**: ' + DEF[sl.expect] + '.';
+}
+
+function checkKey(s, st) {
+  const ex = s.ex, items = [], bad = new Set();
+  const chosen = s.chips.filter(c => st.place[c.id] === 'key').map(c => c.label);
+  const keys = [ex.key, ...(ex.altKeys || [])];
+  const match = keys.find(k => same(k, chosen));
+  if (match) {
+    const items2 = [ex.keyWhy];
+    if (!same(match, ex.key)) items2.unshift('También vale: es otra clave candidata. En el resto del ejercicio usaremos ' + fmt(ex.key) + '.');
+    return { ok: true, items: items2, bad, badZones: new Set() };
+  }
+  const k = ex.key;
+  if (!chosen.length) items.push('Arrastra al recuadro los atributos de la clave.');
+  else {
+    const extra = chosen.filter(a => !k.includes(a)), falta = k.filter(a => !chosen.includes(a));
+    s.chips.forEach(c => { if (st.place[c.id] === 'key' && extra.includes(c.label)) bad.add(c.id); });
+    if (extra.length && !falta.length) items.push('Con lo que has puesto se identifica cada fila, pero sobra ' + lista(extra.map(a => '**' + a + '**')) + ': la clave tiene que ser mínima. ' + extra.map(a => whoDet(ex, a)).filter(Boolean).join(' '));
+    else {
+      if (extra.length) items.push(lista(extra.map(a => '**' + a + '**')) + ' no debe estar en la clave. ' + extra.map(a => whoDet(ex, a)).filter(Boolean).join(' '));
+      if (falta.length) items.push('Con lo que has puesto no sacas todo. Falta ' + lista(falta.map(a => '**' + a + '**')) + '.');
+    }
+  }
+  return { ok: false, items, bad, badZones: new Set(['key']) };
+}
+function whoDet(ex, a) {
+  const d = ex.deps.find(d => d[1].includes(a));
+  return d ? '«' + a + '» sale de ' + fmt(d[0]) + ' (' + fmt(d[0]) + ' → ' + a + ').' : '';
+}
+
+function checkRels(s, st) {
+  const items = [], bad = new Set(), badZones = new Set();
+  s.rels.forEach(r => {
+    const ea = st.slots[r.id + ':ea'], eb = st.slots[r.id + ':eb'];
+    const A = s.ent[r.a[0]].n, B = s.ent[r.b[0]].n;
+    const mine = [];
+    if (!ea || !eb) { if (!ea) bad.add(r.id + ':ea'); if (!eb) bad.add(r.id + ':eb'); mine.push('faltan las entidades que une'); }
+    else if (!same([ea, eb], [A, B])) {
+      if (ea !== A && ea !== B) bad.add(r.id + ':ea');
+      if (eb !== A && eb !== B) bad.add(r.id + ':eb');
+      if (ea === eb && A !== B) { bad.add(r.id + ':ea'); bad.add(r.id + ':eb'); }
+      mine.push('une **' + A + '** y **' + B + '**');
+    } else {
+      /* Cardinalidades según en qué lado ha puesto cada entidad */
+      const swapped = A !== B && ea === B;
+      const wantA = swapped ? r.b[1] : r.a[1], wantB = swapped ? r.a[1] : r.b[1];
+      const ca = st.slots[r.id + ':ca'], cb = st.slots[r.id + ':cb'];
+      const na = A === B ? ea + ' (papel ' + r.a[2] + ')' : ea, nb = A === B ? eb + ' (papel ' + r.b[2] + ')' : eb;
+      if (ca !== wantA) { bad.add(r.id + ':ca'); mine.push(ca ? 'junto a ' + na + ' no va ' + ca : 'falta la cardinalidad junto a ' + na); }
+      if (cb !== wantB) { bad.add(r.id + ':cb'); mine.push(cb ? 'junto a ' + nb + ' no va ' + cb : 'falta la cardinalidad junto a ' + nb); }
+    }
+    const t = st.slots[r.id + ':t'];
+    if (t !== r.tipo) { bad.add(r.id + ':t'); mine.push(t ? 'el tipo no es ' + t : 'falta el tipo'); }
+    const want = r.at || [];
+    const have = s.chips.filter(c => st.place[c.id] === r.id + ':at').map(c => c.label);
+    const extra = have.filter(a => !want.includes(a)), falta = want.filter(a => !have.includes(a));
+    if (extra.length || falta.length) {
+      badZones.add(r.id + ':at');
+      s.chips.forEach(c => { if (st.place[c.id] === r.id + ':at' && extra.includes(c.label)) bad.add(c.id); });
+      if (extra.length) mine.push(lista(extra) + ' no ' + (extra.length > 1 ? 'son atributos' : 'es atributo') + ' de esta relación');
+      if (falta.length) mine.push('le ' + (falta.length > 1 ? 'faltan los atributos ' : 'falta el atributo ') + lista(falta));
+    }
+    if (mine.length) items.push('**' + r.n + '**: ' + mine.join('; ') + '. ' + r.why);
+  });
+  const pool = s.chips.filter(c => !st.place[c.id]);
+  if (pool.length) items.push('Quedan atributos de relación sin colocar: ' + pool.map(c => '«' + c.label + '»').join(', ') + '.');
+  const ok = !items.length;
+  if (ok) s.rels.forEach(r => items.push('**' + r.n + '** (' + r.tipo + '): ' + r.why));
+  return { ok, items, bad, badZones };
+}
+
+function recap(s) {
+  const out = [];
+  if (s.t === 'Entidades') out.push('Entidades: ' + s.zones[0].names.join(', ') + '. En el diagrama se escriben en mayúsculas y en singular.');
+  if (s.t === 'Tipo de dependencia') s.chips.forEach(c => out.push('**' + c.label + '**: ' + c.why));
+  if (s.t === 'Claves y tipos') out.push('Las claves van subrayadas en el diagrama; los compuestos se dibujan con sus partes y los multivaluados con doble elipse.');
+  if (s.t === 'Paso a tablas') out.push('Ya sabes qué tablas salen. En el siguiente paso las construyes.');
+  if (s.t === 'Tablas finales') out.push('Tablas correctas, con sus claves bien puestas.');
+  if (s.t === 'Dependencias') out.push('Dependencias: ' + s.zones.filter(z => z.id !== 'multi').map(z => z.label + ' ' + z.expect.join(', ')).join(' · ') + '.');
+  return out;
+}
+
+/* Explicaciones que acompañan a la solución */
+function solutionItems(s, r) {
+  if (s.kind === 'key') return [s.ex.keyWhy];
+  if (s.kind === 'rels' || s.kind === 'slots') return r.items;
+  const out = [];
+  if (s.marksOn === 'fixed') {
+    s.chips.forEach(c => {
+      if (c.marks.includes('Clave')) out.push('**' + c.label + '** es la clave de ' + c.ent.n + '. ' + c.ent.kw);
+      if (c.marks.includes('Compuesto')) out.push('**' + c.label + '** (' + c.ent.n + ') es compuesto: ' + lista(c.info.parts) + '.');
+      if (c.marks.includes('Multivaluado')) out.push('**' + c.label + '** (' + c.ent.n + '): ' + c.info.why);
+    });
+    return out;
+  }
+  if (s.tablas) {
+    s.tablas.forEach(t => {
+      const pk = t.cols.filter(c => c.m.includes('PK')).map(c => c.n);
+      out.push('**' + t.n + '**: PK ' + fmt(pk) + '.' + t.cols.filter(c => c.m.includes('FK') && c.why).map(c => ' ' + c.why).join(''));
+    });
+    return out;
+  }
+  const zoneOf = {}; s.zones.forEach(z => (z.expect || []).forEach(l => (zoneOf[l] = zoneOf[l] || z)));
+  const seen = new Set();
+  s.chips.forEach(c => {
+    if (!c.why || seen.has(c.label)) return; seen.add(c.label);
+    const z = zoneOf[c.label];
+    if (c.z || (z && (z.cls === 'no' || z.cls === 'si' && s.t === 'Entidades'))) out.push('**' + c.label + '** → ' + (z ? z.label : '') + '. ' + c.why);
+  });
+  if (!out.length) return r.items;
+  return out;
+}
+
+/* Solución: coloca todo bien y explica */
+function showSolution() {
+  const s = cur.steps[cur.i], st = stState();
+  st.place = {}; st.marks = {}; st.slots = {};
+  if (s.kind === 'rels') {
+    s.rels.forEach(r => {
+      st.slots[r.id + ':ea'] = s.ent[r.a[0]].n; st.slots[r.id + ':eb'] = s.ent[r.b[0]].n;
+      st.slots[r.id + ':ca'] = r.a[1]; st.slots[r.id + ':cb'] = r.b[1]; st.slots[r.id + ':t'] = r.tipo;
+    });
+    const used = new Set();
+    s.rels.forEach(r => (r.at || []).forEach(a => { const c = s.chips.find(c => c.label === a && !used.has(c.id)); used.add(c.id); st.place[c.id] = r.id + ':at'; }));
+  } else if (s.kind === 'slots') {
+    s.slots.forEach(sl => (st.slots[sl.id] = sl.expect));
+  } else if (s.kind === 'key') {
+    s.chips.forEach(c => { if (s.ex.key.includes(c.label)) st.place[c.id] = 'key'; });
+  } else {
+    const used = new Set();
+    s.zones.forEach(z => (z.expect || []).forEach(l => {
+      const c = s.chips.find(c => !c.fixed && c.label === l && !used.has(c.id));
+      if (c) { used.add(c.id); st.place[c.id] = z.id; }
+    }));
+    if (s.marksOn) s.chips.forEach(c => {
+      const z = c.fixed ? c.zone : st.place[c.id];
+      const m = c.fixed ? c.marks : expectedMarks(s, z, c.label, c, st);
+      if (m && m.length) st.marks[c.id] = m.slice();
+    });
+  }
+  const r = s.kind === 'rels' ? checkRels(s, st) : s.kind === 'slots' ? checkSlots(s, st) : s.kind === 'key' ? checkKey(s, st) : checkZones(s, st);
+  const E = exState(cur.ex.id);
+  if (!E.solved.includes(cur.i)) E.solved.push(cur.i);
+  res = { ...r, sol: true, ok: true, items: solutionItems(s, r) };
+  save(); render();
+  toast('Solución puesta. Léela con calma y sigue cuando quieras.');
+}
+
+/* =====================================================================
+   ARRASTRAR Y SOLTAR (puntero, táctil, clic y teclado)
+   ===================================================================== */
+let drag = null, ghost = null, justDragged = false, hoverEl = null;
+
+document.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || !cur) return;
+  if (e.target.closest('[data-unmark],[data-clear]')) return;
+  const d = e.target.closest('[data-drag]');
+  if (!d) return;
+  drag = { el: d, x: e.clientX, y: e.clientY, moved: false, payload: d.dataset.drag };
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.moved) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    drag.moved = true;
+    ghost = drag.el.cloneNode(true);
+    ghost.classList.add('fantasma'); ghost.classList.remove('sel');
+    document.body.append(ghost);
+    if (!drag.payload.startsWith('t|')) drag.el.classList.add('origen');
+    document.body.style.cursor = 'grabbing';
+  }
+  e.preventDefault();
+  /* Desplazamiento automático al acercarse a los bordes mientras se arrastra */
+  drag.vy = e.clientY < 90 ? -14 : e.clientY > innerHeight - 70 ? 14 : 0;
+  if (drag.vy && !drag.auto) drag.auto = setInterval(() => { if (drag && drag.vy) scrollBy(0, drag.vy); }, 16);
+  const r = ghost.getBoundingClientRect();
+  ghost.style.transform = `translate(${e.clientX - r.width / 2}px, ${e.clientY - r.height / 2}px) rotate(-2deg)`;
+  const t = targetAt(e.clientX, e.clientY);
+  const el = t ? (t.chipEl || t.zoneEl) : null;
+  if (hoverEl !== el) { if (hoverEl) hoverEl.classList.remove('hover-dz'); hoverEl = el; if (el) el.classList.add('hover-dz'); }
+}, { passive: false });
+document.addEventListener('pointerup', e => {
+  if (!drag) return;
+  clearInterval(drag.auto);
+  if (drag.moved) {
+    const t = targetAt(e.clientX, e.clientY);
+    ghost.remove(); ghost = null; document.body.style.cursor = '';
+    if (hoverEl) hoverEl.classList.remove('hover-dz'); hoverEl = null;
+    drag.el.classList.remove('origen');
+    justDragged = true; setTimeout(() => (justDragged = false), 50);
+    const p = drag.payload; drag = null;
+    if (t) doDrop(p, t); else render();
+  } else drag = null;
+});
+document.addEventListener('pointercancel', () => { if (drag) clearInterval(drag.auto); if (ghost) ghost.remove(); ghost = null; drag = null; if (hoverEl) hoverEl.classList.remove('hover-dz'); hoverEl = null; });
+
+function targetAt(x, y) {
+  const el = document.elementFromPoint(x, y);
+  if (!el) return null;
+  const chipEl = el.closest('[data-chip]');
+  const zoneEl = el.closest('[data-zone]');
+  if (!chipEl && !zoneEl) return null;
+  return { chipEl, zoneEl, chip: chipEl && chipEl.dataset.chip, zone: zoneEl && zoneEl.dataset.zone, group: zoneEl && zoneEl.dataset.group };
+}
+
+/* Teclado: las zonas son enfocables; Enter o Espacio sueltan ahí lo seleccionado */
+document.addEventListener('keydown', e => {
+  if (!cur || (e.key !== 'Enter' && e.key !== ' ')) return;
+  const z = e.target.closest && e.target.closest('[data-zone]');
+  if (!z || e.target !== z) return;
+  e.preventDefault();
+  if (selected) doDrop(selected, { zone: z.dataset.zone, group: z.dataset.group });
+  else toast('Primero elige una ficha o etiqueta (Tab hasta ella y Enter).');
+});
+
+document.addEventListener('click', e => {
+  if (!cur || justDragged) return;
+  const un = e.target.closest('[data-unmark]');
+  if (un) { const c = un.closest('[data-chip]').dataset.chip; const st = stState(); st.marks[c] = (st.marks[c] || []).filter(m => m !== un.dataset.unmark); changed(); return; }
+  const cl = e.target.closest('[data-clear]');
+  if (cl) {
+    if (selected && selected.startsWith('t|')) { const z = cl.closest('[data-zone]'); doDrop(selected, { zone: z.dataset.zone, group: z.dataset.group }); return; }
+    const st = stState(); delete st.slots[cl.dataset.clear]; changed(); return;
+  }
+  const d = e.target.closest('[data-drag]');
+  const chipEl = e.target.closest('[data-chip]');
+  const zoneEl = e.target.closest('[data-zone]');
+  if (d && d.dataset.drag.startsWith('t|')) { selected = selected === d.dataset.drag ? null : d.dataset.drag; render(); if (selected) toast('Ahora toca dónde quieres ponerla.'); return; }
+  if (chipEl) {
+    const id = chipEl.dataset.chip, st = stState();
+    const step = cur.steps[cur.i], c = step.chips.find(x => x.id === id);
+    if (selected && selected.startsWith('t|')) { doDrop(selected, { chip: id, zone: zoneEl && zoneEl.dataset.zone }); return; }
+    if (selected && selected !== 'c|' + id) { doDrop(selected, { chip: id, zone: zoneEl && zoneEl.dataset.zone }); return; }
+    if (c && !c.fixed) {
+      if (st.place[id]) { delete st.place[id]; delete st.marks[id]; selected = null; changed(); return; }
+      selected = selected === 'c|' + id ? null : 'c|' + id; render();
+      if (selected) toast('Ahora toca el recuadro donde va.');
+    }
+    return;
+  }
+  if (zoneEl && selected) doDrop(selected, { zone: zoneEl.dataset.zone, group: zoneEl.dataset.group });
+});
+
+function doDrop(payload, t) {
+  const s = cur.steps[cur.i], st = stState();
+  selected = null;
+  if (payload.startsWith('c|')) {
+    const id = payload.slice(2);
+    let zone = t.zone;
+    if (!zone) return render();
+    if (zone === 'pool') { delete st.place[id]; delete st.marks[id]; return changed(); }
+    const isListZone = (s.zones || []).some(z => z.id === zone) || /:at$/.test(zone);
+    if (!isListZone) { toast('Esa ficha va dentro de un recuadro.'); return render(); }
+    if (st.place[id] !== zone) delete st.marks[id];
+    st.place[id] = zone;
+    return changed();
+  }
+  const [, group, v] = payload.split('|');
+  if (t.chip && s.marksOn) {
+    const c = s.chips.find(x => x.id === t.chip);
+    const placed = c && (c.fixed || st.place[c.id]);
+    if (!placed) { toast('Primero coloca la ficha en su sitio; después ponle la etiqueta.'); return render(); }
+    const m = st.marks[c.id] || (st.marks[c.id] = []);
+    if (!m.includes(v)) m.push(v);
+    return changed();
+  }
+  if (t.zone && t.group) {
+    if (t.group !== group) { toast('Ahí va una ficha de «' + t.group + '».'); return render(); }
+    st.slots[t.zone] = v;
+    return changed();
+  }
+  toast(s.marksOn ? 'Suelta la etiqueta encima de una ficha.' : 'Suelta la ficha en un hueco.');
+  render();
+}
+function changed() { res = null; save(); render(); }
+
+/* =====================================================================
+   ARRANQUE
+   ===================================================================== */
+$('#home-btn').addEventListener('click', home);
+home();
+})();
+</script>
+</body>
+</html>
