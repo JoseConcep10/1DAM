@@ -343,6 +343,16 @@ textarea.copia { width: 100%; min-height: 90px; margin-top: 10px; padding: 10px;
 .desglose .v { font: 600 17px var(--f-titulo); color: var(--text); font-variant-numeric: tabular-nums; }
 .desglose .l { font-size: 10.5px; color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
 
+/* Enlazar (SSF): un desplegable por concepto */
+.enl { display: grid; gap: 10px; }
+.enl-fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 4px 12px; align-items: center; }
+.enl-c { font: 600 14px/1.4 var(--f-ui); color: var(--text); }
+.enl-sel { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font: 400 13.5px/1.4 var(--f-prosa); }
+.enl-sel.bien { border-color: var(--ok); background: var(--ok-bg); }
+.enl-sel.mal { border-color: var(--error); background: var(--err-bg); }
+.enl-ok { grid-column: 2; font: 400 12.5px/1.4 var(--f-prosa); color: var(--text-2); }
+@media (max-width: 600px) { .enl-fila { grid-template-columns: 1fr; } .enl-ok { grid-column: 1; } }
+
 </style>
 </head>
 <body>
@@ -566,19 +576,47 @@ const DESARROLLO = [
 {t:"Búsqueda",q:"Escribe las consultas para: el real decreto del título de DAW en el BOE en PDF, un error de Java en Stack Overflow sin Android, y «tabla de contenido» en la ayuda de LibreOffice. Explica qué hace cada operador y cómo registrarías la búsqueda.",modelo:"\"Desarrollo de Aplicaciones Web\" real decreto site:boe.es filetype:pdf\nNullPointerException site:stackoverflow.com -android\n\"tabla de contenido\" site:help.libreoffice.org\n\nLas comillas buscan la frase exacta, site: limita a un sitio o dominio, filetype: a un tipo de archivo, el guion excluye una palabra y OR busca una u otra. De cada búsqueda se registra la consulta literal, la URL con la fecha de consulta y por qué la fuente es fiable (documentación oficial, organismos como el BOE o referencias como MDN).",ideas:["Consulta del BOE con site: y filetype:","Consulta de Stack Overflow con site: y -android","Consulta de LibreOffice con comillas y site:","Qué hace cada operador","Registro: consulta, URL, fecha y fiabilidad de la fuente"]}
 ];
 
+// ---------- Multiselección: o = opciones, c = índices de las correctas (puede haber 2 a 5). Se puntúa: cada acierto suma, cada error resta, mínimo 0 ----------
+const MULTI = [
+{t:"Licencias",q:"¿Cuáles son libertades del software libre según la FSF?",o:["Ejecutar el programa con cualquier propósito","Estudiar y modificar el programa","Redistribuir copias para ayudar a otros","Mejorar y publicar las mejoras","Restringir el uso solo a la empresa que lo creó"],c:[0,1,2,3],e:"Las cuatro libertades: 0 ejecutar, 1 estudiar y modificar, 2 redistribuir, 3 mejorar y publicar."},
+{t:"Copyleft y permisivas",q:"¿Cuáles de estas licencias son permisivas?",o:["MIT","BSD","Apache 2.0","GPL","MPL 2.0"],c:[0,1,2],e:"Permisivas: MIT, BSD, Apache 2.0. GPL y MPL son copyleft."},
+{t:"Copyleft y permisivas",q:"¿Cuáles de estas licencias son copyleft (de cualquier tipo)?",o:["GPL","MIT","LGPL","Apache 2.0","MPL 2.0"],c:[0,2,4],e:"GPL es copyleft fuerte; LGPL y MPL son copyleft débil."},
+{t:"Creative Commons",q:"¿Qué elementos de Creative Commons prohíben algún uso concreto de la obra?",o:["NC (no comercial)","ND (sin obras derivadas)","SA (compartir igual)","BY (reconocimiento)","CC0 (dominio público)"],c:[0,1],e:"NC prohíbe el uso comercial y ND, modificar. SA obliga a mantener la licencia; BY solo pide citar."},
+{t:"Propietario y otras",q:"¿Cuáles de estos programas son libres según los apuntes?",o:["LibreOffice","Firefox","Google Chrome","WinRAR","GIMP"],c:[0,1,4],e:"LibreOffice y Firefox: MPL 2.0. GIMP: GPL v3. Chrome es freeware y WinRAR, shareware."},
+{t:"Entornos productivos",q:"¿Cuáles son características de SaaS?",o:["Está en los servidores del proveedor","Lo mantiene el proveedor","Se usa desde el navegador o una app","Lo mantiene el departamento de informática de la empresa","Se paga con licencia perpetua más mantenimiento"],c:[0,1,2],e:"Las dos últimas son características de on-premise."},
+{t:"Entornos productivos",q:"¿Cuáles son criterios para analizar las necesidades de software?",o:["Tareas","Usuarios","Licencia y coste","Color corporativo del logo","Datos y conectividad"],c:[0,1,2,4],e:"Criterios: tareas, usuarios, datos, conectividad, requisitos, licencia y coste, soporte."},
+{t:"Documentación",q:"¿Qué herramientas sirven para documentar o colaborar en documentos?",o:["Google Docs","Notion","Google Chrome","Wiki de GitHub","GIMP"],c:[0,1,3],e:"Chrome y GIMP no son herramientas de documentación."},
+{t:"Búsqueda",q:"¿Qué prácticas mejoran una búsqueda de documentación técnica?",o:["Usar comillas para buscar una frase exacta","Usar site: para limitar la búsqueda a una web oficial","Copiar la respuesta sin registrar la fuente","Usar -palabra para excluir resultados","Buscar solo en redes sociales"],c:[0,1,3],e:"Hay que registrar la consulta, la URL y la fecha."},
+{t:"Utilidades",q:"¿Qué exige la regla 3-2-1 de copias de seguridad?",o:["3 copias","2 soportes distintos","1 copia fuera del lugar de trabajo","Copias diarias en la misma memoria USB","Una única contraseña para todo"],c:[0,1,2],e:"3 copias, 2 soportes distintos y 1 fuera del lugar de trabajo."},
+{t:"Datos",q:"¿Cuándo está justificado excluir un valor de un gráfico?",o:["Cuando es un código de error documentado","Cuando es imposible según las reglas del sistema","Cuando es muy alto","Cuando es texto donde debería haber un número"],c:[0,1,3],e:"Un valor alto no es un error: puede ser la incidencia que se investiga. Se excluye solo con una regla objetiva."}
+];
+
+// ---------- Enlazar: pares [concepto, definición]. Cada pareja acertada suma; el reparto de definiciones se baraja al mostrar ----------
+const ENLAZAR = [
+{t:"Licencias",q:"Relaciona cada modalidad comercial con su descripción.",pares:[["OEM","Viene preinstalada y queda ligada a un equipo"],["Retail","Se compra por separado y puede trasladarse a otro equipo"],["Suscripción","Se paga periódicamente; si dejas de pagar, deja de funcionar"],["Perpetua","Pago único: la versión comprada se usa indefinidamente"]]},
+{t:"Licencias",q:"Relaciona cada licencia con su tipo.",pares:[["MIT","Permisiva: basta con conservar el aviso"],["GPL","Copyleft fuerte: las derivadas siguen con GPL y código"],["LGPL","Copyleft débil: se puede enlazar desde software cerrado"],["EULA","Propietaria: prohíbe modificar y descompilar"]]},
+{t:"Software",q:"Relaciona cada tipo de software con su propósito.",pares:[["De sistema","Gestiona el hardware y sirve de base a los demás"],["De aplicación","Resuelve tareas del usuario"],["De programación","Sirve para crear otros programas"],["Utilidades","Mantenimiento y apoyo: compresión, antivirus, monitorización"]]},
+{t:"Creative Commons",q:"Relaciona cada elemento de Creative Commons con lo que significa.",pares:[["BY","Reconocer la autoría"],["SA","Las obras derivadas se publican con la misma licencia"],["NC","No se permite el uso comercial"],["ND","No se permiten obras derivadas"]]},
+{t:"Correo",q:"Relaciona cada protocolo o campo con su función.",pares:[["SMTP","Enviar correo"],["IMAP","Recibir sincronizando entre dispositivos"],["POP3","Descargar los mensajes a un único dispositivo"],["CCO","Destinatarios que no se ven entre sí"]]},
+{t:"Transferencia",q:"Relaciona cada mensaje de error con su significado.",pares:[["Could not resolve hostname","No se encuentra el servidor con ese nombre"],["Connection timed out","El servidor no contesta"],["Connection refused","El servidor existe, pero no acepta en ese puerto"],["530 Login incorrect","Usuario o contraseña incorrectos"]]},
+{t:"Entornos productivos",q:"Relaciona cada concepto con su definición.",pares:[["On-premise","Software instalado y mantenido por la propia empresa"],["SaaS","Servicio del proveedor al que se accede desde el navegador"],["Disparador","Evento que inicia una automatización"],["Acción","Lo que se hace tras el disparador"]]},
+{t:"Documentación",q:"Relaciona cada tipo de documento con su finalidad.",pares:[["Manual de usuario","Explicar cómo usar un programa"],["Guía de instalación","Poner en marcha un sistema"],["Informe técnico","Comunicar formalmente un análisis o proyecto"],["Documentación de API","Explicar a otros desarrolladores cómo usar un servicio"]]}
+];
+
 </script>
 <script>
 // Creador de examen · Sistemas informáticos (SSF).
-// Examen de 18 preguntas = 16 tipo test + 2 de desarrollo. Copia del creador de DJK (que parte del de ITK).
-// Test: 0,5 cada una; el fallo no resta. Desarrollo: 1 punto cada una. Máximo 10 puntos.
+// Examen de 25 preguntas = 15 tipo test + 4 multiselección + 4 de enlazar + 2 de desarrollo. Copia del creador de DJK (que parte del de ITK).
+// Test: 0,2 cada una; el fallo no resta. Multiselección: 0,5; cada acierto suma y cada error resta (mínimo 0).
+// Enlazar: 0,5; cada pareja acertada suma su parte. Desarrollo: 1,5 cada una. Máximo 10 puntos.
 // El desarrollo lo corrige el alumno marcando las ideas clave de la respuesta modelo.
-// CONFIG (id, unidades, titulo) lo pone build.js; BANK y DESARROLLO vienen del banco de cada examen.
+// CONFIG (id, unidades, titulo) lo pone build.js; BANK, MULTI, ENLAZAR y DESARROLLO vienen del banco de cada examen.
 'use strict';
 const app = document.getElementById('app');
-const N_TEST = 16, N_DEV = 2, N_FALLOS = 10;
-const P_OK = 0.5, P_MAL = 0, P_DEV = 1;
+const N_TEST = 15, N_MULTI = 4, N_ENL = 4, N_DEV = 2, N_FALLOS = 10;
+const P_OK = 0.2, P_MAL = 0, P_MULTI = 0.5, P_ENL = 0.5, P_DEV = 1.5;
 const ASIG = 'Sistemas informáticos';
-const L = ['A', 'B', 'C', 'D'];
+const L = ['A', 'B', 'C', 'D', 'E', 'F'];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const fmt = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',');
@@ -634,11 +672,11 @@ function vistaInicio(abrir) {
   const fallos = BANK.filter(q => f[q.q]).sort((a, b) => f[b.q] - f[a.q]);
   mount(topBar(MODULO) +
     '<main class="page fade-in"><section class="hero"><div class="halo" aria-hidden="true"></div><div><span class="eyebrow">Concep · ' + ASIG + ' · ' + esc(CONFIG.unidades) + '</span>' +
-    '<h1>' + esc(NOMBRE) + '</h1><p>' + esc(CONFIG.titulo) + '. Dieciocho preguntas: 16 tipo test y 2 de desarrollo (escribir un correo, un Markdown, explicar un manual de usuario…). Al corregir ves la nota, la respuesta buena y por qué; el desarrollo lo comparas tú con la respuesta modelo.</p></div>' +
-    '<div class="hero-stats"><div class="stat"><div class="v">' + (BANK.length + DESARROLLO.length) + '</div><div class="l">Preguntas</div></div><div class="stat"><div class="v">' + h.length + '</div><div class="l">' + (h.length === 1 ? 'Examen' : 'Exámenes') + '</div></div><div class="stat"><div class="v">' + (media === null ? '—' : fmt(media)) + '</div><div class="l">Nota media</div></div></div></section>' +
+    '<h1>' + esc(NOMBRE) + '</h1><p>' + esc(CONFIG.titulo) + '. Veinticinco preguntas: 15 tipo test, 4 de multiselección, 4 de enlazar y 2 de desarrollo (escribir un correo, un Markdown, explicar un manual de usuario…). Al corregir ves la nota, la respuesta buena y por qué; el desarrollo lo comparas tú con la respuesta modelo.</p></div>' +
+    '<div class="hero-stats"><div class="stat"><div class="v">' + (BANK.length + MULTI.length + ENLAZAR.length + DESARROLLO.length) + '</div><div class="l">Preguntas</div></div><div class="stat"><div class="v">' + h.length + '</div><div class="l">' + (h.length === 1 ? 'Examen' : 'Exámenes') + '</div></div><div class="stat"><div class="v">' + (media === null ? '—' : fmt(media)) + '</div><div class="l">Nota media</div></div></div></section>' +
     '<div class="grid2">' +
     '<section class="card card--accent" aria-labelledby="h-nuevo"><h2 id="h-nuevo">Nuevo examen</h2><p class="sub">Preguntas de todo el temario de ' + esc(CONFIG.unidades) + ', primero las que menos has visto.</p>' +
-    '<ul class="reglas"><li>16 preguntas tipo test con una sola respuesta correcta y 2 de desarrollo.</li><li>Cada pregunta del test vale 0,5 y los fallos no restan. Cada desarrollo vale 1 punto.</li><li>El máximo son 10 puntos.</li></ul>' +
+    '<ul class="reglas"><li>15 tipo test (una sola correcta, 0,2 cada una), 4 de multiselección (0,5 cada una), 4 de enlazar (0,5 cada una) y 2 de desarrollo (1,5 cada una).</li><li>Los fallos del test no restan. En multiselección, cada error resta un acierto, sin bajar de 0.</li><li>El máximo son 10 puntos.</li></ul>' +
     '<div class="fila"><button class="btn btn--primary btn--lg" data-empezar="normal">' + IC.play + 'Empezar examen</button></div>' +
     (h.length ? '<div class="hist"><span>Últimos intentos</span>' + h.slice(-8).map(x => '<span class="nota-chip ' + (x >= 5 ? 'ap' : 'su') + '">' + fmt(x) + '</span>').join('') + '</div>' : '') +
     '</section>' +
@@ -662,22 +700,58 @@ let examen = null;
 function porVistas(pool) { const seen = seenMap(); return shuffle(pool).sort((a, b) => (seen[a.q] || 0) - (seen[b.q] || 0)); }
 function empezar(modo) {
   const f = failMap();
-  let test, dev = [];
+  let test, multi = [], enl = [], dev = [];
   if (modo === 'fallos') {
     test = shuffle(shuffle(BANK.filter(q => f[q.q])).sort((a, b) => f[b.q] - f[a.q]).slice(0, N_FALLOS));
     if (!test.length) return;
   } else {
     test = porVistas(BANK).slice(0, N_TEST);
+    multi = porVistas(MULTI).slice(0, N_MULTI);
+    enl = porVistas(ENLAZAR).slice(0, N_ENL);
     dev = porVistas(DESARROLLO).slice(0, N_DEV);
   }
   examen = {
     modo, corregido: false, guardado: false,
     items: [...test.map(q => ({ tipo: 'test', q, opts: shuffle(q.o.map((text, k) => ({ text, ok: k === 0 }))), resp: null, prev: f[q.q] || 0 })),
+      ...multi.map(q => ({ tipo: 'multi', q, opts: shuffle(q.o.map((text, k) => ({ text, ok: q.c.includes(k) }))), resp: [] })),
+      ...enl.map(q => { const dest = shuffle(q.pares.map((_, k) => k)); return { tipo: 'enl', q, dest, resp: q.pares.map(() => null) }; }),
       ...dev.map(d => ({ tipo: 'dev', d, texto: '', marcadas: new Set() }))]
   };
   vistaExamen();
 }
-const respondida = x => x.tipo === 'test' ? x.resp !== null : x.texto.trim() !== '';
+const respondida = x => x.tipo === 'test' ? x.resp !== null : x.tipo === 'multi' ? x.resp.length > 0 : x.tipo === 'enl' ? x.resp.some(v => v !== null) : x.texto.trim() !== '';
+const htmlItem = (x, n, c) => x.tipo === 'test' ? htmlTest(x, n, c) : x.tipo === 'multi' ? htmlMulti(x, n, c) : x.tipo === 'enl' ? htmlEnl(x, n, c) : htmlDev(x, n, c);
+// Puntos de un ítem (test, multiselección, enlazar o desarrollo). Multiselección: cada acierto suma y cada error resta, mínimo 0.
+function puntosItem(x) {
+  if (x.tipo === 'dev') return puntosDev(x);
+  if (x.tipo === 'test') return x.resp === null ? 0 : x.opts[x.resp].ok ? P_OK : -P_MAL;
+  if (x.tipo === 'multi') { const ok = x.opts.map(o => o.ok), sel = x.resp, a = sel.filter(k => ok[k]).length, e = sel.length - a; return P_MULTI * Math.max(0, a - e) / ok.filter(Boolean).length; }
+  return P_ENL * x.q.pares.filter((_, i) => x.resp[i] === x.dest.indexOf(i)).length / x.q.pares.length;
+}
+const cuenta = t => examen.items.filter(x => x.tipo === t).length;
+const maxItem = x =>x.tipo === 'test' ? P_OK : x.tipo === 'multi' ? P_MULTI : x.tipo === 'enl' ? P_ENL : P_DEV;
+function htmlMulti(it, n, corregida) {
+  const ok = it.opts.map(o => o.ok);
+  const estado = corregida ? '<span class="estado ' + (puntosItem(it) >= P_MULTI ? 'bien' : 'mal') + '">' + (it.resp.length ? '+' + fmt(puntosItem(it)) + ' de ' + fmt(P_MULTI) : 'En blanco · 0') + '</span>' : '';
+  return '<article class="q' + (corregida ? ' hecha' : '') + '" id="p' + n + '"><div class="meta"><span class="n">Pregunta ' + (n + 1) + '</span><span class="tipo">Multiselección</span><span>· ' + esc(it.q.t) + '</span>' + estado + '</div>' +
+    '<h3 id="h' + n + '">' + esc(it.q.q) + '</h3><p class="sub" style="margin:0 0 8px">Marca todas las correctas.</p><div class="opts" role="group" aria-labelledby="h' + n + '">' +
+    it.opts.map((o, k) => {
+      const cls = corregida ? (ok[k] ? ' bien' : (it.resp.includes(k) ? ' mal' : '')) : '';
+      return '<label class="opt' + cls + '"><input type="checkbox" data-multi="' + n + ':' + k + '"' + (it.resp.includes(k) ? ' checked' : '') + (corregida ? ' disabled' : '') + '><span class="l">' + L[k] + '</span><span class="t">' + esc(o.text) + '</span></label>';
+    }).join('') + '</div>' +
+    (corregida ? '<div class="expl"><b>Correctas: ' + it.opts.filter(o => o.ok).map(o => L[it.opts.indexOf(o)]).join(', ') + '</b><br>' + esc(it.q.e) + '</div>' : '') + '</article>';
+}
+function htmlEnl(it, n, corregida) {
+  const estado = corregida ? '<span class="estado ' + (puntosItem(it) >= P_ENL ? 'bien' : 'mal') + '">+' + fmt(puntosItem(it)) + ' de ' + fmt(P_ENL) + '</span>' : '';
+  return '<article class="q' + (corregida ? ' hecha' : '') + '" id="p' + n + '"><div class="meta"><span class="n">Pregunta ' + (n + 1) + '</span><span class="tipo">Enlazar</span><span>· ' + esc(it.q.t) + '</span>' + estado + '</div>' +
+    '<h3 id="h' + n + '">' + esc(it.q.q) + '</h3><p class="sub" style="margin:0 0 8px">Elige para cada concepto su definición.</p><div class="enl" role="group" aria-labelledby="h' + n + '">' +
+    it.q.pares.map((p, i) => {
+      const bien = it.resp[i] === it.dest.indexOf(i);
+      return '<div class="enl-fila"><span class="enl-c">' + esc(p[0]) + '</span><select class="enl-sel' + (corregida ? (bien ? ' bien' : ' mal') : '') + '" data-enl="' + n + ':' + i + '" aria-label="Definición de ' + esc(p[0]) + '"' + (corregida ? ' disabled' : '') + '><option value="">— elige —</option>' +
+        it.dest.map((j, pos) => '<option value="' + pos + '"' + (it.resp[i] === pos ? ' selected' : '') + '>' + esc(it.q.pares[j][1]) + '</option>').join('') + '</select>' +
+        (corregida && !bien ? '<span class="enl-ok">Va con: ' + esc(p[1]) + '</span>' : '') + '</div>';
+    }).join('') + '</div></article>';
+}
 function htmlTest(it, n, corregida) {
   const ci = it.opts.findIndex(o => o.ok);
   let estado = '';
@@ -703,10 +777,11 @@ function htmlDev(it, n, corregida) {
 }
 function vistaExamen() {
   const it = examen.items;
-  const nTest = it.filter(x => x.tipo === 'test').length, nDev = it.length - nTest;
-  mount(topBar('<button class="btn btn--ghost btn--sm" data-salir>' + IC.back + 'Salir</button><div class="modulo"><b>' + (examen.modo === 'fallos' ? 'Examen de mis fallos' : 'Examen') + '</b><span>' + pl(nTest, 'pregunta tipo test', 'preguntas tipo test') + (nDev ? ' + ' + nDev + ' de desarrollo' : '') + '</span></div>',
+  const cuenta = t => it.filter(x => x.tipo === t).length;
+  const desglose = [[cuenta('test'), 'test'], [cuenta('multi'), 'multiselección'], [cuenta('enl'), 'enlazar'], [cuenta('dev'), 'desarrollo']].filter(([n]) => n).map(([n, t]) => n + ' ' + t).join(' · ');
+  mount(topBar('<button class="btn btn--ghost btn--sm" data-salir>' + IC.back + 'Salir</button><div class="modulo"><b>' + (examen.modo === 'fallos' ? 'Examen de mis fallos' : 'Examen') + '</b><span>' + desglose + '</span></div>',
     '<span class="progreso" id="prog" aria-live="polite"></span>') +
-    '<main class="examen-page fade-in">' + it.map((x, n) => x.tipo === 'test' ? htmlTest(x, n, false) : htmlDev(x, n, false)).join('') + '</main>' +
+    '<main class="examen-page fade-in">' + it.map((x, n) => htmlItem(x, n, false)).join('') + '</main>' +
     '<div class="barra-fija"><div class="in"><button class="btn btn--primary" data-corregir>' + IC.check + 'Corregir examen</button><nav class="puntos" aria-label="Ir a una pregunta" id="puntos"></nav><span class="aviso" id="aviso" role="status"></span></div></div>');
   progreso();
 }
@@ -719,22 +794,23 @@ function progreso() {
 
 // ---------- corrección ----------
 function cuentas() {
-  let ok = 0, mal = 0, blanco = 0, dev = 0;
+  let ok = 0, mal = 0, blanco = 0, test = 0, multi = 0, enl = 0, dev = 0;
   examen.items.forEach(x => {
-    if (x.tipo === 'dev') { dev += puntosDev(x); return; }
-    const ci = x.opts.findIndex(o => o.ok);
-    if (x.resp === null) blanco++; else if (x.resp === ci) ok++; else mal++;
+    const p = puntosItem(x);
+    if (x.tipo === 'dev') dev += p;
+    else if (x.tipo === 'test') { test += p; if (x.resp === null) blanco++; else if (x.opts[x.resp].ok) ok++; else mal++; }
+    else if (x.tipo === 'multi') { multi += p; if (!x.resp.length) blanco++; }
+    else { enl += p; if (!respondida(x)) blanco++; }
   });
-  const test = ok * P_OK - mal * P_MAL;
-  const maximo = examen.items.reduce((s, x) => s + (x.tipo === 'test' ? P_OK : P_DEV), 0);
-  const bruto = Math.max(0, test + dev);
-  return { ok, mal, blanco, test, dev, maximo, bruto, nota: bruto * 10 / maximo };
+  const maximo = examen.items.reduce((s, x) => s + maxItem(x), 0);
+  const bruto = Math.max(0, test + multi + enl + dev);
+  return { ok, mal, blanco, test, multi, enl, dev, maximo, bruto, nota: bruto * 10 / maximo };
 }
 function corregir() {
   examen.corregido = true;
   const tests = examen.items.filter(x => x.tipo === 'test');
   // preguntas vistas y registro de fallos del test (se guarda al corregir)
-  const seen = seenMap(); examen.items.forEach(x => { const k = x.tipo === 'test' ? x.q.q : x.d.q; seen[k] = (seen[k] || 0) + 1; }); store(K('seen'), seen);
+  const seen = seenMap(); examen.items.forEach(x => { const k = x.tipo === 'dev' ? x.d.q : x.q.q; seen[k] = (seen[k] || 0) + 1; }); store(K('seen'), seen);
   const f = failMap(); let nuevas = 0, superadas = 0;
   tests.forEach(x => {
     const bien = x.resp !== null && x.opts[x.resp].ok;
@@ -758,18 +834,20 @@ function htmlCabecera() {
     '<div class="resumen">' + fmt(c.bruto) + ' de ' + fmt(c.maximo).replace(/,00$/, '') + ' puntos · ' + pl(c.ok, 'correcta', 'correctas') + ' · ' + pl(c.mal, 'incorrecta', 'incorrectas') + ' · ' + c.blanco + ' en blanco</div>' +
     '<div class="resumen">Lista de fallos: ' + (fi.nuevas ? '+' + pl(fi.nuevas, 'nueva', 'nuevas') : 'ninguna nueva') + (fi.superadas ? ' · ' + pl(fi.superadas, 'superada', 'superadas') : '') + ' · ' + fi.quedan + ' en total.</div></div></div>' +
     '<div class="desglose"><div><div class="v">+' + fmt(c.ok * P_OK) + '</div><div class="l">Aciertos test</div></div>' + (P_MAL ? '<div><div class="v">' + (c.mal ? '−' : '') + fmt(c.mal * P_MAL) + '</div><div class="l">Fallos test</div></div>' : '') +
+    (cuenta('multi') ? '<div><div class="v">+' + fmt(c.multi) + '</div><div class="l">Multiselección</div></div>' : '') +
+    (cuenta('enl') ? '<div><div class="v">+' + fmt(c.enl) + '</div><div class="l">Enlazar</div></div>' : '') +
     (hayDev ? '<div><div class="v">+' + fmt(c.dev) + '</div><div class="l">Desarrollo</div></div>' : '') + '<div><div class="v">' + fmt(c.bruto) + '</div><div class="l">Total (sobre ' + fmt(c.maximo).replace(/,00$/, '') + ')</div></div></div>';
 }
 function vistaResultado() {
   const it = examen.items, hayDev = it.some(x => x.tipo === 'dev');
   const quedan = examen.fallosInfo.quedan;
-  const orden = hayDev ? [...it.map((x, n) => [x, n]).filter(([x]) => x.tipo === 'dev'), ...it.map((x, n) => [x, n]).filter(([x]) => x.tipo === 'test')] : it.map((x, n) => [x, n]);
+  const orden = hayDev ? [...it.map((x, n) => [x, n]).filter(([x]) => x.tipo === 'dev'), ...it.map((x, n) => [x, n]).filter(([x]) => x.tipo !== 'dev')] : it.map((x, n) => [x, n]);
   mount(topBar('<button class="btn btn--ghost btn--sm" data-ir="inicio">' + IC.back + 'Inicio</button><div class="modulo"><b>Resultado</b><span>' + (examen.modo === 'fallos' ? 'Examen de mis fallos' : NOMBRE) + '</span></div>') +
     '<main class="examen-page fade-in"><section class="card card--accent"><div id="cab">' + htmlCabecera() + '</div>' +
     '<div class="fila" style="margin-top:16px">' + (hayDev ? '<button class="btn btn--primary" data-guardar' + (examen.guardado ? ' disabled' : '') + '>' + IC.save + (examen.guardado ? 'Nota guardada' : 'Guardar nota') + '</button>' : '') +
     '<button class="btn' + (hayDev ? '' : ' btn--primary') + '" data-empezar="normal">' + IC.play + 'Nuevo examen</button><button class="btn" data-empezar="fallos"' + (quedan ? '' : ' disabled') + '>' + IC.redo + 'Examen de mis fallos' + (quedan ? ' (' + Math.min(N_FALLOS, quedan) + ')' : '') + '</button></div></section>' +
     (hayDev && !examen.guardado ? '<p class="pendiente" style="margin-top:18px"><b>Corrige tu desarrollo.</b> Compara cada respuesta con la modelo y marca las ideas que hayas puesto: cada pregunta vale ' + fmt(P_DEV).replace(/,00$/, '') + ' punto repartido entre sus ideas.' + ' Cuando acabes, pulsa «Guardar nota».</p>' : '') +
-    '<h2 class="seccion-t">Corrección</h2>' + orden.map(([x, n]) => x.tipo === 'test' ? htmlTest(x, n, true) : htmlDev(x, n, true)).join('') + '</main>');
+    '<h2 class="seccion-t">Corrección</h2>' + orden.map(([x, n]) => htmlItem(x, n, true)).join('') + '</main>');
 }
 
 // ---------- eventos ----------
@@ -792,6 +870,15 @@ app.addEventListener('input', ev => {
 app.addEventListener('change', ev => {
   const t = ev.target;
   if (t.type === 'radio' && examen && !examen.corregido) { examen.items[+t.name.slice(1)].resp = +t.value; progreso(); const a = document.getElementById('aviso'); if (a) a.textContent = ''; }
+  if (t.dataset.multi !== undefined && examen && !examen.corregido) {
+    const [n, k] = t.dataset.multi.split(':').map(Number), r = examen.items[n].resp;
+    if (t.checked) { if (!r.includes(k)) r.push(k); } else { examen.items[n].resp = r.filter(v => v !== k); }
+    examen.items[n].resp.sort((a, b) => a - b); progreso(); const a = document.getElementById('aviso'); if (a) a.textContent = '';
+  }
+  if (t.dataset.enl !== undefined && examen && !examen.corregido) {
+    const [n, i] = t.dataset.enl.split(':').map(Number);
+    examen.items[n].resp[i] = t.value === '' ? null : +t.value; progreso(); const a = document.getElementById('aviso'); if (a) a.textContent = '';
+  }
   if (t.dataset.idea && examen && examen.corregido && !examen.guardado) {
     const [n, k] = t.dataset.idea.split(':').map(Number), it = examen.items[n];
     t.checked ? it.marcadas.add(k) : it.marcadas.delete(k);
