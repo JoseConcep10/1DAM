@@ -289,9 +289,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cifra { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 6px; padding: 10px 10px 9px; border-radius: 12px; background: color-mix(in srgb, var(--c) 9%, var(--surface-2)); border: 1px solid var(--border); }
 .cifra svg { width: 14px; height: 14px; color: color-mix(in srgb, var(--c) 75%, var(--text)); }
 .cifra b { font: 600 18px/1 var(--f-titulo); font-variant-numeric: tabular-nums; }
-.cifra span { grid-column: 1 / -1; margin-top: 5px; font-size: 10.5px; color: var(--text-3); text-transform: uppercase; letter-spacing: .07em; }
+.cifra span { grid-column: 1 / -1; margin-top: 5px; font-size: 10.5px; color: var(--text-2); text-transform: uppercase; letter-spacing: .07em; }
 .cifra.cero { background: transparent; border-style: dashed; }
-.cifra.cero b, .cifra.cero svg { color: var(--text-3); }
+.cifra.cero b, .cifra.cero svg { color: var(--text-2); }
 .slide .entrar { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; height: 34px; padding: 0 14px; border-radius: 10px; background: var(--c); color: var(--t); font: 600 12.5px var(--f-ui); opacity: 0; transform: translateY(6px); transition: opacity var(--dur-2), transform var(--dur-2) var(--ease-out); }
 .slide .entrar svg { width: 15px; height: 15px; transition: transform var(--dur-2) var(--ease-out); }
 .slide.activa .entrar { opacity: 1; transform: none; }
@@ -691,7 +691,9 @@ function iniciarCarrusel() {
       puntos.forEach((p, j) => p.setAttribute('aria-current', String(j === k)));
       pos.textContent = (k + 1) + ' / ' + n;
       try { sessionStorage.setItem(LS_CARR, String(k)); } catch (e) { /* nada */ }
-      puntos[k].scrollIntoView({ inline: 'nearest', block: 'nearest' });
+      // Solo se desplaza la fila de puntos, nunca la página
+      const fila = puntos[k].parentElement, p = puntos[k];
+      if (p.offsetLeft < fila.scrollLeft || p.offsetLeft + p.offsetWidth > fila.scrollLeft + fila.clientWidth) fila.scrollLeft = p.offsetLeft - (fila.clientWidth - p.offsetWidth) / 2;
     }
   }
   const girar = r => { rot = r; aro.classList.remove('sin-anim'); pintar(rot); reprogramar(); };
@@ -701,13 +703,14 @@ function iniciarCarrusel() {
   // Avance automático: cada 4 s; se para con el ratón encima, con el foco dentro o al arrastrar
   function reprogramar() {
     clearTimeout(timer);
+    if (!escena.isConnected) return;   // vista desmontada: la cadena de giros se acaba aquí
     if (auto && !pausa && !document.hidden) timer = setTimeout(() => girar(rot + 1), 4000);
     escena.classList.toggle('girando', auto && !pausa);
   }
   const pintarAuto = () => {
     btnAuto.innerHTML = auto ? IC.pause : IC.play;
-    btnAuto.setAttribute('aria-label', auto ? 'Parar el giro automático' : 'Activar el giro automático');
-    btnAuto.title = btnAuto.getAttribute('aria-label');
+    btnAuto.setAttribute('aria-label', 'Giro automático');
+    btnAuto.title = auto ? 'Parar el giro automático' : 'Activar el giro automático';
     btnAuto.setAttribute('aria-pressed', String(auto));
   };
   btnAuto.addEventListener('click', () => { auto = !auto; pintarAuto(); reprogramar(); });
@@ -717,6 +720,7 @@ function iniciarCarrusel() {
   carr.addEventListener('focusin', () => { pausa = true; reprogramar(); });
   carr.addEventListener('focusout', ev => { if (!carr.contains(ev.relatedTarget)) { pausa = false; reprogramar(); } });
   document.addEventListener('visibilitychange', reprogramar, sig());
+  ctlVista.signal.addEventListener('abort', () => clearTimeout(timer));
 
   app.querySelectorAll('[data-mover]').forEach(b => b.addEventListener('click', () => girar(rot + +b.dataset.mover)));
   puntos.forEach((p, k) => p.addEventListener('click', () => irA(k)));
