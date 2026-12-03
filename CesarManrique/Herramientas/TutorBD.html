@@ -249,7 +249,7 @@ table.datos td { padding: 6px 9px; border-top: 1px solid var(--border); color: v
 .fin-h { font-size: 17px; margin: 26px 0 4px; text-align: left; }
 .fin-p { color: var(--text-2); margin: 0 0 12px; font-size: 13.5px; text-align: left; }
 .erd-wrap { overflow-x: auto; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 10px; text-align: center; }
-.erd { max-width: 100%; height: auto; min-width: 760px; font-family: var(--f-mono); }
+.erd { max-width: none; height: auto; font-family: var(--f-mono); display: block; margin: 0 auto; }
 .erd .ln { stroke: var(--text-3); stroke-width: 1.5; fill: none; }
 .erd .dash { stroke: var(--text-3); stroke-width: 1.2; stroke-dasharray: 4 4; }
 .erd .sep { stroke: var(--border-strong); }
@@ -262,8 +262,21 @@ table.datos td { padding: 6px 9px; border-top: 1px solid var(--border); color: v
 .erd .rn { font-weight: 600; fill: var(--text); }
 .erd .rt { font-size: 11px; font-weight: 700; fill: var(--accent-text); }
 .erd .key { text-decoration: underline; fill: var(--text); font-weight: 600; }
-.erd .card { font-size: 11.5px; font-weight: 700; fill: #F59E0B; }
-html[data-tema="claro"] .erd .card { fill: #B45309; }
+.erd .crd { font-size: 11.5px; font-weight: 700; fill: #F59E0B; }
+html[data-tema="claro"] .erd .crd { fill: #B45309; }
+.erd .thin { stroke-width: 1.1; }
+.erd .atr { fill: var(--surface); stroke: var(--text-2); stroke-width: 1.2; }
+.erd .tb { fill: var(--surface); stroke: var(--text-2); stroke-width: 1.3; }
+.erd .tbh { fill: #D5EDCF; stroke: var(--text-2); stroke-width: 1.3; }
+html:not([data-tema="claro"]) .erd .tbh { fill: #24432C; }
+.erd .tn { font: 700 13px var(--f-titulo); fill: var(--text); }
+.erd .tbsep { stroke: var(--border-strong); stroke-width: 1; }
+.erd .col { fill: var(--text); font-size: 12.5px; }
+.erd .col.pk { font-weight: 700; }
+.erd .kpk { fill: #D9A400; }
+.erd .kfk { fill: #8C939D; }
+.erd .hole { fill: var(--surface); }
+.erd .dot { fill: var(--text-3); }
 .tbls { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; text-align: left; margin: 6px 0 18px; }
 .tbl { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-md); overflow: hidden; font: 12.5px var(--f-mono); }
 .tbl-h { background: var(--surface-3); padding: 8px 12px; font: 700 13px var(--f-titulo); color: var(--text); }
@@ -1521,7 +1534,8 @@ function fbHTML(s) {
 }
 
 /* =====================================================================
-   DIAGRAMA E/R FINAL (SVG generado a partir de los datos del ejercicio)
+   DIAGRAMAS FINALES (SVG generado a partir de los datos del ejercicio)
+   E/R al estilo Chen (atributos en elipses) y relacional (tablas con llaves y líneas FK)
    ===================================================================== */
 const CW = 7.4; // ancho aproximado de un carácter mono a 12px
 function permutations(slots, n) {
@@ -1537,30 +1551,27 @@ function segCross(a, b, c, d) {
   return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
 }
 function segHitsBox(a, b, c, h) {
-  for (let t = 0.08; t < 0.93; t += 0.04) {
+  for (let t = 0.1; t < 0.91; t += 0.08) {
     const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
     if (Math.abs(x - c[0]) < h && Math.abs(y - c[1]) < h) return true;
   }
   return false;
 }
-function erdSVG(ex) {
-  const E = ex.ent, ids = Object.keys(E), n = ids.length;
-  const rels = ex.rels.filter(r => !r.isa), isas = ex.rels.filter(r => r.isa);
-  const pairs = [];
-  rels.forEach(r => { if (r.a[0] !== r.b[0]) pairs.push([r.a[0], r.b[0], 1]); });
-  isas.forEach(h => h.subs.forEach(s => pairs.push([h.sup, s, 2])));
-  /* 1. Colocación en rejilla: se prueba cada reparto y se queda el de menos cruces */
-  const cols = n <= 3 ? n : n === 4 ? 2 : 3, rows = Math.ceil(n / cols);
+/* Reparte los nodos en una rejilla probando todas las colocaciones: gana la de líneas más cortas y sin cruces */
+function gridLayout(ids, pairs) {
+  const n = ids.length;
+  const cols = n <= 3 ? n : n === 4 ? 2 : n <= 6 ? 3 : 4, rows = Math.ceil(n / cols);
   let best = null, bestScore = Infinity;
   permutations(cols * rows, n).forEach(p => {
     const pos = {}; ids.forEach((id, k) => (pos[id] = [p[k] % cols, Math.floor(p[k] / cols)]));
     let sc = 0;
-    pairs.forEach(([a, b, w]) => {
+    for (const [a, b, w] of pairs) {
       const A = pos[a], B = pos[b];
       sc += (Math.abs(A[0] - B[0]) + Math.abs(A[1] - B[1])) * 10;
-      if (w === 2 && B[1] <= A[1]) sc += 25;      // subtipos debajo del supertipo
-      ids.forEach(o => { if (o !== a && o !== b && segHitsBox(A, B, pos[o], 0.32)) sc += 200; });
-    });
+      if (w === 2 && B[1] <= A[1]) sc += 25;
+      for (const o of ids) if (o !== a && o !== b && segHitsBox(A, B, pos[o], 0.32)) sc += 200;
+      if (sc >= bestScore) return;
+    }
     for (let i = 0; i < pairs.length; i++) for (let j = i + 1; j < pairs.length; j++) {
       const [a, b] = pairs[i], [c, d] = pairs[j];
       if (a === c || a === d || b === c || b === d) continue;
@@ -1568,116 +1579,353 @@ function erdSVG(ex) {
     }
     if (sc < bestScore) { bestScore = sc; best = pos; }
   });
-  /* 2. Medidas de cada entidad */
-  const attrTxt = a => (a.t === 'multi' ? '{' + a.n + '}' : a.n) + (a.t === 'comp' ? ' (' + a.parts.join(', ') + ')' : '');
-  const box = {};
+  return { pos: best, cols, rows };
+}
+const svgT = (x, y, t, cls, anchor = 'middle') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="${cls}" text-anchor="${anchor}">${esc(t)}</text>`;
+const svgL = (a, b, cls = '') => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" class="${cls}"/>`;
+const ellW = t => Math.max(64, t.length * CW + 26);
+/* Elipse de atributo: clave subrayada, multivaluado con doble borde */
+function ellipse(cx, cy, a, label) {
+  const w = ellW(label), rx = w / 2;
+  let s = `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${rx.toFixed(1)}" ry="15" class="atr"/>`;
+  if (a && a.t === 'multi') s += `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${(rx - 4).toFixed(1)}" ry="11" class="atr"/>`;
+  return s + svgT(cx, cy + 4, label, 'at' + (a && a.k ? ' key' : ''));
+}
+function boxExit(b, x, y) {
+  const dx = x - b.cx, dy = y - b.cy;
+  if (!dx && !dy) return [b.cx, b.cy];
+  const s = Math.min(dx ? (b.w / 2) / Math.abs(dx) : Infinity, dy ? (b.h / 2) / Math.abs(dy) : Infinity);
+  return [b.cx + dx * s, b.cy + dy * s];
+}
+function svgWrap(pts, body, label, cls) {
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const x0 = Math.min(...xs) - 24, y0 = Math.min(...ys) - 24, W = Math.max(...xs) - x0 + 24, H = Math.max(...ys) - y0 + 24;
+  return `<svg class="${cls}" viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${W.toFixed(0)} ${H.toFixed(0)}" width="${(W * 0.9).toFixed(0)}" role="img" aria-label="${esc(label)}">${body}</svg>`;
+}
+
+function erdSVG(ex) {
+  const E = ex.ent, ids = Object.keys(E);
+  const rels = ex.rels.filter(r => !r.isa), isas = ex.rels.filter(r => r.isa);
+  const pairs = [];
+  rels.forEach(r => { if (r.a[0] !== r.b[0]) pairs.push([r.a[0], r.b[0], 1]); });
+  isas.forEach(h => h.subs.forEach(s => pairs.push([h.sup, s, 2])));
+  const { pos, cols, rows } = gridLayout(ids, pairs);
+
+  /* 1. Hacia dónde salen las relaciones de cada entidad: los atributos van al lado libre (arriba o abajo) */
+  const up = {}, down = {};
+  ids.forEach(id => (up[id] = down[id] = 0));
+  pairs.forEach(([a, b]) => { const d = pos[b][1] - pos[a][1]; if (d < 0) { up[a]++; down[b]++; } else if (d > 0) { down[a]++; up[b]++; } });
+  rels.forEach(r => { if (r.a[0] === r.b[0]) up[r.a[0]] += 2; });   // la reflexiva se dibuja por arriba
+  const box = {}, cloud = {};
   ids.forEach(id => {
-    const e = E[id], lines = e.a.map(attrTxt);
-    const w = Math.max(150, (e.n.length + 2) * CW * 1.05, ...lines.map(l => l.length * CW + 24));
-    box[id] = { w, h: 32 + (lines.length ? lines.length * 17 + 10 : 0), lines };
+    const e = E[id];
+    box[id] = { w: Math.max(118, e.n.length * CW * 1.15 + 34), h: 40 };
+    const labels = e.a.map(a => a.t === 'comp' ? a.n + ' (' + a.parts.join(', ') + ')' : a.n);
+    /* «Peine»: una barra junto a la entidad y los atributos colgando de ella. Con más de 3 atributos
+       hay dos filas: las elipses de fuera van encima de los huecos de la fila de dentro, así sus
+       palitos bajan por el hueco sin cruzarse con nada. La clave va en la fila de dentro. */
+    const order = e.a.map((a, i) => i).sort((i, j) => (e.a[j].k ? 1 : 0) - (e.a[i].k ? 1 : 0));
+    const k = order.length <= 3 ? order.length : Math.ceil(order.length / 2);
+    const inner = order.slice(0, k), outer = order.slice(k), items = [];
+    let ri = -Infinity, ro = -Infinity, stub = -Infinity;
+    inner.forEach((i, j) => {
+      const w = ellW(labels[i]);
+      const x = j === 0 ? w / 2 : Math.max(ri + 14 + w / 2, stub + 12 + w / 2);
+      ri = x + w / 2; items.push({ i, row: 0, x, w });
+      if (outer[j] !== undefined) {
+        const wo = ellW(labels[outer[j]]);
+        const xo = Math.max(ri + 12, ro + 14 + wo / 2);
+        ro = xo + wo / 2; stub = xo; items.push({ i: outer[j], row: 1, x: xo, w: wo });
+      }
+    });
+    const minX = Math.min(...items.map(t => t.x - t.w / 2)), maxX = Math.max(...items.map(t => t.x + t.w / 2));
+    items.forEach(t => (t.x -= (minX + maxX) / 2));
+    const w = items.length ? maxX - minX : 0;
+    cloud[id] = { side: up[id] <= down[id] ? 'up' : 'down', items, labels, w, h: items.length ? 14 + 32 + (outer.length ? 38 : 0) + 18 : 0 };
   });
-  const colW = Math.max(...ids.map(id => box[id].w)) + 250;
-  const rowH = [];
-  ids.forEach(id => { const r = best[id][1]; rowH[r] = Math.max(rowH[r] || 0, box[id].h); });
-  const rowY = []; let yAcc = 0;
-  for (let r = 0; r < rows; r++) { rowY[r] = yAcc + (rowH[r] || 0) / 2; yAcc += (rowH[r] || 0) + 190; }
-  ids.forEach(id => { const b = box[id]; b.cx = best[id][0] * colW + colW / 2; b.cy = rowY[best[id][1]]; });
-  /* Punto donde la recta del centro hacia (x,y) sale del rectángulo */
-  const exitPt = (b, x, y) => {
-    const dx = x - b.cx, dy = y - b.cy;
-    if (!dx && !dy) return [b.cx, b.cy];
-    const s = Math.min(dx ? (b.w / 2) / Math.abs(dx) : Infinity, dy ? (b.h / 2) / Math.abs(dy) : Infinity);
-    return [b.cx + dx * s, b.cy + dy * s];
-  };
-  const parts = [], pts = [];
-  const T = (x, y, t, cls, anchor = 'middle') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="${cls}" text-anchor="${anchor}">${esc(t)}</text>`;
-  const L = (a, b, cls = '') => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" class="${cls}"/>`;
-  /* 3. Relaciones */
-  const groups = {};
-  rels.forEach(r => { const k = [r.a[0], r.b[0]].sort().join('|'); (groups[k] = groups[k] || []).push(r); });
+
+  /* 2. Medidas de la rejilla */
+  const colW = [];
+  ids.forEach(id => { const c = pos[id][0]; colW[c] = Math.max(colW[c] || 0, box[id].w, cloud[id].w); });
+  const colX = []; let xa = 0;
+  for (let c = 0; c < cols; c++) { colX[c] = xa + (colW[c] || 0) / 2; xa += (colW[c] || 0) + 230; }
+  const relAt = {};   // hueco extra bajo una fila por atributos de relaciones horizontales
+  rels.forEach(r => { if (r.a[0] !== r.b[0] && pos[r.a[0]][1] === pos[r.b[0]][1] && r.at) { const rr = pos[r.a[0]][1]; relAt[rr] = Math.max(relAt[rr] || 0, r.at.length * 36 + 30); } });
+  const rowY = []; let ya = 0;
+  for (let r = 0; r < rows; r++) {
+    const inRow = ids.filter(id => pos[id][1] === r);
+    const topE = Math.max(0, ...inRow.filter(id => cloud[id].side === 'up').map(id => cloud[id].h));
+    const botE = Math.max(0, ...inRow.filter(id => cloud[id].side === 'down').map(id => cloud[id].h));
+    ya += topE; rowY[r] = ya + 20; ya += 40 + Math.max(botE, relAt[r] || 0) + 150;
+  }
+  ids.forEach(id => { box[id].cx = colX[pos[id][0]]; box[id].cy = rowY[pos[id][1]]; });
+
+  const pts = [], lines = [], shapes = [], texts = [];
+  /* 3. Entidades y sus atributos */
+  ids.forEach(id => {
+    const b = box[id], cl = cloud[id], sg = cl.side === 'up' ? -1 : 1;
+    const x = b.cx - b.w / 2, y = b.cy - b.h / 2;
+    pts.push([x, y], [x + b.w, y + b.h]);
+    shapes.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${b.w.toFixed(1)}" height="${b.h}" class="ent"/>` + svgT(b.cx, b.cy + 5, E[id].n, 'en'));
+    if (cl.items.length) {
+      const busY = b.cy + sg * (b.h / 2 + 14);
+      const xs = cl.items.map(t => b.cx + t.x).concat(b.cx);
+      lines.push(svgL([b.cx, b.cy + sg * b.h / 2], [b.cx, busY], 'ln thin'), svgL([Math.min(...xs), busY], [Math.max(...xs), busY], 'ln thin'));
+      cl.items.forEach(t => {
+        const cx = b.cx + t.x, ey = busY + sg * (32 + t.row * 38);
+        lines.push(svgL([cx, ey - sg * 15], [cx, busY], 'ln thin'));
+        shapes.push(ellipse(cx, ey, E[id].a[t.i], cl.labels[t.i]));
+        pts.push([cx - t.w / 2, ey - 16], [cx + t.w / 2, ey + 16]);
+      });
+    }
+  });
+  /* 4. Relaciones */
   const diamond = (cx, cy, r, vertical) => {
-    const w = Math.max(96, r.n.length * CW + 40), h = 58;
+    const w = Math.max(100, r.n.length * CW + 44), h = 60;
     pts.push([cx - w / 2, cy - h / 2], [cx + w / 2, cy + h / 2]);
     let s = `<polygon points="${cx},${cy - h / 2} ${cx + w / 2},${cy} ${cx},${cy + h / 2} ${cx - w / 2},${cy}" class="rel"/>`;
-    s += T(cx, cy - 1, r.n, 'rn') + T(cx, cy + 14, r.tipo, 'rt');
-    if (r.at && r.at.length) {
-      /* Cápsula con un atributo por línea: debajo del rombo, o a su derecha si la relación es vertical */
-      const aw = Math.max(...r.at.map(a => a.length)) * CW + 24, ah = r.at.length * 16 + 10;
-      const ax = vertical ? cx + w / 2 + 22 : cx - aw / 2, ay = vertical ? cy - ah / 2 : cy + h / 2 + 22;
-      pts.push([ax, ay], [ax + aw, ay + ah]);
-      s += (vertical ? L([cx + w / 2, cy], [ax, cy], 'dash') : L([cx, cy + h / 2], [cx, ay], 'dash'));
-      s += `<rect x="${ax}" y="${ay}" width="${aw}" height="${ah}" rx="10" class="ratr"/>`;
-      r.at.forEach((a, j) => { s += T(ax + aw / 2, ay + 17 + j * 16, a, 'at'); });
+    s += svgT(cx, cy - 1, r.n, 'rn') + svgT(cx, cy + 14, r.tipo, 'rt');
+    const at = r.at || [];
+    if (at.length) {   // atributos de la relación: elipses colgadas del rombo con un «peine», como en el papel
+      const mw = Math.max(...at.map(ellW));
+      let spineX, ys;
+      if (vertical) {
+        spineX = cx + w / 2 + 16;
+        ys = at.map((a, j) => cy + (j - (at.length - 1) / 2) * 36);
+        lines.push(svgL([cx + w / 2, cy], [spineX, cy], 'ln thin'));
+      } else {
+        spineX = cx - mw / 2 - 16;
+        ys = at.map((a, j) => cy + h / 2 + 34 + j * 36);
+        lines.push(svgL([cx, cy + h / 2], [cx, cy + h / 2 + 12], 'ln thin'), svgL([cx, cy + h / 2 + 12], [spineX, cy + h / 2 + 12], 'ln thin'));
+      }
+      const yTop = vertical ? Math.min(cy, ys[0]) : cy + h / 2 + 12;
+      lines.push(svgL([spineX, yTop], [spineX, Math.max(...ys, vertical ? cy : 0)], 'ln thin'));
+      at.forEach((a, j) => {
+        const ew = ellW(a), ax = vertical ? spineX + 14 + ew / 2 : cx, ay = ys[j];
+        lines.push(svgL([spineX, ay], [ax - ew / 2, ay], 'ln thin'));
+        s += ellipse(ax, ay, null, a);
+        pts.push([ax - ew / 2, ay - 16], [ax + ew / 2, ay + 16], [spineX, ay]);
+      });
     }
     return s;
   };
-  const card = (from, to, txt, side) => {
+  const card = (from, to, txt, side, id) => {
     const dx = to[0] - from[0], dy = to[1] - from[1], len = Math.hypot(dx, dy) || 1;
     const ux = dx / len, uy = dy / len, d = Math.min(30 + 40 * Math.min(Math.abs(ux), Math.abs(uy)), len * 0.4);
-    const px = -uy * side, py = ux * side;   // perpendicular hacia el lado del texto
-    if (Math.abs(px) > 0.35) {               // línea vertical o diagonal: el texto crece hacia fuera de la línea
-      const x = from[0] + ux * d + px * 7, y = from[1] + uy * d + py * 7;
-      return T(x, y + 4, txt, 'card', px > 0 ? 'start' : 'end');
-    }
-    const x = from[0] + ux * d + px * 13, y = from[1] + uy * d + py * 13;
-    return T(x, y + 4, txt, 'card');
+    let px = -uy * side, py = ux * side;
+    if (Math.abs(px) <= 0.35 && id && cloud[id].items.length && (py > 0) === (cloud[id].side === "down")) { px = -px; py = -py; }
+    if (Math.abs(px) > 0.35) return svgT(from[0] + ux * d + px * 7, from[1] + uy * d + py * 7 + 4, txt, 'crd', px > 0 ? 'start' : 'end');
+    return svgT(from[0] + ux * d + px * 13, from[1] + uy * d + py * 13 + 4, txt, 'crd');
   };
-  const lineParts = [], relParts = [];
+  const groups = {};
+  rels.forEach(r => { const k = [r.a[0], r.b[0]].sort().join('|'); (groups[k] = groups[k] || []).push(r); });
   Object.values(groups).forEach(g => g.forEach((r, k) => {
     const A = box[r.a[0]], B = box[r.b[0]];
-    if (A === B) {   // reflexiva
-      const cx = A.cx + A.w / 2 + 120, cy = A.cy - A.h / 2 - 40;
-      const p1 = [A.cx + A.w / 2, A.cy - Math.min(14, A.h / 4)], p2 = [A.cx + A.w / 4, A.cy - A.h / 2];
-      lineParts.push(`<polyline points="${p1[0]},${p1[1]} ${cx},${p1[1]} ${cx},${cy}" class="ln"/>`, `<polyline points="${p2[0]},${p2[1]} ${p2[0]},${cy} ${cx},${cy}" class="ln"/>`);
-      lineParts.push(T(p1[0] + 8, p1[1] + 16, r.b[1] + ' ' + (r.b[2] || ''), 'card', 'start'), T(p2[0] - 8, p2[1] - 10, r.a[1] + ' ' + (r.a[2] || ''), 'card', 'end'));
-      relParts.push(diamond(cx, cy, r));
+    if (A === B) {   // reflexiva: rombo arriba a la derecha, con los papeles
+      const cx = A.cx + A.w / 2 + 130, cy = A.cy - A.h / 2 - 60;
+      const p1 = [A.cx + A.w / 2, A.cy], p2 = [A.cx + A.w / 4, A.cy - A.h / 2];
+      lines.push(`<polyline points="${p1[0]},${p1[1]} ${cx},${p1[1]} ${cx},${cy}" class="ln"/>`, `<polyline points="${p2[0]},${p2[1]} ${p2[0]},${cy} ${cx},${cy}" class="ln"/>`);
+      texts.push(svgT(p1[0] + 8, p1[1] + 16, r.b[1] + ' ' + (r.b[2] || ''), 'crd', 'start'), svgT(p2[0] - 8, p2[1] - 10, r.a[1] + ' ' + (r.a[2] || ''), 'crd', 'end'));
+      shapes.push(diamond(cx, cy, r, false));
       return;
     }
-    const ea = exitPt(A, B.cx, B.cy), eb = exitPt(B, A.cx, A.cy);
+    const ea = boxExit(A, B.cx, B.cy), eb = boxExit(B, A.cx, A.cy);
     const dx = eb[0] - ea[0], dy = eb[1] - ea[1], len = Math.hypot(dx, dy) || 1;
-    /* Relaciones paralelas: se separan lo bastante para que los rombos no se pisen */
-    const maxW = Math.max(...g.map(q => Math.max(96, q.n.length * CW + 40)));
+    const maxW = Math.max(...g.map(q => Math.max(100, q.n.length * CW + 44)));
     const gap = 104 * Math.abs(dx / len) + (maxW + 24) * Math.abs(dy / len);
-    const off = (k - (g.length - 1) / 2) * gap;
-    /* La perpendicular se calcula siempre en el mismo sentido (por orden alfabético del par), aunque las relaciones vayan al revés */
-    const sg = r.a[0] < r.b[0] ? 1 : -1;
+    const off = (k - (g.length - 1) / 2) * gap, sg = r.a[0] < r.b[0] ? 1 : -1;
     const cx = (ea[0] + eb[0]) / 2 - sg * dy / len * off, cy = (ea[1] + eb[1]) / 2 + sg * dx / len * off;
-    const sa = exitPt(A, cx, cy), sb = exitPt(B, cx, cy);
-    lineParts.push(L(sa, [cx, cy], 'ln'), L(sb, [cx, cy], 'ln'));
-    lineParts.push(card(sa, [cx, cy], r.a[1], 1), card(sb, [cx, cy], r.b[1], -1));
-    relParts.push(diamond(cx, cy, r, Math.abs(dy) > Math.abs(dx)));
+    const sa = boxExit(A, cx, cy), sb = boxExit(B, cx, cy);
+    lines.push(svgL(sa, [cx, cy], 'ln'), svgL(sb, [cx, cy], 'ln'));
+    texts.push(card(sa, [cx, cy], r.a[1], 1, r.a[0]), card(sb, [cx, cy], r.b[1], -1, r.b[0]));
+    shapes.push(diamond(cx, cy, r, Math.abs(dy) > Math.abs(dx)));
   }));
-  /* 4. Jerarquías */
+  /* 5. Jerarquías */
   isas.forEach(h => {
     const S = box[h.sup], subs = h.subs.map(s => box[s]);
     const mx = subs.reduce((a, b) => a + b.cx, 0) / subs.length, my = subs.reduce((a, b) => a + b.cy - b.h / 2, 0) / subs.length;
-    const top = exitPt(S, mx, my);
-    const tx = (top[0] + mx) / 2, ty = (top[1] + my) / 2;
-    const tri = `${tx},${ty - 26} ${tx + 34},${ty + 22} ${tx - 34},${ty + 22}`;
-    pts.push([tx - 40, ty - 30], [tx + 140, ty + 26]);
-    lineParts.push(L(top, [tx, ty - 26], 'ln'));
-    subs.forEach(b => lineParts.push(L([tx, ty + 22], exitPt(b, tx, ty + 22), 'ln')));
-    relParts.push(`<polygon points="${tri}" class="rel"/>` + T(tx, ty + 14, 'ES UN', 'rt') + T(tx + 42, ty + 4, '(' + h.excl.toLowerCase() + ', ' + h.cob.toLowerCase() + ')', 'at', 'start'));
+    const top = boxExit(S, mx, my), tx = (top[0] + mx) / 2, ty = (top[1] + my) / 2;
+    pts.push([tx - 40, ty - 30], [tx + 150, ty + 26]);
+    lines.push(svgL(top, [tx, ty - 26], 'ln'));
+    subs.forEach(b => lines.push(svgL([tx, ty + 22], boxExit(b, tx, ty + 22), 'ln')));
+    shapes.push(`<polygon points="${tx},${ty - 26} ${tx + 34},${ty + 22} ${tx - 34},${ty + 22}" class="rel"/>` + svgT(tx, ty + 14, 'ES UN', 'rt') + svgT(tx + 42, ty + 4, '(' + h.excl.toLowerCase() + ', ' + h.cob.toLowerCase() + ')', 'at', 'start'));
   });
-  /* 5. Entidades */
-  const entParts = ids.map(id => {
-    const b = box[id], x = b.cx - b.w / 2, y = b.cy - b.h / 2;
-    pts.push([x, y], [x + b.w, y + b.h]);
-    let s = `<rect x="${x}" y="${y}" width="${b.w}" height="${b.h}" rx="6" class="ent"/>`;
-    s += `<rect x="${x}" y="${y}" width="${b.w}" height="30" rx="6" class="enth"/>`;
-    if (b.lines.length) s += `<rect x="${x}" y="${y + 24}" width="${b.w}" height="6" class="enth"/>` + L([x, y + 30], [x + b.w, y + 30], 'sep');
-    s += T(b.cx, y + 20, E[id].n, 'en');
-    E[id].a.forEach((a, j) => { s += `<text x="${x + 12}" y="${y + 48 + j * 17}" class="at${a.k ? ' key' : ''}">${esc(b.lines[j])}</text>`; });
-    return s;
-  });
-  /* 6. Tamaño del lienzo */
-  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-  const x0 = Math.min(...xs) - 30, y0 = Math.min(...ys) - 30, W = Math.max(...xs) - x0 + 30, H = Math.max(...ys) - y0 + 30;
-  return `<svg class="erd" viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${W.toFixed(0)} ${H.toFixed(0)}" width="${W.toFixed(0)}" role="img" aria-label="Diagrama entidad-relación de ${esc(ex.t)}">${lineParts.join('')}${relParts.join('')}${entParts.join('')}</svg>`;
+  return svgWrap(pts, lines.join('') + shapes.join('') + texts.join(''), 'Diagrama entidad-relación de ' + ex.t, 'erd');
 }
-function tablasHTML(tablas) {
-  return `<div class="tbls">${tablas.map(t => `<div class="tbl"><div class="tbl-h">${esc(t.n)}</div>${t.cols.map(c =>
-    `<div class="tbl-c${c.m.includes('PK') ? ' pk' : ''}"><span>${esc(c.n)}</span>${c.m.map(m => `<span class="badge k-${m}">${m}</span>`).join('')}</div>`).join('')}</div>`).join('')}</div>`;
+
+/* A qué tabla apunta cada FK y qué cardinalidades lleva la línea */
+function fkLinks(ex, tablas) {
+  const links = [], idx = {};
+  tablas.forEach((t, i) => (idx[t.n] = i));
+  const ent = ex.ent || {}, rels = ex.rels || [];
+  const entOf = n => Object.keys(ent).find(id => ent[id].n === n);
+  const keyOf = id => (ent[id].a.find(a => a.k) || {}).n || '';
+  const tabOf = id => idx[ent[id].n];
+  tablas.forEach((t, i) => t.cols.forEach((c, j) => {
+    if (!c.m.includes('FK')) return;
+    const own = entOf(t.n), why = c.why || '';
+    const m = /«([^»]+)»/.exec(why), r = m && rels.find(q => q.n === m[1] && !q.isa);
+    let to, ct = '', cf = '';
+    if (/Subtipo/.test(why)) {
+      const h = rels.find(q => q.isa && q.subs.includes(own));
+      if (h) { to = tabOf(h.sup); ct = '(1,1)'; cf = '(0,1)'; }
+    } else if (r && r.tipo === 'N:M') {
+      const cand = [r.a, r.b].map(s => s[0]);
+      const hit = cand.find(id => c.n === keyOf(id) && !cand.every(o => keyOf(o) === keyOf(id))) || cand.find(id => c.n.includes(ent[id].n.toLowerCase())) || cand.find(id => c.n === keyOf(id) || c.n.startsWith(keyOf(id)));
+      /* Junto a la tabla intermedia va la cardinalidad de la otra entidad: cuántas filas suyas hay por cada fila de esta */
+      if (hit) { to = tabOf(hit); ct = '(1,1)'; cf = (r.a[0] === hit ? r.b : r.a)[1]; }
+    } else if (r) {
+      const refl = r.a[0] === r.b[0];
+      const ref = refl ? r.a : r.a[0] === own ? r.b : r.a, mine = refl ? r.b : r.a[0] === own ? r.a : r.b;
+      to = tabOf(ref[0]); ct = ref[1]; cf = mine[1];
+    }
+    if (to === undefined) {   // sin relación nombrada: por el nombre de la columna
+      to = tablas.findIndex((u, k) => k !== i && u.cols.some(x => x.m.includes('PK') && !x.m.includes('FK') && (x.n === c.n || c.n.startsWith(x.n + '_'))));
+      if (to < 0) to = undefined;
+      else if (!own && /N:M/.test(why)) {   // otra columna de la tabla intermedia: busca la N:M que une las entidades de sus FK
+        const tgt = entOf(tablas[to].n);
+        const fkEnts = Object.keys(ent).filter(id => t.cols.some(x => x.m.includes('FK') && x.n === keyOf(id)));
+        const rr = r && r.tipo === 'N:M' ? r : rels.find(q => q.tipo === 'N:M' && q.n.toLowerCase() === t.n.toLowerCase()) || rels.find(q => q.tipo === 'N:M' && [q.a[0], q.b[0]].includes(tgt) && [q.a[0], q.b[0]].every(id => id === tgt || fkEnts.includes(id)));
+        ct = '(1,1)'; cf = rr ? (rr.a[0] === tgt ? rr.b : rr.a)[1] : '(0,n)';
+      }
+    }
+    if (to !== undefined) links.push({ from: i, col: j, to, ct, cf });
+  }));
+  return links;
+}
+const keyIcon = (x, y, cls) => `<g class="${cls}" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(-35)"><circle cx="0" cy="0" r="3.6"/><path d="M3.4 -0.9 H11 V0.9 H3.4 Z M8 0.9 V3.4 H9.6 V0.9 M10 0.9 V2.6 H11 V0.9"/><circle cx="0" cy="0" r="1.3" class="hole"/></g>`;
+
+function relSVG(ex, tablas) {
+  const links = fkLinks(ex, tablas);
+  const ids = tablas.map((t, i) => String(i));
+  const pairs = links.filter(l => l.from !== l.to).map(l => [String(l.from), String(l.to), 1]);
+  const { pos, cols, rows } = gridLayout(ids, pairs);
+  const RH = 24, HH = 28;
+  const B = tablas.map((t, i) => {
+    const w = Math.max(t.n.length * CW * 1.1 + 30, ...t.cols.map(c => c.n.length * CW + 46));
+    return { w, h: HH + t.cols.length * RH + 2, t };
+  });
+  const colW = [], rowH = [];
+  ids.forEach((id, i) => { const [c, r] = pos[id]; colW[c] = Math.max(colW[c] || 0, B[i].w); rowH[r] = Math.max(rowH[r] || 0, B[i].h); });
+  const colX = []; let xa = 0;
+  for (let c = 0; c < cols; c++) { colX[c] = xa; xa += (colW[c] || 0) + 170; }
+  const rowY = []; let ya = 0;
+  for (let r = 0; r < rows; r++) { rowY[r] = ya; ya += (rowH[r] || 0) + 90; }
+  B.forEach((b, i) => { const [c, r] = pos[String(i)]; b.x = colX[c] + ((colW[c] || 0) - b.w) / 2; b.y = rowY[r]; });
+  const pts = [], lines = [], shapes = [], texts = [];
+  /* Tablas */
+  B.forEach(b => {
+    pts.push([b.x, b.y], [b.x + b.w, b.y + b.h]);
+    let s = `<rect x="${b.x.toFixed(1)}" y="${b.y}" width="${b.w.toFixed(1)}" height="${b.h}" class="tb"/>`;
+    s += `<rect x="${b.x.toFixed(1)}" y="${b.y}" width="${b.w.toFixed(1)}" height="${HH}" class="tbh"/>` + svgT(b.x + b.w / 2, b.y + 19, b.t.n, 'tn');
+    b.t.cols.forEach((c, j) => {
+      const y = b.y + HH + j * RH;
+      s += svgL([b.x, y], [b.x + b.w, y], 'tbsep');
+      const pk = c.m.includes('PK'), fk = c.m.includes('FK');
+      if (pk && fk) s += keyIcon(b.x + 12, y + 14, 'kpk') + keyIcon(b.x + 20, y + 15, 'kfk');
+      else if (pk) s += keyIcon(b.x + 14, y + 14, 'kpk');
+      else if (fk) s += keyIcon(b.x + 14, y + 14, 'kfk');
+      else s += `<circle cx="${(b.x + 15).toFixed(1)}" cy="${y + 12}" r="3" class="dot"/>`;
+      s += svgT(b.x + 34, y + 16, c.n, 'col' + (pk ? ' pk' : ''), 'start');
+    });
+    shapes.push(s);
+  });
+  /* Líneas de cada FK a su tabla (codos en ángulo recto) */
+  const gapUse = {}, arrive = {}, vUse = {};
+  /* Llegadas a la misma tabla por el mismo lado: se reparten en altura para que no se pisen líneas ni cardinalidades */
+  const arrivalY = (l, side) => {
+    const T = B[l.to], pkRow = Math.max(0, T.t.cols.findIndex(c => c.m.includes('PK')));
+    const n = arrive[l.to + side] = (arrive[l.to + side] || 0) + 1;
+    /* Todas llegan dentro de la fila de la PK; la cardinalidad de la 2.ª va debajo y la de la 3.ª, más apartada */
+    const off = [0, 7, -7][n - 1] ?? 0;
+    l.n = n;
+    return T.y + HH + pkRow * RH + 12 + off;
+  };
+  /* ¿Algún tramo del camino atraviesa una tabla que no sea la de salida ni la de llegada? */
+  const blocked = (P, skip) => P.slice(1).some((q, i) => B.some((b, k) => {
+    if (skip.includes(k)) return false;
+    for (let t = 0; t <= 1; t += 0.02) { const x = P[i][0] + (q[0] - P[i][0]) * t, y = P[i][1] + (q[1] - P[i][1]) * t;
+      if (x > b.x - 6 && x < b.x + b.w + 6 && y > b.y - 6 && y < b.y + b.h + 6) return true; }
+    return false; }));
+  const pairN = {}; links.forEach(l => { const k = [l.from, l.to].sort().join('|'); pairN[k] = (pairN[k] || 0) + 1; });
+  let detour = 0;
+  /* Carriles: un tramo vertical no puede quedar a menos de 10 px de otro que se solape en altura, o se leerían como una sola línea */
+  const vSegs = [];
+  const lane = (x, ya, yb, step) => {
+    const lo = Math.min(ya, yb), hi = Math.max(ya, yb);
+    for (let k = 0; k < 12 && vSegs.some(v => Math.abs(v[0] - x) < 10 && v[1] < hi + 4 && v[2] > lo - 4); k++) x += step;
+    return x;
+  };
+  const take = P => P.slice(1).forEach((q, i) => { if (Math.abs(q[0] - P[i][0]) < 0.5) vSegs.push([q[0], Math.min(q[1], P[i][1]), Math.max(q[1], P[i][1])]); });
+  /* Llegadas previstas por cada lado de cada tabla, para mandar las de misma columna al lado más libre */
+  const sideCnt = {};
+  links.forEach(l => { const A = B[l.from], T = B[l.to]; if (l.from === l.to) return;
+    const sd = T.x > A.x + A.w / 2 ? 'L' : T.x + T.w < A.x + A.w / 2 ? 'R' : ''; if (sd) sideCnt[l.to + sd] = (sideCnt[l.to + sd] || 0) + 1; });
+  links.forEach(l => {
+    const A = B[l.from], T = B[l.to];
+    const y1 = A.y + HH + l.col * RH + 12;
+    const pa = pos[String(l.from)], pt = pos[String(l.to)];
+    /* Si hay dos FK entre las mismas tablas, cada línea sale de la fila de su columna para que se sepa cuál es cuál */
+    if (l.from !== l.to && pa[0] === pt[0] && Math.abs(pa[1] - pt[1]) === 1 && pairN[[l.from, l.to].sort().join('|')] === 1) {
+      /* Tablas una encima de otra: línea vertical directa entre sus bordes */
+      const upper = pa[1] < pt[1] ? A : T, lower = upper === A ? T : A;
+      const k = vUse[pa[0] + ':' + Math.min(pa[1], pt[1])] = (vUse[pa[0] + ':' + Math.min(pa[1], pt[1])] || 0) + 1;
+      const x = Math.max(upper.x, lower.x) + Math.min(upper.w, lower.w) * 0.72 - (k - 1) * 46;
+      const ya = upper.y + upper.h, yb = lower.y;
+      lines.push(svgL([x, ya], [x, yb], 'ln'));
+      const atA = upper === A ? ya : yb, atT = upper === T ? ya : yb;
+      texts.push(svgT(x + 5, atA + (atA === ya ? 15 : -6), l.cf, 'crd', 'start'), svgT(x + 5, atT + (atT === ya ? 15 : -6), l.ct, 'crd', 'start'));
+      return;
+    }
+    const pkRow = Math.max(0, T.t.cols.findIndex(c => c.m.includes('PK')));
+    let y2 = T.y + HH + pkRow * RH + 12;
+    if (l.from === l.to) {   // reflexiva: bucle por la derecha
+      const x = A.x + A.w, xo = x + 34;
+      lines.push(`<polyline points="${x},${y1} ${xo},${y1} ${xo},${y2} ${x},${y2}" class="ln"/>`);
+      texts.push(svgT(x + 4, y1 + 15, l.cf, 'crd', 'start'), svgT(x + 4, y2 - 5, l.ct, 'crd', 'start'));
+      pts.push([xo + 40, y1]);
+      return;
+    }
+    const right = T.x > A.x + A.w / 2 ? 1 : T.x + T.w < A.x + A.w / 2 ? -1 : 0;
+    let x1, x2, path;
+    if (right) {
+      x1 = right > 0 ? A.x + A.w : A.x; x2 = right > 0 ? T.x : T.x + T.w;
+      y2 = arrivalY(l, right > 0 ? 'L' : 'R');
+      const gk = Math.round(Math.min(x1, x2)) + ':' + Math.round(Math.max(x1, x2));
+      const n = gapUse[gk] = (gapUse[gk] || 0) + 1;
+      const mx = (x1 + x2) / 2 + (n % 2 ? 1 : -1) * Math.floor(n / 2) * 12;
+      const mxf = Math.abs(y1 - y2) < 2 ? mx : lane(mx, y1, y2, n % 2 ? 12 : -12);
+      let P = Math.abs(y1 - y2) < 2 ? [[x1, y1], [x2, y2]] : [[x1, y1], [mxf, y1], [mxf, y2], [x2, y2]];
+      if (blocked(P, [l.from, l.to])) {
+        /* Hay una tabla en medio: baja o sube al pasillo entre filas, lo recorre y entra por el hueco junto a la tabla destino */
+        detour++;
+        const xa = x1 + right * (52 + (detour % 3) * 10), xb = x2 - right * (52 + (detour % 3) * 10);
+        const gaps = [pa[1], pt[1]].flatMap(r => [rowY[r] + rowH[r] + 45, rowY[r] - 45]).map(g => g + ((detour % 3) - 1) * 10);
+        const g = gaps.find(yg => !blocked([[x1, y1], [xa, y1], [xa, yg], [xb, yg], [xb, y2], [x2, y2]], [l.from, l.to])) ?? gaps[0];
+        const xaf = lane(xa, y1, g, right * 10), xbf = lane(xb, g, y2, -right * 10);
+        P = [[x1, y1], [xaf, y1], [xaf, g], [xbf, g], [xbf, y2], [x2, y2]];
+        pts.push([xa, g - 10], [xb, g + 10]);
+      }
+      take(P);
+      path = P.map(q => q.join(',')).join(' ');
+      texts.push(svgT(x1 + right * 6, y1 - 6, l.cf, 'crd', right > 0 ? 'start' : 'end'), svgT(x2 - right * (6 + (l.n > 2 ? 44 : 0)), y2 + (l.n === 2 ? 15 : -6), l.ct, 'crd', right > 0 ? 'end' : 'start'));
+    } else {   // misma columna: sale por el lado con menos llegadas, rodea por fuera de las cardinalidades y vuelve
+      const sd = (sideCnt[l.to + 'L'] || 0) < (sideCnt[l.to + 'R'] || 0) ? 'L' : 'R', dir = sd === 'R' ? 1 : -1;
+      sideCnt[l.to + sd] = (sideCnt[l.to + sd] || 0) + 1;
+      x1 = sd === 'R' ? A.x + A.w : A.x; x2 = sd === 'R' ? T.x + T.w : T.x;
+      y2 = arrivalY(l, sd);
+      const gk = 'c' + sd + Math.round(dir > 0 ? Math.max(x1, x2) : Math.min(x1, x2));
+      const n = gapUse[gk] = (gapUse[gk] || 0) + 1;
+      const xo = lane((dir > 0 ? Math.max(x1, x2) : Math.min(x1, x2)) + dir * (50 + (n - 1) * 12), y1, y2, dir * 12);
+      take([[xo, y1], [xo, y2]]);
+      path = `${x1},${y1} ${xo},${y1} ${xo},${y2} ${x2},${y2}`;
+      const an = dir > 0 ? 'start' : 'end';
+      texts.push(svgT(x1 + dir * 5, y1 - 6, l.cf, 'crd', an), svgT(x2 + dir * 5, y2 + (l.n === 2 ? 15 : -6) - (l.n > 2 ? 13 : 0), l.ct, 'crd', an));
+      pts.push([xo + dir * 30, y1]);
+    }
+    lines.push(`<polyline points="${path}" class="ln"/>`);
+  });
+  return svgWrap(pts, shapes.join('') + lines.join('') + texts.join(''), 'Modelo relacional de ' + ex.t, 'erd rel-d');
 }
 
 function renderFinal() {
@@ -1690,13 +1938,14 @@ function renderFinal() {
     <span class="eyebrow">Ejercicio completado</span>
     <h2>Has resuelto <span class="grad">${esc(ex.t)}</span></h2>
     ${er ? `<h3 class="fin-h">Diagrama entidad-relación</h3>
-    <p class="fin-p">Rectángulos: entidades, con la clave subrayada. Rombos: relaciones, con su tipo debajo del nombre. Junto a cada entidad, su cardinalidad (mín,máx). En la cápsula de debajo de un rombo, los atributos de la relación.</p>
-    <p class="fin-p erd-hint">Desliza el diagrama a los lados para verlo entero.</p>
+    <p class="fin-p">Rectángulos: entidades. Elipses: atributos (la clave, subrayada). Rombos: relaciones, con su tipo debajo del nombre; si tienen atributos, cuelgan del rombo. Junto a cada entidad, su cardinalidad (mín,máx).</p>
+    <p class="fin-p erd-hint">Desliza los diagramas a los lados para verlos enteros.</p>
     <div class="erd-wrap">${erdSVG(ex)}</div>
     <h3 class="fin-h">Modelo relacional</h3>
-    <p class="fin-p">Una tarjeta por tabla. La clave primaria va subrayada y marcada con PK; las claves ajenas, con FK.</p>` :
-    `<p class="fin-p">Estas son las tablas en FNBC. La clave primaria va subrayada y marcada con PK.</p>`}
-    ${tablasHTML(s.tablas)}
+    <p class="fin-p">Una caja por tabla. Llave dorada: clave primaria (PK). Llave gris: clave ajena (FK), con una línea hasta la tabla a la que apunta y la cardinalidad en cada extremo.</p>` :
+    `<h3 class="fin-h">Tablas en FNBC</h3>
+    <p class="fin-p">Llave dorada: clave primaria (PK).</p>`}
+    <div class="erd-wrap">${relSVG(ex, s.tablas)}</div>
     <div class="acciones" style="justify-content:center">
       <button class="btn" id="f-home">Volver al inicio</button>
       <button class="btn ghost" id="f-again">Repetir este ejercicio</button>
