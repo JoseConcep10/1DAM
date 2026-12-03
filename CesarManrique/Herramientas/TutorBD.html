@@ -122,6 +122,11 @@ main { max-width: 1320px; margin: 0 auto; padding: 24px 20px 80px; }
 table.datos { border-collapse: collapse; font-size: 12px; width: 100%; }
 table.datos th { background: var(--surface-3); text-align: left; padding: 7px 9px; font: 600 11.5px var(--f-mono); white-space: nowrap; }
 table.datos td { padding: 6px 9px; border-top: 1px solid var(--border); color: var(--text-2); white-space: nowrap; }
+.campos-h { margin-bottom: 4px; }
+.campos { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0 0 12px; font-size: 13px; }
+.campos dt { font: 600 12.5px var(--f-mono); color: var(--text); }
+.campos dd { margin: 0; color: var(--text-2); }
+@media (max-width: 520px) { .campos { grid-template-columns: 1fr; gap: 0; } .campos dd { margin-bottom: 6px; } }
 .dfs { font-family: var(--f-mono); font-size: 12.5px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; color: var(--text); white-space: pre-wrap; }
 
 .trabajo { min-width: 0; }
@@ -291,8 +296,8 @@ html:not([data-tema="claro"]) .erd .tbh { fill: #24432C; }
 .ayuda-dnd { font-size: 12.5px; color: var(--text-3); margin: 0 0 8px; }
 
 @media (max-width: 900px) {
-  .ej { grid-template-columns: 1fr; }
-  .enun { position: static; max-height: 300px; }
+  .ej { grid-template-columns: minmax(0, 1fr); }
+  .enun { position: static; max-height: none; overflow: visible; min-width: 0; }
 }
 @media (max-width: 520px) {
   main { padding: 16px 16px 70px; }
@@ -920,6 +925,8 @@ const NORM = [
 {
   id: 'n-libros', grupo: 'act', t: 'Préstamo de libros', sub: 'Actividad 3 · ejercicio 1', name: 'LIBROS',
   attrs: ['CodLibro', 'Titulo', 'Autor', 'Editorial', 'NombreLector', 'FechaDev'],
+  ctx: "Una biblioteca apunta en una sola tabla los préstamos de sus libros: qué libro se lleva cada lector y cuándo tiene que devolverlo.",
+  campos: [["CodLibro", "código que identifica cada libro de la biblioteca"], ["Titulo", "título del libro"], ["Autor", "quién escribió el libro"], ["Editorial", "empresa que publicó el libro"], ["NombreLector", "persona que se lleva el libro prestado"], ["FechaDev", "fecha en la que tiene que devolverlo"]],
   datos: [['CodLibro', 'Titulo', 'Autor', 'Editorial', 'NombreLector', 'FechaDev'],
     ['1001', 'Variable compleja', 'Murray Spiegel', 'McGraw Hill', 'Pérez Gómez, Juan', '15/04/2005'],
     ['1004', 'Visual Basic 5', 'E. Petroustsos', 'Anaya', 'Ríos Terán, Ana', '17/04/2005'],
@@ -944,6 +951,8 @@ const NORM = [
 {
   id: 'n-peliculas', grupo: 'act', t: 'Películas y actores', sub: 'Actividad 3 · ejercicio 2', name: 'PELICULA',
   attrs: ['Titulo', 'Año', 'Duracion', 'Tipo', 'Estudio', 'Direccion_Estudio', 'Actor'],
+  ctx: "Una web de cine guarda en una sola tabla información de películas, estudios de cine y actores.",
+  campos: [["Titulo", "título de la película"], ["Año", "año de estreno"], ["Duracion", "duración en minutos"], ["Tipo", "si es en color o en blanco y negro"], ["Estudio", "productora que hizo la película"], ["Direccion_Estudio", "dónde está el estudio"], ["Actor", "actor o actriz que sale en la película"]],
   datos: [['Titulo', 'Año', 'Duracion', 'Tipo', 'Estudio', 'Direccion_Estudio', 'Actor'],
     ['Star Wars', '1977', '124', 'Color', 'Fox', 'Hollywood', 'Carrie Fisher'],
     ['Star Wars', '1977', '124', 'Color', 'Fox', 'Hollywood', 'Mark Hamill'],
@@ -969,6 +978,8 @@ const NORM = [
 {
   id: 'n-estudiantes', grupo: 'act', t: 'Estudiantes y materias', sub: 'Actividad 3 · ejercicio 3', name: 'ESTUDIANTE',
   attrs: ['Nombre_Estudiante', 'Numero_identificacion', 'Sexo', 'Docente', 'Materias'],
+  ctx: "Un colegio guarda en una tabla qué materias cursa cada estudiante y qué docente da cada clase.",
+  campos: [["Nombre_Estudiante", "nombre y apellidos del estudiante"], ["Numero_identificacion", "número de su documento de identidad"], ["Sexo", "sexo del estudiante"], ["Docente", "profesor o profesora que da la clase"], ["Materias", "asignatura que cursa"]],
   datos: [['Nombre_Estudiante', 'Numero_identificacion', 'Sexo', 'Docente', 'Materias'],
     ['Melisa Rios Buritica', '1007306575', 'Femenino', 'Daniel perez', 'Matematicas'],
     ['Jhon Cuervo Naranjo', '1305879059', 'Masculino', 'Claudia Naranjo', 'Ingles'],
@@ -991,10 +1002,12 @@ const NORM = [
 {
   id: 'n-deportistas', grupo: 'act', t: 'Deportistas y patrocinadores', sub: 'Actividad 3 · ejercicio 4', name: 'DEPORTISTA',
   attrs: ['DNI', 'Apellidos', 'Nombre', 'Deporte', 'Patrocinador', 'Edad'],
+  ctx: "Una federación guarda los datos de sus deportistas, los deportes que practican y las marcas que los patrocinan.",
+  campos: [["DNI", "documento de identidad del deportista"], ["Apellidos", "apellidos"], ["Nombre", "nombre"], ["Deporte", "deporte que practica"], ["Patrocinador", "marca que le paga por llevar su publicidad"], ["Edad", "años que tiene"]],
   datos: [['DNI', 'Apellidos', 'Nombre', 'Deporte', 'Patrocinador', 'Edad'],
     ['6754567B', 'Ruiz García', 'Luis', 'Ciclismo, Triatlón', 'Nike', '24'],
-    ['8976345K', 'Pérez Illán', 'Marta', 'Atletismo', 'Reebok, Asics', '2fí'],
-    ['5436725 H', 'Juárez Lis', 'Ana', 'Atletismo', 'Adidas', '29']],
+    ['8976345K', 'Pérez Illán', 'Marta', 'Atletismo', 'Reebok, Asics', '26'],
+    ['5436725H', 'Juárez Lis', 'Ana', 'Atletismo', 'Adidas', '29']],
   anom: [
     ['Grupo repetitivo', 'Luis tiene dos deportes en la misma celda y Marta dos patrocinadores.'],
     ['Modificación', 'Si un deportista practicara varios deportes en filas distintas, sus apellidos, nombre y edad se repetirían, y al cumplir años habría que cambiar la edad en todas esas filas.'],
@@ -1011,6 +1024,8 @@ const NORM = [
 {
   id: 'n-ordenes', grupo: 'act', t: 'Órdenes de compra', sub: 'Actividad 3 · ejercicio 5', name: 'ORDENES',
   attrs: ['id_orden', 'fecha', 'id_cliente', 'nom_cliente', 'estado', 'num_art', 'nom_art', 'cant', 'precio'],
+  ctx: "Una tienda de material deportivo guarda en una tabla sus órdenes de compra, es decir, los pedidos que le hacen sus clientes.",
+  campos: [["id_orden", "número de la orden de compra (el pedido)"], ["fecha", "día en que se hizo la orden"], ["id_cliente", "código del cliente"], ["nom_cliente", "nombre del cliente"], ["estado", "ciudad del cliente (en el ejercicio original se llama «estado»)"], ["num_art", "código del artículo"], ["nom_art", "nombre del artículo"], ["cant", "unidades de ese artículo que se piden"], ["precio", "precio del artículo"]],
   datos: [['id_orden', 'fecha', 'id_cliente', 'nom_cliente', 'estado', 'num_art', 'nom_art', 'cant', 'precio'],
     ['2301', '23/02/11', '101', 'Martin', 'Caracas', '3786', 'Red', '3', '35,00'],
     ['2301', '23/02/11', '101', 'Martin', 'Caracas', '4011', 'Raqueta', '6', '65,00'],
@@ -1037,6 +1052,9 @@ const NORM = [
 {
   id: 't-reparto', grupo: 'teo', t: 'Repartos de proveedores', sub: 'Teoría · ejemplo 1', name: 'REPARTO',
   attrs: ['Cod_Pr', 'Cod_Mat', 'Ciudad', 'Categoria', 'Cant'],
+  ctx: "Una empresa apunta cuánto material le reparte cada proveedor. Cada proveedor tiene su sede en una ciudad, y la empresa clasifica las ciudades por categorías (A, B o C).",
+  campos: [["Cod_Pr", "código del proveedor (P1, P2…)"], ["Cod_Mat", "código del material (M1 = tornillos, M2 = tuercas, M3 = arandelas)"], ["Ciudad", "ciudad donde está el proveedor"], ["Categoria", "categoría de esa ciudad"], ["Cant", "unidades de ese material que reparte ese proveedor"]],
+  datos: [["Cod_Pr", "Cod_Mat", "Ciudad", "Categoria", "Cant"], ["P1", "M1", "Madrid", "A", "300"], ["P1", "M2", "Madrid", "A", "200"], ["P2", "M1", "Sevilla", "B", "400"], ["P3", "M2", "Madrid", "A", "150"], ["P3", "M3", "Madrid", "A", "100"], ["P4", "M1", "Bilbao", "C", "250"]],
   dadas: 'Cod_Pr → Ciudad\nCiudad → Categoria\nCod_Pr, Cod_Mat → Cant',
   deps: [
     [['Cod_Pr'], ['Ciudad'], 'parcial', 'Cod_Pr es solo una parte de la clave (Cod_Pr, Cod_Mat): parcial.'],
@@ -1050,6 +1068,9 @@ const NORM = [
 {
   id: 't-cursos', grupo: 'teo', t: 'Cursos y profesores', sub: 'Teoría · ejemplo 2', name: 'CURSOS',
   attrs: ['Prof', 'Fecha', 'Curso', 'Precio', 'Dom', 'C_Pos'],
+  ctx: "Una academia apunta qué cursos da cada profesor y en qué fecha. De cada curso guarda su precio y de cada profesor, su domicilio y el código postal.",
+  campos: [["Prof", "profesor que da el curso"], ["Fecha", "día en que lo da"], ["Curso", "nombre del curso"], ["Precio", "precio del curso en euros"], ["Dom", "domicilio (calle y número) del profesor"], ["C_Pos", "código postal de ese domicilio"]],
+  datos: [["Prof", "Fecha", "Curso", "Precio", "Dom", "C_Pos"], ["García", "10/01/2025", "Excel", "120", "C/ Mayor 5", "35001"], ["García", "15/02/2025", "Access", "150", "C/ Mayor 5", "35001"], ["López", "10/01/2025", "Excel", "120", "Av. Marítima 12", "35002"], ["López", "20/03/2025", "Java", "200", "Av. Marítima 12", "35002"], ["Ruiz", "15/02/2025", "Access", "150", "C/ León 3", "35010"]],
   dadas: 'Curso → Precio\nProf → Dom\nDom → C_Pos',
   deps: [
     [['Curso'], ['Precio'], 'parcial', 'Curso es solo una parte de la clave (Prof, Fecha, Curso): parcial.'],
@@ -1063,6 +1084,9 @@ const NORM = [
 {
   id: 't-prestamo', grupo: 'teo', t: 'Préstamo de libros (2FN)', sub: 'Teoría · ejemplo de 2FN', name: 'PRESTAMO',
   attrs: ['ISBN', 'Cod_socio', 'Fecha', 'num_dias', 'editorial'],
+  ctx: "Una biblioteca apunta cada préstamo: qué libro se lleva qué socio, qué día y para cuántos días. También guarda la editorial de cada libro.",
+  campos: [["ISBN", "código que identifica un libro (el que viene en la contraportada)"], ["Cod_socio", "código del socio de la biblioteca"], ["Fecha", "día en que se presta el libro"], ["num_dias", "días que el socio puede tenerlo"], ["editorial", "editorial que publicó el libro"]],
+  datos: [["ISBN", "Cod_socio", "Fecha", "num_dias", "editorial"], ["978-84-415-3829", "S01", "03/03/2025", "15", "Anaya"], ["978-84-415-3829", "S02", "20/03/2025", "7", "Anaya"], ["978-84-481-9562", "S01", "03/03/2025", "15", "McGraw Hill"], ["978-84-481-9562", "S01", "10/04/2025", "7", "McGraw Hill"], ["978-84-206-7104", "S03", "12/04/2025", "30", "Alianza"]],
   dadas: 'ISBN, Cod_socio, Fecha → num_dias\nISBN → editorial',
   deps: [
     [['ISBN', 'Cod_socio', 'Fecha'], ['num_dias'], 'completa', 'Necesita la clave entera: completa.'],
@@ -1075,6 +1099,9 @@ const NORM = [
 {
   id: 't-empleado', grupo: 'teo', t: 'Empleado y código postal (3FN)', sub: 'Teoría · ejemplo de 3FN', name: 'EMPLEADO',
   attrs: ['Nombre', 'Direccion', 'Cod_Postal'],
+  ctx: "Una empresa guarda de cada empleado su dirección y el código postal de esa dirección.",
+  campos: [["Nombre", "nombre del empleado"], ["Direccion", "calle y número donde vive"], ["Cod_Postal", "código postal de esa dirección"]],
+  datos: [["Nombre", "Direccion", "Cod_Postal"], ["Ana Pérez", "C/ Mayor 5", "35001"], ["Luis Gil", "C/ Triana 20", "35002"], ["Marta Ruiz", "C/ Mayor 5", "35001"], ["Pedro Sosa", "Av. Mesa y López 8", "35007"]],
   dadas: 'Nombre → Direccion\nDireccion → Cod_Postal',
   deps: [
     [['Nombre'], ['Direccion'], 'completa', 'Nombre es la clave entera: completa.'],
@@ -1087,6 +1114,9 @@ const NORM = [
 {
   id: 't-evaluacion', grupo: 'teo', t: 'Evaluación (FNBC)', sub: 'Teoría · ejemplo de FNBC', name: 'EVALUACION',
   attrs: ['dni', 'nombre', 'codalumno', 'codasig', 'nota'],
+  ctx: "Un instituto guarda las notas de sus alumnos. Cada alumno tiene su DNI y, además, un número de alumno que le da el centro.",
+  campos: [["dni", "DNI del alumno"], ["nombre", "nombre del alumno"], ["codalumno", "número de alumno que le da el centro"], ["codasig", "código de la asignatura (BD = Bases de Datos, PRO = Programación, LM = Lenguajes de Marcas)"], ["nota", "nota que saca en esa asignatura"]],
+  datos: [["dni", "nombre", "codalumno", "codasig", "nota"], ["11111111A", "Ana", "A01", "BD", "8"], ["11111111A", "Ana", "A01", "PRO", "7"], ["22222222B", "Luis", "A02", "BD", "5"], ["22222222B", "Luis", "A02", "LM", "6"], ["33333333C", "Marta", "A03", "PRO", "9"]],
   dadas: 'dni → nombre, codalumno\ncodalumno → dni\ndni, codasig → nota',
   deps: [
     [['dni'], ['nombre', 'codalumno'], 'parcial', 'dni es solo una parte de la clave (dni, codasig): parcial.'],
@@ -1100,6 +1130,9 @@ const NORM = [
 {
   id: 't-alumno', grupo: 'teo', t: 'Alumno con varias asignaturas (1FN)', sub: 'Teoría · ejemplo de 1FN', name: 'ALUMNO',
   attrs: ['dni', 'nombre', 'asignatura'],
+  ctx: "Un instituto guarda de cada alumno su DNI, su nombre y las asignaturas en las que está matriculado.",
+  campos: [["dni", "DNI del alumno"], ["nombre", "nombre y apellido"], ["asignatura", "asignaturas en las que está matriculado (BD = Bases de Datos, PRO = Programación, LM = Lenguajes de Marcas, ED = Entornos de Desarrollo)"]],
+  datos: [["dni", "nombre", "asignatura"], ["11111111A", "Ana López", "BD, PRO, LM"], ["22222222B", "Luis Gil", "BD"], ["33333333C", "Marta Ruiz", "PRO, ED"], ["44444444D", "Pedro Sosa", "LM"]],
   dadas: 'dni → nombre\nasignatura: multivaluado (un alumno tiene varias)',
   multi: [['asignatura', ['dni']]],
   deps: [[['dni'], ['nombre'], 'completa', 'dni es la clave entera: completa.']],
@@ -1415,7 +1448,9 @@ function openEx(id) {
 function enunHTML(ex) {
   if (ex.kind === 'er') return `<h2>Enunciado</h2>${ex.enun.map(p => `<p>${esc(p)}</p>`).join('')}`;
   let h = `<h2>Relación ${esc(ex.name)}</h2><p class="mono" style="color:var(--text)">${esc(ex.name)} (${ex.attrs.map(esc).join(', ')})</p>`;
-  if (ex.datos) h += `<p>Normaliza hasta FNBC indicando las anomalías.</p><div class="datos-wrap"><table class="datos"><thead><tr>${ex.datos[0].map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${ex.datos.slice(1).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  if (ex.ctx) h += `<p>${esc(ex.ctx)}</p>`;
+  if (ex.campos) h += `<p class="campos-h">Qué es cada campo:</p><dl class="campos">${ex.campos.map(([c, d]) => `<dt>${esc(c)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>`;
+  if (ex.datos) h += `<p>${ex.anom ? 'Normaliza hasta FNBC indicando las anomalías.' : 'Así se ve la tabla con algunos datos, todavía sin normalizar:'}</p><div class="datos-wrap"><table class="datos"><thead><tr>${ex.datos[0].map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${ex.datos.slice(1).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   if (ex.dadas) h += `<p>Dependencias funcionales que da el enunciado:</p><div class="dfs">${esc(ex.dadas)}</div>`;
   return h;
 }
