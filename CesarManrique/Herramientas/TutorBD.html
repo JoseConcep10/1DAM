@@ -166,7 +166,7 @@ table.datos td { padding: 6px 9px; border-top: 1px solid var(--border); color: v
 .tok.k-FK { color: var(--accent-text); border-color: rgba(125,162,255,.45); }
 .tok.k-Compuesto { color: #C4B5FD; border-color: rgba(162,116,255,.45); }
 .tok.k-Multivaluado { color: #F9A8D4; border-color: rgba(255,46,147,.45); }
-.fantasma { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; opacity: .95; box-shadow: 0 14px 40px rgba(0,0,0,.55); transform-origin: center; }
+.fantasma { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; opacity: .95; box-shadow: 0 14px 40px rgba(0,0,0,.55); transform-origin: center; transition: none; margin: 0; box-sizing: border-box; }
 .badge { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 6px; font: 700 10px/1 var(--f-titulo); letter-spacing: .04em; cursor: pointer; border: 0; }
 .badge.k-Clave, .badge.k-PK { background: rgba(251,191,36,.18); color: #FDE68A; }
 .badge.k-FK { background: rgba(125,162,255,.18); color: var(--accent-text); }
@@ -1775,8 +1775,13 @@ document.addEventListener('pointermove', e => {
   if (!drag.moved) {
     if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
     drag.moved = true;
+    /* La copia sale exactamente donde está la ficha y conserva el punto por el que se agarró */
+    const o = drag.el.getBoundingClientRect();
+    drag.ox = drag.x - o.left; drag.oy = drag.y - o.top;
     ghost = drag.el.cloneNode(true);
     ghost.classList.add('fantasma'); ghost.classList.remove('sel');
+    ghost.style.width = o.width + 'px';
+    ghost.style.transform = `translate(${o.left}px, ${o.top}px)`;
     document.body.append(ghost);
     if (!drag.payload.startsWith('t|')) drag.el.classList.add('origen');
     document.body.style.cursor = 'grabbing';
@@ -1785,8 +1790,7 @@ document.addEventListener('pointermove', e => {
   /* Desplazamiento automático al acercarse a los bordes mientras se arrastra */
   drag.vy = e.clientY < 90 ? -14 : e.clientY > innerHeight - 70 ? 14 : 0;
   if (drag.vy && !drag.auto) drag.auto = setInterval(() => { if (drag && drag.vy) scrollBy(0, drag.vy); }, 16);
-  const r = ghost.getBoundingClientRect();
-  ghost.style.transform = `translate(${e.clientX - r.width / 2}px, ${e.clientY - r.height / 2}px) rotate(-2deg)`;
+  ghost.style.transform = `translate(${e.clientX - drag.ox}px, ${e.clientY - drag.oy}px) rotate(-2deg)`;
   const t = targetAt(e.clientX, e.clientY);
   const el = t ? (t.chipEl || t.zoneEl) : null;
   if (hoverEl !== el) { if (hoverEl) hoverEl.classList.remove('hover-dz'); hoverEl = el; if (el) el.classList.add('hover-dz'); }
