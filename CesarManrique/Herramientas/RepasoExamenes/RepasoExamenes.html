@@ -851,7 +851,8 @@ function vistaVisor(a, e, tipo, j) {
   const doc = lista[tipo === 'creador' ? 0 : j];
   if (!doc) return vistaAsignatura(a);
   // Los creadores y páginas HTML reciben el tema del menú para que no salga uno claro encima de otro oscuro
-  const src = ruta(doc.ruta) + (tipo === 'creador' || /\.html$/i.test(doc.ruta) ? '?tema=' + tema : '');
+  /* Las páginas HTML llevan ?v= para que el móvil no enseñe una copia vieja guardada en caché */
+  const src = ruta(doc.ruta) + (tipo === 'creador' || /\.html$/i.test(doc.ruta) ? '?tema=' + tema + '&v=' + Date.now() : '');
   const nombre = doc.titulo || nombreDoc(e, tipo);
   const sec = seccionDe(tipo);
   const volver = '#/' + a.id + (sec === 'examen' ? '' : '/' + sec);
