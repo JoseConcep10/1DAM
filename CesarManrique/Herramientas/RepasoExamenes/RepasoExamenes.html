@@ -191,6 +191,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+html { scrollbar-gutter: stable; }
 html, body { margin: 0; height: 100%; }
 body { background: #0B0B0C; }
 body.claro { background: #fff; }
@@ -249,41 +250,83 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .seccion { margin-top: 34px; }
 .seccion > h2 { font: 600 11px var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); margin: 0 0 12px; }
 
-/* ---------- tarjetas de asignatura ---------- */
-.asigs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-.asig { position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 172px; padding: 20px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-decoration: none; overflow: hidden; transition: border-color var(--dur-2), transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2); }
-.asig::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--c); }
-.asig::after { content: ""; position: absolute; right: -60px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 22%, transparent), transparent); pointer-events: none; }
-.asig:hover { border-color: color-mix(in srgb, var(--c) 55%, var(--border)); transform: translateY(-2px); box-shadow: 0 14px 34px -18px color-mix(in srgb, var(--c) 80%, transparent); }
-.asig .sigla { font: 700 24px/1 var(--f-ui); letter-spacing: .02em; color: color-mix(in srgb, var(--c) 70%, var(--text)); }
-.asig .sigla small { font-size: 11px; font-weight: 500; color: var(--text-3); letter-spacing: .06em; margin-left: 6px; }
-.asig .nom { font: 600 15px/1.3 var(--f-titulo); letter-spacing: -.01em; color: var(--text); text-wrap: balance; }
-.asig .pie { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px; }
-.tag { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); font: 500 11px var(--f-ui); }
-.tag .d { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); }
-.tag.creador .d { background: var(--ok); }
-.tag.pdf .d { background: var(--warn); }
-.tag.vacia { color: var(--text-3); border-style: dashed; background: transparent; }
+.stat .l { display: flex; align-items: center; gap: 6px; }
+.stat .l svg { width: 13px; height: 13px; color: var(--acento-texto); }
+.hero p b { color: var(--text); font-weight: 600; }
 
-/* ---------- exámenes de una asignatura ---------- */
-.columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
-.columna > h2 { display: flex; align-items: center; gap: 8px; font: 600 11px var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
-.columna > h2 svg { width: 14px; height: 14px; color: var(--acento-texto); }
-.columna > h2 .cuenta { margin-left: auto; min-width: 22px; height: 20px; padding: 0 6px; display: grid; place-items: center; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-size: 11px; letter-spacing: 0; }
-.columna .vacio { padding: 32px 22px; }
-.examenes { display: grid; gap: 14px; }
-.examen { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; padding: 22px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); overflow: hidden; color: inherit; text-decoration: none; transition: border-color var(--dur-2), transform var(--dur-2) var(--ease-out); }
-.examen:hover { border-color: color-mix(in srgb, var(--acento) 50%, var(--border)); transform: translateY(-1px); }
+/* ---------- inicio: carrusel de asignaturas ---------- */
+.carrusel { margin-top: 38px; }
+.carr-cab { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.carr-cab h2 { font: 600 11px var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); margin: 0; }
+.carr-cab .pos { margin-left: 8px; color: var(--text-2); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.carr-flechas { margin-left: auto; display: flex; gap: 8px; }
+.carr-flechas .btn { border-radius: 50%; width: 38px; min-height: 38px; }
+.carr-pista { --ancho: clamp(270px, 36vw, 400px); display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 26px calc(50% - var(--ancho) / 2) 30px; margin: 0 -24px; outline: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); cursor: grab; }
+.carr-pista::-webkit-scrollbar { display: none; }
+.carr-pista.arrastrando { cursor: grabbing; scroll-snap-type: none; }
+.carr-pista.arrastrando .slide { pointer-events: none; }
+.carr-pista:focus-visible .slide.activa { outline: 2px solid var(--c); outline-offset: 4px; }
+.slide { --d: 1; --c: var(--c0); --t: var(--t0); position: relative; flex: none; width: var(--ancho); min-height: 300px; display: flex; flex-direction: column; gap: 12px; padding: 26px 24px 22px; border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--c) 30%, var(--border)); background: var(--surface); color: var(--text); text-decoration: none; overflow: hidden; scroll-snap-align: center; isolation: isolate;
+  transform: scale(calc(1 - var(--d) * .1)); opacity: calc(1 - var(--d) * .5); transition: transform 120ms linear, opacity 120ms linear, box-shadow var(--dur-3), border-color var(--dur-2); user-select: none; -webkit-user-drag: none; }
+.concep-dark .slide[data-oscuro] { --c: color-mix(in srgb, var(--c0) 55%, #fff); --t: #0B0B0C; }
+.slide::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); }
+.slide .brillo { position: absolute; z-index: -1; right: -90px; top: -90px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 30%, transparent), transparent); transition: transform var(--dur-3) var(--ease-out); }
+.slide.activa { border-color: color-mix(in srgb, var(--c) 60%, var(--border)); box-shadow: 0 26px 60px -30px color-mix(in srgb, var(--c) 85%, transparent); }
+.slide.activa .brillo { transform: scale(1.25); }
+.slide .sigla { font: 700 46px/1 var(--f-ui); letter-spacing: -.01em; color: color-mix(in srgb, var(--c) 78%, var(--text)); }
+.slide .sigla small { font-size: 12px; font-weight: 500; color: var(--text-3); letter-spacing: .06em; margin-left: 8px; vertical-align: middle; }
+.slide .nom { font: 600 19px/1.3 var(--f-titulo); letter-spacing: -.015em; text-wrap: balance; }
+.slide .cifras { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cifra { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 6px; padding: 10px 10px 9px; border-radius: 12px; background: color-mix(in srgb, var(--c) 9%, var(--surface-2)); border: 1px solid var(--border); }
+.cifra svg { width: 14px; height: 14px; color: color-mix(in srgb, var(--c) 75%, var(--text)); }
+.cifra b { font: 600 18px/1 var(--f-titulo); font-variant-numeric: tabular-nums; }
+.cifra span { grid-column: 1 / -1; margin-top: 5px; font-size: 10.5px; color: var(--text-3); text-transform: uppercase; letter-spacing: .07em; }
+.cifra.cero { background: transparent; border-style: dashed; }
+.cifra.cero b, .cifra.cero svg { color: var(--text-3); }
+.slide .entrar { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; height: 34px; padding: 0 14px; border-radius: 10px; background: var(--c); color: var(--t); font: 600 12.5px var(--f-ui); opacity: 0; transform: translateY(6px); transition: opacity var(--dur-2), transform var(--dur-2) var(--ease-out); }
+.slide .entrar svg { width: 15px; height: 15px; transition: transform var(--dur-2) var(--ease-out); }
+.slide.activa .entrar { opacity: 1; transform: none; }
+.slide.activa:hover .entrar svg { transform: translateX(3px); }
+.puntos { display: flex; justify-content: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 4px; }
+.punto { --c: var(--c0); display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text-3); font: 500 11.5px var(--f-ui); flex: none; transition: background-color var(--dur-2), color var(--dur-2), border-color var(--dur-2); }
+.concep-dark .punto[data-oscuro] { --c: color-mix(in srgb, var(--c0) 55%, #fff); }
+.punto .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c); transition: transform var(--dur-2) var(--ease-out); }
+.punto:hover { color: var(--text); background: var(--surface); }
+.punto[aria-current="true"] { color: var(--text); border-color: color-mix(in srgb, var(--c) 60%, var(--border)); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.punto[aria-current="true"] .dot { transform: scale(1.3); }
+
+/* ---------- asignatura: selector Examen / Resumen / Ayuda ---------- */
+.selector { --i: 0; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); max-width: 560px; padding: 5px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); scroll-margin-top: 80px; }
+.selector .pildora { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 3); border-radius: 11px; background: var(--acento-fondo); box-shadow: 0 8px 22px -12px var(--acento); transform: translateX(calc(var(--i) * 100%)); transition: transform var(--dur-3) var(--ease-out); }
+.sel { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 10px; border: 0; border-radius: 11px; background: transparent; color: var(--text-2); font: 600 13px var(--f-ui); transition: color var(--dur-2); }
+.sel svg { width: 16px; height: 16px; flex: none; }
+.sel:hover { color: var(--text); }
+.sel[aria-selected="true"] { color: var(--acento-tinta); }
+.sel .cuenta { min-width: 20px; height: 19px; padding: 0 6px; display: grid; place-items: center; border-radius: 999px; background: color-mix(in srgb, currentColor 14%, transparent); font-size: 11px; font-variant-numeric: tabular-nums; }
+.slider { position: relative; overflow: hidden; margin: 0 -12px; transition: height var(--dur-3) var(--ease-out); }
+.pista { display: flex; align-items: flex-start; transition: transform 560ms var(--ease-out); }
+.slider.sin-anim, .slider.sin-anim .pista, .slider.sin-anim .panel { transition: none; }
+.panel { flex: 0 0 100%; min-width: 0; padding: 22px 12px 8px; opacity: .2; transition: opacity 480ms var(--ease-out); }
+.panel.activo { opacity: 1; }
+.panel .intro { margin: 0 0 16px; color: var(--text-2); font: 400 14px/1.55 var(--f-prosa); }
+.panel-pie { display: flex; justify-content: space-between; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); }
+.examenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.examen { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; padding: 20px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); overflow: hidden; color: inherit; text-decoration: none; transition: border-color var(--dur-2), transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2); }
+.examen:hover { border-color: color-mix(in srgb, var(--acento) 50%, var(--border)); transform: translateY(-2px); box-shadow: 0 16px 34px -22px var(--acento); }
 .examen:hover .btn:not(.btn--primary) { background: var(--surface-2); }
-.examen:not(.examen--creador)::before { opacity: .45; }
 .examen::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--acento); }
-.examen .num { grid-row: span 3; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--acento) 14%, transparent); color: var(--acento-texto); font: 700 14px var(--f-ui); }
-.examen .cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-.examen h3 { font: 600 18px/1.25 var(--f-titulo); letter-spacing: -.015em; margin: 0; color: var(--text); }
+.examen--resumen::before { opacity: .45; }
+.examen--ayuda { background: linear-gradient(135deg, color-mix(in srgb, var(--acento) 10%, var(--surface)), var(--surface) 60%); }
+.examen .num { grid-row: span 3; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--acento) 14%, transparent); color: var(--acento-texto); }
+.examen .num svg { width: 20px; height: 20px; }
+.examen .cab { display: flex; flex-direction: column; gap: 4px; }
+.examen h3 { font: 600 17px/1.25 var(--f-titulo); letter-spacing: -.015em; margin: 0; color: var(--text); }
 .examen .meta { font-size: 11.5px; color: var(--text-3); }
 .examen .meta b { color: var(--acento-texto); font-weight: 600; }
-.examen p { margin: 0; color: var(--text-2); font: 400 14px/1.55 var(--f-prosa); max-width: 70ch; }
-.examen .acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.examen p { margin: 0; color: var(--text-2); font: 400 13.5px/1.55 var(--f-prosa); max-width: 70ch; }
+.examen .acciones { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 10px; }
 .examen .nota { font-size: 11px; color: var(--text-3); align-self: center; }
 .vacio { padding: 40px 28px; border-radius: 16px; border: 1px dashed var(--border-strong); background: transparent; text-align: center; }
 .vacio h3 { font: 600 18px var(--f-titulo); margin: 0 0 6px; color: var(--text); }
@@ -306,21 +349,28 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .fade-in { animation: entra var(--dur-3) var(--ease-out) both; }
 @keyframes entra { from { opacity: 0; transform: translateY(6px); } }
-@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } .asig, .btn { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } .btn, .slide, .slide .entrar, .slide .brillo, .pildora, .pista, .panel, .slider, .examen { transition: none !important; } }
 
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; }
-  .columnas { grid-template-columns: 1fr; gap: 30px; }
+  .stat { min-width: 0; padding: 12px; }
   .hero-stats { flex-wrap: wrap; }
-  .stat { flex: 1; min-width: 100px; }
+  .stat { flex: 1; }
 }
 @media (max-width: 640px) {
   .top { gap: 10px; padding: 8px 16px; flex-wrap: wrap; }
   .top .qtabs { order: 10; width: 100%; }
   .top .c-wordmark, .top .sep { display: none; }
   .page { padding: 20px 16px 48px; }
-  .examen { grid-template-columns: 1fr; padding: 18px 16px; }
-  .examen .num { grid-row: auto; width: 36px; height: 36px; font-size: 12px; }
+  .examen { grid-template-columns: auto 1fr; padding: 16px 14px; gap: 6px 12px; }
+  .examen .num { grid-row: auto; width: 36px; height: 36px; }
+  .examen p, .examen .acciones { grid-column: 1 / -1; }
+  .carr-pista { --ancho: min(82vw, 330px); margin: 0 -16px; gap: 12px; }
+  .slide { min-height: 280px; padding: 22px 18px 18px; }
+  .slide .sigla { font-size: 38px; }
+  .sel { gap: 6px; padding: 0 6px; font-size: 12px; }
+  .sel svg { display: none; }
+  .carr-flechas .btn { width: 34px; min-height: 34px; }
   .visor .btn .txt { display: none; }
 }
 
@@ -360,6 +410,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 // Cada examen puede tener:
 //   creador: { ruta, nota }  → se abre dentro del menú; se llama «Creador de examen <unidades>»
 //   repasos: [{ ruta, nota }]    → PDF, se llaman «Resumen del examen <unidades>»; nota = extra opcional
+//   reales:  [{ ruta, titulo, nota }] → exámenes reales resueltos; salen en el apartado «Examen»
+//   ayudas:  [{ ruta, titulo, nota }] → herramientas de apoyo (TutorBD…); salen en el apartado «Ayuda»
+// En la página de cada asignatura hay tres apartados en un deslizador: Examen, Resumen y Ayuda.
 // Para añadir un examen nuevo basta con añadir un objeto a «examenes» y volver a construir.
 const ASIGNATURAS = [
   {
@@ -374,8 +427,8 @@ const ASIGNATURAS = [
       { id: 'ut5', titulo: 'Diseño y modelo relacional', unidades: 'UT5',
         descripcion: 'Examen práctico de 8 ejercicios de 1,25: dibujas 3 diagramas E/R a partir de un enunciado, pasas 2 diagramas a modelo relacional y normalizas 3 tablas (clave, forma normal y tablas resultantes).',
         creador: { ruta: '../CreadorExamenBAE/creadorExamenBAE_UT5.html', nota: '9 enunciados E/R y 14 tablas, corrección automática' },
-        repasos: [{ ruta: '../TutorBD.html', titulo: 'TutorBD · aprende paso a paso', nota: 'E/R, paso a relacional y normalización guiados: arrastras las fichas y te explica cada fallo' },
-          { ruta: '../../BasesDeDatos/UT5/Apuntes/UT5_T04_Resumen_examen_UT5.pdf' }] }
+        repasos: [{ ruta: '../../BasesDeDatos/UT5/Apuntes/UT5_T04_Resumen_examen_UT5.pdf' }],
+        ayudas: [{ ruta: '../TutorBD.html', titulo: 'TutorBD · aprende paso a paso', nota: 'E/R, paso a relacional y normalización guiados: arrastras las fichas y te explica cada fallo' }] }
     ]
   },
   {
@@ -450,7 +503,8 @@ const ASIGNATURAS = [
       { id: 'ut3', titulo: 'Java: funciones con arrays, matrices y texto', unidades: 'UT3',
         descripcion: 'Funciones con arrays y texto, sin objetos. Cada examen lleva una pregunta sencilla de arrays bidimensionales.',
         creador: { ruta: '../CrearPrograma/creadorExamenU3_Programación/creadorExamenU3.html', nota: '71 ejercicios (todo lo de UT3 en EVAGD y matrices), examen en papel, fallos' },
-        repasos: [{ ruta: '../CrearPrograma/creadorExamenU3_Programación/examen-real.html', titulo: 'Examen real · tercer examen', nota: '5 ejercicios, 10 puntos, tal como se hizo en clase' }, { ruta: '../../../aprendizajeAutonomo/examen-UT3-repaso.pdf', nota: 'preguntas probables, teoría, leer código y chuleta' }] }
+        reales: [{ ruta: '../CrearPrograma/creadorExamenU3_Programación/examen-real.html', titulo: 'Examen real · tercer examen', nota: '5 ejercicios, 10 puntos, tal como se hizo en clase' }],
+        repasos: [{ ruta: '../../../aprendizajeAutonomo/examen-UT3-repaso.pdf', nota: 'preguntas probables, teoría, leer código y chuleta' }] }
     ]
   },
   {
@@ -470,10 +524,13 @@ const ASIGNATURAS = [
 </script>
 <script>
 // Menú general de repaso de exámenes. Rutas por hash:
-//   #/            inicio con las asignaturas
-//   #/PRO         exámenes de una asignatura
-//   #/PRO/ut2-3/creador     el creador de ese examen, dentro del menú
-//   #/PRO/ut2-3/repaso/0    el PDF de repaso n.º 0 de ese examen
+//   #/                      inicio: carrusel con las asignaturas
+//   #/PRO                   una asignatura (apartado Examen)
+//   #/PRO/resumen           una asignatura en el apartado Resumen (también examen | ayuda)
+//   #/PRO/ut2/creador       el creador de ese examen, dentro del menú
+//   #/PRO/ut3/real/0        el examen real n.º 0 de ese examen
+//   #/PRO/ut2/repaso/0      el resumen n.º 0 de ese examen
+//   #/BAE/ut5/ayuda/0       la ayuda n.º 0 de ese examen (TutorBD…)
 'use strict';
 const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -482,13 +539,18 @@ const LS = 'concep.repasoExamenes.tema';
 const leerTema = () => 'light';
 const guardarTema = t => { try { localStorage.setItem(LS, t); } catch (e) { /* sin almacenamiento: no pasa nada */ } };
 let tema = leerTema();
+const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const IC = {
   sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l13 8-13 8z"/></svg>',
+  examen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></svg>',
   doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+  ayuda: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/></svg>',
   ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
   vacio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>'
 };
@@ -502,16 +564,42 @@ function lum(hex) {
 function tinta(hex) { const L = lum(hex); return (1.05) / (L + .05) >= (L + .05) / .05 ? '#FFFFFF' : '#0B0B0C'; }
 // Los colores muy oscuros (DJK, SSF) se aclaran en el tema oscuro para que se vean sobre el negro
 const oscuro = hex => lum(hex) < .09;
-const varsColor = a => 'style="--c0:' + a.color + '"' + (oscuro(a.color) ? ' data-oscuro' : '');
+const varsColor = a => 'style="--c0:' + a.color + ';--t0:' + tinta(a.color) + '"' + (oscuro(a.color) ? ' data-oscuro' : '');
 const ruta = r => encodeURI(r);
-const nCreadores = a => a.examenes.filter(e => e.creador).length;
-const nRepasos = a => a.examenes.reduce((s, e) => s + (e.repasos || []).length, 0);
 // Nombre unificado: «Creador de examen UT1–UT3», «Resumen del examen UT5» (o «… de teoría» si no hay unidad)
 const nombreDoc = (e, tipo) => (tipo === 'creador' ? 'Creador de examen ' : 'Resumen del examen ') + (/^(UT|Unit)/.test(e.unidades) ? e.unidades : 'de ' + e.unidades.toLowerCase());
 const nombreCompleto = a => a.nombre + (a.ciclo ? ' (' + a.ciclo + ')' : '');
 
+// Los tres apartados de cada asignatura y qué va en cada uno
+const SECCIONES = [
+  { id: 'examen', titulo: 'Examen', ico: IC.examen, intro: 'Practica con exámenes como el de verdad: preguntas nuevas cada vez y corrección automática.',
+    vacioT: 'Todavía no hay exámenes', vacioP: 'Cuando hagamos un creador de examen para esta asignatura, aparecerá aquí.' },
+  { id: 'resumen', titulo: 'Resumen', ico: IC.doc, intro: 'Lo que entra en cada examen en un PDF, con las preguntas más probables.',
+    vacioT: 'Todavía no hay resúmenes', vacioP: 'Los resúmenes de examen en PDF de esta asignatura aparecerán aquí.' },
+  { id: 'ayuda', titulo: 'Ayuda', ico: IC.ayuda, intro: 'Herramientas que te enseñan a hacer los ejercicios paso a paso.',
+    vacioT: 'Todavía no hay ayudas', vacioP: 'Cuando haya un tutor o una herramienta de apoyo para esta asignatura, aparecerá aquí.' }
+];
+// Documentos de una asignatura, ya repartidos por apartado: { examen: [...], resumen: [...], ayuda: [...] }
+function documentos(a) {
+  const d = { examen: [], resumen: [], ayuda: [] };
+  a.examenes.forEach((e, i) => {
+    if (e.creador) d.examen.push({ e, i, tipo: 'creador', j: 0, doc: e.creador, nombre: nombreDoc(e, 'creador') });
+    (e.reales || []).forEach((p, j) => d.examen.push({ e, i, tipo: 'real', j, doc: p, nombre: p.titulo || 'Examen real' }));
+    (e.repasos || []).forEach((p, j) => d.resumen.push({ e, i, tipo: 'repaso', j, doc: p, nombre: p.titulo || nombreDoc(e, 'repaso') }));
+    (e.ayudas || []).forEach((p, j) => d.ayuda.push({ e, i, tipo: 'ayuda', j, doc: p, nombre: p.titulo || 'Ayuda' }));
+  });
+  return d;
+}
+const hrefDoc = (a, x) => '#/' + a.id + '/' + x.e.id + '/' + x.tipo + (x.tipo === 'creador' ? '' : '/' + x.j);
+const seccionDe = tipo => tipo === 'repaso' ? 'resumen' : tipo === 'ayuda' ? 'ayuda' : 'examen';
+
 function themeClass() { return tema === 'light' ? 'concep' : 'concep-dark'; }
+// Los oyentes de window de cada vista se quitan al cambiar de vista
+let ctlVista = null;
+const sig = () => ({ signal: ctlVista.signal });
 function mount(html, asig) {
+  if (ctlVista) ctlVista.abort();
+  ctlVista = new AbortController();
   document.body.classList.toggle('claro', tema === 'light');
   const root = document.createElement('div');
   root.className = themeClass() + (asig ? ' en-asig' : '');
@@ -528,61 +616,186 @@ function pestanas(actual) {
     '<a class="qtab" href="#/' + a.id + '" ' + varsColor(a) + ' aria-current="' + (a.id === actual) + '" title="' + esc(nombreCompleto(a)) + '"><span class="dot"></span>' + a.id + '</a>').join('') + '</nav>';
 }
 
+/* ================= inicio: carrusel de asignaturas ================= */
+const LS_CARR = 'concep.repasoExamenes.carrusel';
 function vistaInicio() {
-  const total = ASIGNATURAS.reduce((s, a) => s + a.examenes.length, 0);
-  const creadores = ASIGNATURAS.reduce((s, a) => s + nCreadores(a), 0);
-  const tarjetas = ASIGNATURAS.map(a => {
-    const c = nCreadores(a), r = nRepasos(a);
-    const pie = a.examenes.length
-      ? '<span class="tag">' + a.examenes.length + (a.examenes.length === 1 ? ' examen' : ' exámenes') + '</span>' +
-        (c ? '<span class="tag creador"><span class="d"></span>' + c + (c === 1 ? ' creador' : ' creadores') + '</span>' : '') +
-        (r ? '<span class="tag pdf"><span class="d"></span>' + r + (r === 1 ? ' resumen' : ' resúmenes') + '</span>' : '')
-      : '<span class="tag vacia">Todavía sin nada</span>';
-    return '<a class="asig" href="#/' + a.id + '" ' + varsColor(a) + '><span class="sigla">' + a.id + (a.ciclo ? '<small>' + a.ciclo + '</small>' : '') + '</span><span class="nom">' + esc(a.nombre) + '</span><span class="pie">' + pie + '</span></a>';
+  const tot = { examen: 0, resumen: 0, ayuda: 0 };
+  const tarjetas = ASIGNATURAS.map((a, k) => {
+    const d = documentos(a);
+    SECCIONES.forEach(s => { tot[s.id] += d[s.id].length; });
+    const cifras = SECCIONES.map(s => '<span class="cifra' + (d[s.id].length ? '' : ' cero') + '">' + s.ico + '<b>' + d[s.id].length + '</b><span>' + s.titulo + '</span></span>').join('');
+    return '<a class="slide" href="#/' + a.id + '" ' + varsColor(a) + ' data-k="' + k + '" aria-label="' + esc(nombreCompleto(a)) + '">' +
+      '<span class="brillo" aria-hidden="true"></span>' +
+      '<span class="sigla">' + a.id + (a.ciclo ? '<small>' + a.ciclo + '</small>' : '') + '</span>' +
+      '<span class="nom">' + esc(a.nombre) + '</span>' +
+      '<span class="cifras">' + cifras + '</span>' +
+      '<span class="entrar">Entrar ' + IC.arrow + '</span></a>';
   }).join('');
+  const puntos = ASIGNATURAS.map((a, k) => '<button class="punto" type="button" data-ir="' + k + '" ' + varsColor(a) + ' aria-label="Ir a ' + esc(a.nombre) + '"><span class="dot"></span>' + a.id + '</button>').join('');
   mount(topBar('<div class="modulo"><b>Repaso de exámenes</b><span>1.º DAM · CIFP César Manrique</span></div>') +
     '<main class="page fade-in"><section class="hero"><div class="halo" aria-hidden="true"></div><div><span class="eyebrow">Concep · 1.º DAM · 2026-2027</span>' +
-    '<h1>Repaso de exámenes</h1><p>Todas las asignaturas en un sitio. Entra en una, elige el examen y practica con su creador o repasa el resumen.</p></div>' +
-    '<div class="hero-stats"><div class="stat"><div class="v">' + ASIGNATURAS.length + '</div><div class="l">Asignaturas</div></div><div class="stat"><div class="v">' + total + '</div><div class="l">Exámenes</div></div><div class="stat"><div class="v">' + creadores + '</div><div class="l">Creadores</div></div></div></section>' +
-    '<section class="seccion" aria-labelledby="h-asigs"><h2 id="h-asigs">Asignaturas</h2><div class="asigs">' + tarjetas + '</div></section></main>');
+    '<h1>Repaso de exámenes</h1><p>Elige asignatura en el carrusel. Dentro tienes tres apartados: <b>Examen</b> para practicar, <b>Resumen</b> para repasar y <b>Ayuda</b> para aprender paso a paso.</p></div>' +
+    '<div class="hero-stats">' + SECCIONES.map(s => '<div class="stat"><div class="v">' + tot[s.id] + '</div><div class="l">' + s.ico + s.titulo + '</div></div>').join('') + '</div></section>' +
+    '<section class="carrusel" aria-roledescription="carrusel" aria-labelledby="h-asigs">' +
+      '<div class="carr-cab"><h2 id="h-asigs">Asignaturas <span class="pos" aria-live="polite"></span></h2>' +
+      '<div class="carr-flechas"><button class="btn icon-btn" type="button" data-mover="-1" aria-label="Asignatura anterior">' + IC.back + '</button>' +
+      '<button class="btn icon-btn" type="button" data-mover="1" aria-label="Asignatura siguiente">' + IC.next + '</button></div></div>' +
+      '<div class="carr-pista" tabindex="0" aria-label="Asignaturas: usa las flechas para moverte">' + tarjetas + '</div>' +
+      '<div class="puntos" role="group" aria-label="Ir a una asignatura">' + puntos + '</div>' +
+    '</section></main>');
   document.title = 'Repaso de exámenes · CONCEP';
+  iniciarCarrusel();
 }
 
-function vistaAsignatura(a) {
-  // Dos columnas fijas: creadores de examen y resúmenes. Cada tarjeta es un examen.
-  const item = (e, i, href, ico, doc, nota, principal) =>
-    '<a class="examen' + (principal ? ' examen--creador' : '') + '" href="' + href + '"><span class="num">' + String(i + 1).padStart(2, '0') + '</span>' +
-    '<div class="cab"><h3>' + esc(e.titulo) + '</h3><span class="meta"><b>' + esc(e.unidades) + '</b>' + (e.fecha ? ' · ' + esc(e.fecha) : '') + '</span></div>' +
-    (e.descripcion ? '<p>' + esc(e.descripcion) + '</p>' : '') +
-    '<div class="acciones"><span class="btn ' + (principal ? 'btn--primary' : '') + '">' + ico + esc(doc) + '</span>' + (nota ? '<span class="nota">' + esc(nota) + '</span>' : '') + '</div></a>';
-  const creadores = [], resumenes = [];
-  a.examenes.forEach((e, i) => {
-    if (e.creador) creadores.push(item(e, i, '#/' + a.id + '/' + e.id + '/creador', IC.play, nombreDoc(e, 'creador'), e.creador.nota, true));
-    (e.repasos || []).forEach((p, j) => resumenes.push(item(e, i, '#/' + a.id + '/' + e.id + '/repaso/' + j, IC.doc, p.titulo || nombreDoc(e, 'repaso'), p.nota, false)));
+function iniciarCarrusel() {
+  const pista = app.querySelector('.carr-pista');
+  const slides = [...pista.querySelectorAll('.slide')];
+  const puntos = [...app.querySelectorAll('.punto')];
+  const pos = app.querySelector('.carrusel .pos');
+  let actual = -1, pend = false, objetivo = null, tragarClic = false;
+  const base = () => objetivo ?? actual;
+  const centro = el => el.offsetLeft + el.offsetWidth / 2;
+  const ir = (k, suave = true) => {
+    k = Math.max(0, Math.min(slides.length - 1, k)); objetivo = k;
+    pista.scrollTo({ left: centro(slides[k]) - pista.clientWidth / 2, behavior: suave && !sinMovimiento() ? 'smooth' : 'auto' });
+  };
+  // Cada tarjeta se escala y aclara según lo cerca que esté del centro
+  const pintar = () => {
+    pend = false;
+    const mitad = pista.scrollLeft + pista.clientWidth / 2;
+    let mejor = 0, dMin = Infinity;
+    slides.forEach((s, k) => {
+      const d = Math.abs(centro(s) - mitad);
+      if (d < dMin) { dMin = d; mejor = k; }
+      s.style.setProperty('--d', Math.min(1, d / (s.offsetWidth + 18)).toFixed(3));
+    });
+    if (mejor === objetivo) objetivo = null;
+    if (mejor !== actual) {
+      actual = mejor;
+      slides.forEach((s, k) => s.classList.toggle('activa', k === mejor));
+      puntos.forEach((p, k) => p.setAttribute('aria-current', String(k === mejor)));
+      pos.textContent = (mejor + 1) + ' / ' + slides.length;
+      try { sessionStorage.setItem(LS_CARR, String(mejor)); } catch (e) { /* nada */ }
+      puntos[mejor].scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    }
+  };
+  pista.addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(pintar); } }, { passive: true });
+  app.querySelectorAll('[data-mover]').forEach(b => b.addEventListener('click', () => ir(base() + +b.dataset.mover)));
+  puntos.forEach((p, k) => p.addEventListener('click', () => ir(k)));
+  pista.addEventListener('keydown', ev => {
+    if (ev.key === 'ArrowRight') { ev.preventDefault(); ir(base() + 1); }
+    else if (ev.key === 'ArrowLeft') { ev.preventDefault(); ir(base() - 1); }
+    else if (ev.key === 'Home') { ev.preventDefault(); ir(0); }
+    else if (ev.key === 'End') { ev.preventDefault(); ir(slides.length - 1); }
   });
-  const vacio = (tit, txt) => '<div class="vacio"><div class="ico">' + IC.vacio + '</div><h3>' + tit + '</h3><p>' + txt + '</p></div>';
-  const columna = (id, ico, tit, items, vac) =>
-    '<section class="columna" aria-labelledby="' + id + '"><h2 id="' + id + '">' + ico + tit + '<span class="cuenta">' + items.length + '</span></h2>' +
-    (items.length ? '<div class="examenes">' + items.join('') + '</div>' : vac) + '</section>';
-  const lista = '<div class="columnas">' +
-    columna('h-cre', IC.play, 'Creadores de examen', creadores, vacio('Todavía no hay creadores', 'Cuando hagamos un creador de examen para esta asignatura, aparecerá aquí.')) +
-    columna('h-res', IC.doc, 'Resúmenes', resumenes, vacio('Todavía no hay resúmenes', 'Los resúmenes de examen en PDF de esta asignatura aparecerán aquí.')) + '</div>';
+  // Al tabular a una tarjeta lateral, se centra
+  slides.forEach((s, k) => s.addEventListener('focus', () => { if (k !== actual) ir(k); }));
+  // Un clic en una tarjeta lateral la centra en vez de entrar
+  slides.forEach((s, k) => s.addEventListener('click', ev => { if (k !== actual) { ev.preventDefault(); ir(k); } }));
+  // Arrastrar con el ratón (con el dedo ya lo hace el navegador)
+  let arr = null;
+  pista.addEventListener('pointerdown', ev => { objetivo = null; tragarClic = false; if (ev.pointerType !== 'mouse' || ev.button !== 0) return; arr = { x: ev.clientX, s: pista.scrollLeft, movido: false }; });
+  addEventListener('pointermove', ev => {
+    if (!arr) return;
+    const dx = ev.clientX - arr.x;
+    if (Math.abs(dx) > 5) { arr.movido = true; pista.classList.add('arrastrando'); }
+    if (arr.movido) pista.scrollLeft = arr.s - dx;
+  }, sig());
+  addEventListener('pointerup', () => {
+    if (!arr) return;
+    const movido = arr.movido; arr = null;
+    pista.classList.remove('arrastrando');
+    if (movido) { tragarClic = true; setTimeout(() => { tragarClic = false; }, 0); ir(actual); }
+  }, sig());
+  // Tras arrastrar, el clic que llega al soltar no debe entrar en la asignatura
+  pista.addEventListener('click', ev => { if (tragarClic) { ev.preventDefault(); ev.stopImmediatePropagation(); tragarClic = false; } }, { capture: true });
+  pista.addEventListener('dragstart', ev => ev.preventDefault());
+  addEventListener('resize', () => { if (pista.isConnected) ir(actual, false); }, sig());
+  let inicial = 0;
+  try { inicial = +sessionStorage.getItem(LS_CARR) || 0; } catch (e) { /* nada */ }
+  ir(inicial, false); pintar();
+}
+
+/* ================= asignatura: deslizador Examen / Resumen / Ayuda ================= */
+function vistaAsignatura(a, secId) {
+  const d = documentos(a);
+  let idx = Math.max(0, SECCIONES.findIndex(s => s.id === secId));
+  const tarjeta = (x, s) =>
+    '<a class="examen examen--' + s.id + '" href="' + hrefDoc(a, x) + '"><span class="num">' + s.ico + '</span>' +
+    '<div class="cab"><span class="meta"><b>' + esc(x.e.unidades) + '</b> · ' + esc(x.e.titulo) + (x.e.fecha ? ' · ' + esc(x.e.fecha) : '') + '</span><h3>' + esc(x.nombre) + '</h3></div>' +
+    ((x.tipo === 'creador' || x.tipo === 'repaso') && x.e.descripcion ? '<p>' + esc(x.e.descripcion) + '</p>' : '') +
+    '<div class="acciones"><span class="btn' + (s.id === 'resumen' ? '' : ' btn--primary') + '">' + (x.tipo === 'creador' ? IC.play + 'Empezar' : x.tipo === 'repaso' ? IC.doc + 'Abrir resumen' : IC.arrow + 'Abrir') + '</span>' +
+    (x.doc.nota ? '<span class="nota">' + esc(x.doc.nota) + '</span>' : '') + '</div></a>';
+  const vacio = s => '<div class="vacio"><div class="ico">' + s.ico + '</div><h3>' + s.vacioT + '</h3><p>' + s.vacioP + '</p></div>';
+  const paneles = SECCIONES.map((s, k) => {
+    const ant = SECCIONES[k - 1], sig = SECCIONES[k + 1];
+    return '<section class="panel" id="panel-' + s.id + '" role="tabpanel" aria-labelledby="tab-' + s.id + '" data-k="' + k + '">' +
+      '<p class="intro">' + s.intro + '</p>' +
+      (d[s.id].length ? '<div class="examenes">' + d[s.id].map(x => tarjeta(x, s)).join('') + '</div>' : vacio(s)) +
+      '<div class="panel-pie">' +
+        (ant ? '<button class="btn btn--ghost" type="button" data-sec="' + (k - 1) + '">' + IC.back + ant.titulo + '</button>' : '<span></span>') +
+        (sig ? '<button class="btn btn--ghost" type="button" data-sec="' + (k + 1) + '">' + sig.titulo + IC.next + '</button>' : '') +
+      '</div></section>';
+  }).join('');
+  const selector = '<div class="selector" role="tablist" aria-label="Apartados">' + '<span class="pildora" aria-hidden="true"></span>' +
+    SECCIONES.map((s, k) => '<button class="sel" type="button" role="tab" id="tab-' + s.id + '" aria-controls="panel-' + s.id + '" data-sec="' + k + '">' + s.ico +
+      '<span class="t">' + s.titulo + '</span><span class="cuenta">' + d[s.id].length + '</span></button>').join('') + '</div>';
+  const n = a.examenes.length;
   mount(topBar(pestanas(a.id)) +
-    '<main class="page fade-in"><section class="hero"><div class="halo" aria-hidden="true"></div><div><span class="eyebrow">' + a.id + ' · ' + (a.examenes.length ? a.examenes.length + (a.examenes.length === 1 ? ' examen' : ' exámenes') : 'sin exámenes') + '</span>' +
+    '<main class="page fade-in"><section class="hero"><div class="halo" aria-hidden="true"></div><div><span class="eyebrow">' + a.id + ' · ' + (n ? n + (n === 1 ? ' examen' : ' exámenes') : 'sin exámenes') + '</span>' +
     '<h1>' + esc(nombreCompleto(a)) + '</h1></div></section>' +
-    '<div class="seccion">' + lista + '</div>' +
-    (a.examenes.some(e => e.creador) ? '<p class="aviso">Los creadores se abren dentro de este menú. Si alguno no guarda tu progreso o no se ve bien, usa «Abrir aparte» para abrirlo en su propia pestaña.</p>' : '') +
+    '<div class="seccion">' + selector + '<div class="slider"><div class="pista">' + paneles + '</div></div></div>' +
+    (d.examen.length || d.ayuda.length ? '<p class="aviso">Los exámenes y las ayudas se abren dentro de este menú. Si alguno no guarda tu progreso o no se ve bien, usa «Abrir aparte» para abrirlo en su propia pestaña.</p>' : '') +
     '</main>', a);
   document.title = a.id + ' · Repaso de exámenes';
+
+  const slider = app.querySelector('.slider'), pista = app.querySelector('.pista');
+  const panels = [...pista.children], tabs = [...app.querySelectorAll('.sel')];
+  const selEl = app.querySelector('.selector');
+  const mostrar = (k, foco) => {
+    idx = Math.max(0, Math.min(SECCIONES.length - 1, k));
+    selEl.style.setProperty('--i', idx);
+    pista.style.transform = 'translateX(' + (-100 * idx) + '%)';
+    tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(j === idx)); t.tabIndex = j === idx ? 0 : -1; });
+    panels.forEach((p, j) => { p.inert = j !== idx; p.classList.toggle('activo', j === idx); });
+    slider.style.height = panels[idx].offsetHeight + 'px';
+    history.replaceState(null, '', '#/' + a.id + (idx ? '/' + SECCIONES[idx].id : ''));
+    if (foco) tabs[idx].focus();
+  };
+  app.querySelectorAll('[data-sec]').forEach(b => b.addEventListener('click', () => {
+    mostrar(+b.dataset.sec, false);
+    if (b.closest('.panel')) selEl.scrollIntoView({ block: 'nearest', behavior: sinMovimiento() ? 'auto' : 'smooth' });
+  }));
+  selEl.addEventListener('keydown', ev => {
+    const m = { ArrowRight: idx + 1, ArrowLeft: idx - 1, Home: 0, End: SECCIONES.length - 1 }[ev.key];
+    if (m !== undefined) { ev.preventDefault(); mostrar(m, true); }
+  });
+  // Deslizar con el dedo entre apartados
+  let t0 = null;
+  slider.addEventListener('touchstart', ev => { const t = ev.touches[0]; t0 = { x: t.clientX, y: t.clientY }; }, { passive: true });
+  slider.addEventListener('touchend', ev => {
+    if (!t0) return;
+    const t = ev.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y; t0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) mostrar(idx + (dx < 0 ? 1 : -1), false);
+  }, { passive: true });
+  const ajustar = () => { if (slider.isConnected) slider.style.height = panels[idx].offsetHeight + 'px'; };
+  addEventListener('resize', ajustar, sig());
+  if (document.fonts) document.fonts.ready.then(ajustar);
+  slider.classList.add('sin-anim'); mostrar(idx, false);
+  requestAnimationFrame(() => requestAnimationFrame(() => slider.classList.remove('sin-anim')));
 }
 
 function vistaVisor(a, e, tipo, j) {
-  const doc = tipo === 'creador' ? e.creador : (e.repasos || [])[j];
+  const lista = { creador: [e.creador], real: e.reales, repaso: e.repasos, ayuda: e.ayudas }[tipo] || [];
+  const doc = lista[tipo === 'creador' ? 0 : j];
   if (!doc) return vistaAsignatura(a);
-  // Los creadores reciben el tema del menú para que no salga uno claro encima de otro oscuro
-  const src = ruta(doc.ruta) + (tipo === 'creador' || /\.html$/i.test(doc.ruta) ? '?tema=' + tema : ''),nombre = doc.titulo || nombreDoc(e, tipo);
+  // Los creadores y páginas HTML reciben el tema del menú para que no salga uno claro encima de otro oscuro
+  const src = ruta(doc.ruta) + (tipo === 'creador' || /\.html$/i.test(doc.ruta) ? '?tema=' + tema : '');
+  const nombre = doc.titulo || nombreDoc(e, tipo);
+  const sec = seccionDe(tipo);
+  const volver = '#/' + a.id + (sec === 'examen' ? '' : '/' + sec);
   // Solo una franja fina: volver y asignaturas. La barra con el logotipo es la del propio creador.
-  mount('<div class="visor"><nav class="franja" aria-label="Menú de repaso"><a class="btn btn--ghost btn--sm" href="#/' + a.id + '" aria-label="Volver a ' + esc(a.nombre) + '">' + IC.back + '<span class="txt">Volver</span></a>' +
+  mount('<div class="visor"><nav class="franja" aria-label="Menú de repaso"><a class="btn btn--ghost btn--sm" href="' + volver + '" aria-label="Volver a ' + esc(a.nombre) + '">' + IC.back + '<span class="txt">Volver</span></a>' +
     pestanas(a.id) + '<a class="btn btn--ghost btn--sm icon-btn" href="' + src + '" target="_blank" rel="noopener" aria-label="Abrir aparte" title="Abrir en una pestaña aparte">' + IC.ext + '</a></nav>' +
     '<iframe src="' + src + '" title="' + esc(nombre) + '"></iframe></div>', a);
   const activa = app.querySelector('.qtab[aria-current="true"]');
@@ -596,8 +809,8 @@ function router() {
   const a = ASIGNATURAS.find(x => x.id === (id || '').toUpperCase());
   if (!a) return vistaInicio();
   const e = exId && a.examenes.find(x => x.id === exId);
-  if (e && (tipo === 'creador' || tipo === 'repaso')) return vistaVisor(a, e, tipo, +j || 0);
-  vistaAsignatura(a);
+  if (e && ['creador', 'real', 'repaso', 'ayuda'].includes(tipo)) return vistaVisor(a, e, tipo, +j || 0);
+  vistaAsignatura(a, exId);
   window.scrollTo(0, 0);
   const activa = app.querySelector('.qtab[aria-current="true"]');
   if (activa) activa.scrollIntoView({ inline: 'center', block: 'nearest' });
