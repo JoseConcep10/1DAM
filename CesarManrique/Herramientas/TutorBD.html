@@ -127,6 +127,9 @@ table.datos td { padding: 6px 9px; border-top: 1px solid var(--border); color: v
 .campos dt { font: 600 12.5px var(--f-mono); color: var(--text); }
 .campos dd { margin: 0; color: var(--text-2); }
 @media (max-width: 520px) { .campos { grid-template-columns: 1fr; gap: 0; } .campos dd { margin-bottom: 6px; } }
+.prev { font-family: var(--f-mono); font-size: 12.5px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; margin: 0 0 12px; color: var(--text); overflow-x: auto; }
+.prev span { display: block; font: 600 11px var(--f-sans, inherit); color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+.prev div { white-space: nowrap; }
 .dfs { font-family: var(--f-mono); font-size: 12.5px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; color: var(--text); white-space: pre-wrap; }
 
 .trabajo { min-width: 0; }
@@ -1112,7 +1115,7 @@ const NORM = [
   tablas: [['EMPLEADO', ['Nombre', 'Direccion'], ['Nombre']], ['DIRECCION', ['Direccion', 'Cod_Postal'], ['Direccion']]]
 },
 {
-  id: 't-evaluacion', grupo: 'teo', t: 'Evaluación (FNBC)', sub: 'Teoría · ejemplo de FNBC', name: 'EVALUACION',
+  id: 't-evaluacion', grupo: 'teo', t: 'Evaluación (FNBC)', sub: 'Teoría · ejemplo de FNBC: ¿cuándo se arregla?', name: 'EVALUACION',
   attrs: ['dni', 'nombre', 'codalumno', 'codasig', 'nota'],
   ctx: "Un instituto guarda las notas de sus alumnos. Cada alumno tiene su DNI y, además, un número de alumno que le da el centro.",
   campos: [["dni", "DNI del alumno"], ["nombre", "nombre del alumno"], ["codalumno", "número de alumno que le da el centro"], ["codasig", "código de la asignatura (BD = Bases de Datos, PRO = Programación, LM = Lenguajes de Marcas)"], ["nota", "nota que saca en esa asignatura"]],
@@ -1364,13 +1367,100 @@ function buildNorm(ex) {
     tokens: [['Forma normal', ['Ni 1FN', '1FN', '2FN', '3FN', 'FNBC']]],
     slots: [{ id: 'fn', txt: 'La relación ' + ex.name + ' (' + ex.attrs.join(', ') + ') está en…', expect: ex.fn, group: 'Forma normal', why: ex.fnWhy }]
   });
-  /* Tablas finales */
-  steps.push(tablesStep(ex.tablas.map(([n, cols, pk]) => ({ n, cols: cols.map(c => ({ n: c, m: pk.includes(c) ? ['PK'] : [] })) })), ['PK'], ex.id, {
-    task: 'Descompón hasta FNBC: mete cada atributo en su tabla y arrastra «PK» a las columnas de la clave de cada tabla.',
-    how: '<b>Cómo se descompone:</b> cada multivaluado sale a una tabla con la clave de su dueño (1FN). Cada dependencia parcial o transitiva sale a su propia tabla: el determinante es su PK y se queda también en la tabla original para no perder la unión. En la tabla original queda la clave con lo que depende de ella entera.',
-    hint: 'Hay una tabla por cada determinante. El determinante se repite: es PK en su tabla y sigue estando en la tabla de la que salió.'
-  }));
+  /* Paso a paso: 1FN → 2FN → 3FN → FNBC. Si una forma ya se cumple, el paso es una pregunta corta */
+  const st = normStages(ex);
+  const prevHTML = ts => ts.map(t => `<div>${esc(t.n)} (${t.cols.map(c => t.pk.includes(c) ? `<u>${esc(c)}</u>` : esc(c)).join(', ')})</div>`).join('');
+  const asTables = (ts, k) => ts.map(t => ({ n: t.n, why: t.why, cols: t.cols.map(c => ({ n: c, m: t.pk.includes(c) ? ['PK'] : [] })) }));
+  const quick = (t, fnName, why) => ({
+    t, kind: 'slots', task: '¿Hay que cambiar algo para que quede en ' + fnName + '?',
+    how: st.how[fnName], hint: 'Repasa la regla de la ' + fnName + ' y compruébala tabla por tabla.',
+    tokens: [['Respuesta', ['Ya cumple, no se cambia nada', 'Hay que dividir alguna tabla']]],
+    slots: [{ id: 'q', txt: 'Para dejarla en ' + fnName + '…', expect: 'Ya cumple, no se cambia nada', group: 'Respuesta', why, wrong: 'No hace falta dividir nada. ' + why }]
+  });
+  st.stages.forEach(g => steps.push(g.tablas
+    ? tablesStep(asTables(g.tablas), ['PK'], ex.id + g.fn, { t: 'Paso a ' + g.fn, task: g.task, how: st.how[g.fn], hint: g.hint, prev: prevHTML(g.from) })
+    : { ...quick('Paso a ' + g.fn, g.fn, g.why), prev: prevHTML(g.from) }));
   return steps;
+}
+
+/* Calcula las tablas de cada forma normal a partir de las dependencias del ejercicio */
+function normStages(ex) {
+  const multiDef = ex.multi || [], multi = multiDef.map(m => m[0]);
+  const deps = ex.deps.map(d => [d[0], d[1]]);
+  const clo = X => { const c = new Set(X); let ch = true;
+    while (ch) { ch = false; deps.forEach(([L, R]) => { if (L.every(a => c.has(a))) R.forEach(a => { if (!c.has(a)) { c.add(a); ch = true; } }); }); }
+    return c; };
+  const ord = cols => ex.attrs.filter(a => cols.includes(a));
+  const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+  const nameFor = (pk, fb) => (ex.tablas.find(t => same(t[2], pk)) || [fb])[0];
+  const T = (n, cols, pk, why) => ({ n, cols: [...ord(pk), ...ord(cols.filter(c => !pk.includes(c)))], pk: ord(pk), why });
+  const sameSet = (A, B) => A.length === B.length && A.every(a => B.some(b => same(a.cols, b.cols) && same(a.pk, b.pk)));
+  const how = {
+    '1FN': '<b>1FN:</b> cada celda guarda un solo valor. Si una celda tiene varios (dos autores, dos deportes…), se repite la fila, una por valor. Como ahora hay varias filas con la clave de antes, ese atributo tiene que entrar en la clave.',
+    '2FN': '<b>2FN:</b> está en 1FN y ningún atributo depende solo de una <b>parte</b> de la clave. Cada parte de la clave que determina algo se lleva esos atributos a una tabla nueva, donde es la PK, y se queda también en la tabla de la que sale para no perder la unión. Las transitivas todavía no se tocan: viajan con su determinante.' + (multi.length ? ' Cada atributo que era multivaluado va a una tabla con la parte de la clave de la que depende.' : ''),
+    '3FN': '<b>3FN:</b> está en 2FN y ningún atributo que no es clave depende de otro que tampoco lo es (sin transitivas). El determinante de la transitiva pasa a ser la PK de una tabla nueva y se queda en la original como enlace.',
+    'FNBC': '<b>FNBC:</b> en cada tabla, todo determinante (lo que va a la izquierda de una flecha) tiene que ser clave candidata de esa tabla. Casi siempre, una tabla en 3FN ya está en FNBC; falla cuando un atributo que no es clave determina parte de la clave.'
+  };
+  const stages = [];
+  const push = g => stages.push({ from: cur, ...g });
+  const orig = [T(ex.name, ex.attrs, ex.key)];
+  /* 1FN */
+  const K1 = [...ex.key, ...multi];
+  var cur = orig;
+  if (multi.length) {
+    cur = [T(ex.name, ex.attrs, K1, 'Una fila por cada valor de ' + lista(multi) + ': entra en la clave, que pasa a ser ' + fmt(ord(K1)) + '.')];
+    push({ fn: '1FN', from: orig, tablas: cur, task: 'Pasa a 1FN con una fila por valor: mete los atributos en la tabla y marca con «PK» la nueva clave.',
+      hint: 'La clave nueva es la de antes, ' + fmt(ex.key) + ', más ' + lista(multi) + '.' });
+  } else push({ fn: '1FN', why: 'Todas las celdas tienen un solo valor: la tabla ya está en 1FN.' });
+  /* 2FN */
+  const subs = [];
+  for (let m = 1; m < 1 << ex.key.length; m++) subs.push(ex.key.filter((_, i) => m >> i & 1));
+  subs.sort((a, b) => a.length - b.length);
+  const groups = new Map();
+  ex.attrs.filter(a => !K1.includes(a)).forEach(a => { const S = subs.find(S => clo(S).has(a)); const k = S.join('|'); if (!groups.has(k)) groups.set(k, [S, []]); groups.get(k)[1].push(a); });
+  let s2 = [...groups.values()].map(([S, at]) => same(S, ex.key) && !multi.length
+    ? T(nameFor(S, ex.name), [...S, ...at], S, 'Lo que depende de la clave entera, ' + fmt(S) + ', se queda con ella.')
+    : T(nameFor(S, ex.name + '_' + S.join('_').toUpperCase()), [...S, ...at], S, lista(at) + ' ' + (at.length > 1 ? 'dependen' : 'depende') + ' de ' + fmt(S) + (same(S, ex.key) ? ', la clave de antes de aplanar' : ', solo una parte de la clave') + ': ' + (at.length > 1 ? 'salen' : 'sale') + ' a su tabla con ' + fmt(S) + ' como PK.'));
+  multiDef.forEach(([m, own]) => s2.push(T(nameFor([...own, m], ex.name + '_' + m.toUpperCase()), [...own, m], [...own, m], m + ' solo va ligado a ' + fmt(own) + ': sale a su tabla y la clave es ' + fmt(ord([...own, m])) + '.')));
+  if (!multi.length && !groups.has(ex.key.join('|'))) s2.push(T(nameFor(ex.key, ex.name), ex.key, ex.key, 'La clave entera no determina nada más, pero la tabla se queda: guarda qué combinaciones de ' + fmt(ex.key) + ' existen.'));
+  if (sameSet(s2, cur)) push({ fn: '2FN', why: ex.key.length === 1 && !multi.length ? 'La clave, ' + ex.key[0] + ', es de un solo atributo: no puede haber dependencias parciales. Ya está en 2FN.' : 'Ningún atributo depende solo de una parte de la clave: ya está en 2FN.' });
+  else {
+    const lines = [...groups.values()].map(([S, at]) => fmt(S) + ' → ' + at.join(', '));
+    multiDef.forEach(([m, own]) => lines.push(fmt(own) + ' y ' + m + ' (multivaluado)'));
+    const extra = multi.length ? ' La tabla aplanada de la 1FN, ' + fmt(ord(K1)) + ', se queda sin atributos propios: todo lo que guardaba está ya en esas tablas, así que desaparece.'
+      : !groups.has(ex.key.join('|')) ? ' La clave entera, ' + fmt(ex.key) + ', no determina nada más, pero se queda como tabla para guardar qué combinaciones existen.' : '';
+    push({ fn: '2FN', tablas: s2, task: 'Pasa a 2FN: saca a su propia tabla lo que depende solo de una parte de la clave. Marca la PK de cada tabla.',
+      hint: 'Salen ' + s2.length + ' tablas: ' + lines.join('; ') + '.' + extra });
+    cur = s2;
+  }
+  /* 3FN */
+  const s3 = cur.map(t => ({ ...t, cols: t.cols.slice(), why: 'No tiene transitivas: se queda igual que en la 2FN.' })), moved3 = [];
+  for (let i = 0; i < s3.length; i++) {
+    const t = s3[i];
+    for (const [L] of deps) {
+      if (!L.every(a => t.cols.includes(a)) || L.every(a => t.pk.includes(a))) continue;
+      const cl = clo(L);
+      if (t.cols.every(a => cl.has(a))) continue;   // L es superclave de la tabla
+      const mv = t.cols.filter(a => cl.has(a) && !L.includes(a) && !t.pk.includes(a));
+      if (!mv.length) continue;
+      t.cols = t.cols.filter(a => !mv.includes(a));
+      t.why = 'Pierde ' + lista(mv) + ', que se ' + (mv.length > 1 ? 'van' : 'va') + ' a la tabla de ' + fmt(L) + '; ' + fmt(L) + ' se queda aquí como enlace.';
+      s3.push(T(nameFor(L, L.join('_').toUpperCase()), [...L, ...mv], L, lista(mv) + ' ' + (mv.length > 1 ? 'dependen' : 'depende') + ' de ' + fmt(L) + ', que no es clave de ' + t.n + ' (transitiva): ' + (mv.length > 1 ? 'salen' : 'sale') + ' a su tabla con ' + fmt(L) + ' como PK, y ' + fmt(L) + ' se queda en ' + t.n + ' como enlace.'));
+      moved3.push(fmt(L) + ' → ' + mv.join(', '));
+    }
+  }
+  if (!moved3.length) push({ fn: '3FN', why: 'Ningún atributo que no es clave depende de otro que tampoco lo es: no hay transitivas. Ya está en 3FN.' });
+  else { push({ fn: '3FN', tablas: s3, task: 'Pasa a 3FN: saca las dependencias transitivas a su propia tabla. Marca la PK de cada tabla.', hint: 'Transitiva' + (moved3.length > 1 ? 's' : '') + ': ' + moved3.join('; ') + '.' }); cur = s3; }
+  /* FNBC */
+  const dets = t => deps.filter(([L, R]) => L.every(a => t.cols.includes(a)) && R.some(a => t.cols.includes(a) && !L.includes(a))).map(([L]) => L);
+  const bad = cur.some(t => dets(t).some(L => !t.cols.every(a => clo(L).has(a))));
+  if (!bad) {
+    const det = cur.map(t => { const d = dets(t).filter((L, i, A) => A.findIndex(M => same(M, L)) === i); return d.length ? t.n + ': ' + d.map(fmt).join(' y ') : ''; }).filter(Boolean);
+    push({ fn: 'FNBC', why: 'En cada tabla, todo determinante es clave candidata' + (det.length ? ' (' + det.join('; ') + ')' : '') + '. Ya está en FNBC.' + (ex.deps.some(d => d[2] === 'fnbc') ? ' Ojo: en la tabla original había una dependencia que rompía la FNBC, pero al dividir para la 2FN ha quedado en una tabla donde su determinante sí es clave candidata.' : '') });
+  } else push({ fn: 'FNBC', tablas: ex.tablas.map(([n, cols, pk]) => T(n, cols, pk)), task: 'Pasa a FNBC: divide las tablas donde un determinante no es clave candidata.', hint: 'Busca la flecha cuyo lado izquierdo no es clave de su tabla.' });
+  const last = stages.filter(g => g.tablas).pop();
+  const fin = last ? last.tablas : orig;
+  return { stages, how, fin, ok: sameSet(fin, ex.tablas.map(([n, cols, pk]) => T(n, cols, pk))) };
 }
 
 /* Barajado estable (mismo orden cada vez para el mismo ejercicio) */
@@ -1390,7 +1480,14 @@ const EXS = [...ER.map(e => ({ ...e, sub: 'Ejercicio ' + e.num + ' · ' + e.sub,
 let cur = null;   // { ex, steps, i }
 const stepsCache = {};
 function stepsOf(ex) { return stepsCache[ex.id] || (stepsCache[ex.id] = ex.kind === 'er' ? buildER(ex) : buildNorm(ex)); }
-function exState(id) { return DB[id] || (DB[id] = { i: 0, st: {}, solved: [] }); }
+function exState(id) {
+  /* Si cambian los pasos de un ejercicio, el progreso viejo apuntaría a pasos que ya no son los mismos: se empieza de cero */
+  const ex = EXS.find(e => e.id === id), sig = ex ? stepsOf(ex).map(s => s.t).join('|') : '';
+  let E = DB[id];
+  if (!E || (E.sig ? E.sig !== sig : ex && ex.kind === 'norm')) E = DB[id] = { i: 0, st: {}, solved: [] };
+  E.sig = sig;
+  return E;
+}
 function stState() {
   const E = exState(cur.ex.id);
   const s = E.st[cur.i] || (E.st[cur.i] = { place: {}, slots: {}, marks: {}, tries: 0 });
@@ -1426,7 +1523,7 @@ function home() {
   window.scrollTo(0, 0);
 }
 function cardHTML(e) {
-  const n = stepsOf(e).length, d = (DB[e.id] && DB[e.id].solved || []).length;
+  const n = stepsOf(e).length, d = exState(e.id).solved.length;
   const tag = e.kind === 'er' ? 'E/R + relacional' : e.grupo === 'act' ? 'Con datos' : 'Dependencias dadas';
   return `<button class="card ${d >= n ? 'hecho' : ''}" data-id="${e.id}">
     <span class="tag">${tag}</span>${e.top ? '<span class="tag top">El más probable</span>' : ''}<h3>${esc(e.t)}</h3><span class="sub">${esc(e.sub)}</span>
@@ -1473,7 +1570,7 @@ function render() {
   $('#paso').innerHTML = `<article class="paso">
     <span class="eyebrow">Paso ${i + 1} de ${steps.length}</span>
     <h2>${esc(s.t)}</h2>
-    <p class="tarea">${esc(s.task)}</p>
+    <p class="tarea">${esc(s.task)}</p>${s.prev ? `<div class="prev"><span>Partes de:</span>${s.prev}</div>` : ''}
     <div class="como">${s.how}</div>
     ${st.hint ? `<div class="pista"><b>Pista:</b> ${esc(s.hint)}</div>` : ''}
     <p class="ayuda-dnd">Arrastra con el ratón o el dedo. También puedes tocar una ficha y después tocar dónde va. Toca una ficha ya colocada para devolverla.</p>
@@ -1965,7 +2062,7 @@ function relSVG(ex, tablas) {
 
 function renderFinal() {
   const ex = cur.ex;
-  const s = cur.steps[cur.steps.length - 1];
+  const s = [...cur.steps].reverse().find(x => x.tablas) || cur.steps[cur.steps.length - 1];
   const idx = EXS.indexOf(ex), next = EXS[idx + 1];
   const er = ex.kind === 'er';
   $('.ej').classList.add('fin');
@@ -1987,7 +2084,7 @@ function renderFinal() {
       ${next ? `<button class="btn pri" id="f-next">Siguiente: ${esc(next.t)} →</button>` : ''}
     </div></article>`;
   $('#f-home').onclick = home;
-  $('#f-again').onclick = () => { DB[ex.id] = { i: 0, st: {}, solved: [] }; save(); openEx(ex.id); };
+  $('#f-again').onclick = () => { delete DB[ex.id]; exState(ex.id); save(); openEx(ex.id); };
   if (next) $('#f-next').onclick = () => openEx(next.id);
 }
 
@@ -2091,6 +2188,7 @@ const DEF = {
   'Borrado': 'una anomalía de borrado es perder información al borrar una fila'
 };
 function slotWhy(sl, v) {
+  if (sl.wrong) return sl.wrong;
   if (sl.group === 'Forma normal') return 'No está en **' + v + '**. ' + sl.why;
   if (!DEF[sl.expect]) return '«' + sl.txt.split('**').join('') + '»: no es **' + v + '**. ' + sl.why;
   return '«' + sl.txt + '» no es **' + v + '**: ' + DEF[v] + '. Aquí se trata de **' + sl.expect.toLowerCase() + '**: ' + DEF[sl.expect] + '.';
@@ -2192,7 +2290,7 @@ function solutionItems(s, r) {
   if (s.tablas) {
     s.tablas.forEach(t => {
       const pk = t.cols.filter(c => c.m.includes('PK')).map(c => c.n);
-      out.push('**' + t.n + '**: PK ' + fmt(pk) + '.' + t.cols.filter(c => c.m.includes('FK') && c.why).map(c => ' ' + c.why).join(''));
+      out.push('**' + t.n + '**: PK ' + fmt(pk) + '.' + (t.why ? ' ' + t.why : '') + t.cols.filter(c => c.m.includes('FK') && c.why).map(c => ' ' + c.why).join(''));
     });
     return out;
   }
