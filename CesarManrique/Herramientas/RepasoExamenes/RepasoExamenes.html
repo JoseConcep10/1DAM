@@ -192,6 +192,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scrollbar-gutter: stable; }
+body { overflow-x: clip; }
 html, body { margin: 0; height: 100%; }
 body { background: #0B0B0C; }
 body.claro { background: #fff; }
@@ -263,23 +264,23 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .carr-flechas .btn { border-radius: 50%; width: 38px; min-height: 38px; }
 .carr-flechas .btn[aria-pressed="true"] { color: var(--text); }
 /* Aro 3D: la escena pone la perspectiva, el aro gira y cada tarjeta va en su ángulo (lo pone app.js) */
-.escena { --ancho: clamp(250px, 26vw, 320px); position: relative; height: 380px; margin: 0 -24px; overflow: hidden; outline: none; touch-action: pan-y; cursor: grab;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
+.escena { --ancho: clamp(250px, 24vw, 320px); position: relative; height: 400px; margin: 0 calc(50% - 50vw); overflow: hidden; outline: none; touch-action: pan-y; cursor: grab;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
 .escena::after { content: ""; position: absolute; left: 50%; bottom: 14px; width: min(70%, 760px); height: 40px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--text) 10%, transparent), transparent); pointer-events: none; }
 .escena.arrastrando { cursor: grabbing; }
 .escena.arrastrando .slide { pointer-events: none; }
 .escena:focus-visible .slide.activa { outline: 2px solid var(--c); outline-offset: 4px; }
-.aro { position: absolute; left: 50%; top: 28px; width: var(--ancho); height: 300px; margin-left: calc(var(--ancho) / -2); perspective: 2200px; perspective-origin: 50% 40%; }
+.aro { position: absolute; z-index: 1; left: 50%; top: 40px; width: var(--ancho); height: 300px; margin-left: calc(var(--ancho) / -2); perspective: 1500px; perspective-origin: 50% 40%; }
 .aro.sin-anim, .aro.sin-anim .slide { transition: none; }
 .slide { --d: 1; --c: var(--c0); --t: var(--t0); position: absolute; inset: 0; width: var(--ancho); height: 300px; display: flex; flex-direction: column; gap: 12px; padding: 26px 24px 22px; border-radius: 22px;
   border: 1px solid color-mix(in srgb, var(--c) 30%, var(--border)); background: var(--surface); color: var(--text); text-decoration: none; overflow: hidden; isolation: isolate; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  filter: brightness(calc(1 - var(--d) * .04)) saturate(calc(1 - var(--d) * .15)); opacity: calc(1 - var(--d) * .1); transition: transform 900ms cubic-bezier(.22, .9, .25, 1), opacity 600ms, filter 600ms, box-shadow var(--dur-3), border-color var(--dur-2); user-select: none; -webkit-user-drag: none; }
+  filter: brightness(calc(1 - var(--d) * .05)) saturate(calc(1 - var(--d) * .2)); opacity: var(--f, 1); transition: box-shadow var(--dur-3), border-color var(--dur-2); user-select: none; -webkit-user-drag: none; }
 .concep .slide { background: #fff; box-shadow: 0 1px 0 var(--border), 0 18px 40px -28px rgba(11, 11, 12, .35); }
 .slide.activa { border-color: color-mix(in srgb, var(--c) 60%, var(--border)); box-shadow: 0 30px 70px -30px color-mix(in srgb, var(--c) 90%, transparent); }
 .escena.girando .slide.activa .brillo { animation: latido 4s ease-in-out infinite; }
 @keyframes latido { 50% { transform: scale(1.45); } }
 .slide.activa .brillo { transform: scale(1.25); }
-.concep-dark .slide[data-oscuro] { --c: color-mix(in srgb, var(--c0) 55%, #fff); --t: #0B0B0C; }
+.concep-dark .slide[data-oscuro], .concep-dark .ficha[data-oscuro], .concep-dark .fondo[data-oscuro] { --c: color-mix(in srgb, var(--c0) 55%, #fff); --t: #0B0B0C; }
 .slide::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); }
 .slide .brillo { position: absolute; z-index: -1; right: -90px; top: -90px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 30%, transparent), transparent); transition: transform var(--dur-3) var(--ease-out); }
 .slide .sigla { font: 700 46px/1 var(--f-ui); letter-spacing: -.01em; color: color-mix(in srgb, var(--c) 78%, var(--text)); }
@@ -306,6 +307,38 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .punto[aria-current="true"] { color: var(--text); border-color: color-mix(in srgb, var(--c) 60%, var(--border)); background: color-mix(in srgb, var(--c) 12%, transparent); }
 .punto[aria-current="true"] .dot { transform: scale(1.3); }
 
+/* Fondo de la escena: halo con el color de la asignatura de delante sobre una rejilla de puntos */
+.fondo { --c: var(--c0, var(--acento)); position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse 46% 62% at 50% 50%, color-mix(in srgb, var(--c) 22%, transparent), transparent 72%); }
+.fondo::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, color-mix(in srgb, var(--text) 14%, transparent) 1px, transparent 1.6px) 0 0 / 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 85% at 50% 50%, #000 20%, transparent 80%); mask-image: radial-gradient(ellipse 75% 85% at 50% 50%, #000 20%, transparent 80%); }
+.marca { position: absolute; z-index: 0; right: -.04em; bottom: -.26em; font: 800 clamp(120px, 15vw, 210px)/1 var(--f-titulo); letter-spacing: -.05em; white-space: nowrap; user-select: none; pointer-events: none;
+  color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--c) 32%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 14%, transparent), transparent 80%); -webkit-background-clip: text; background-clip: text; }
+.ficha-cab, .ficha-secs { position: relative; z-index: 1; }
+
+/* Ficha de la asignatura de delante */
+.ficha { --c: var(--c0, var(--acento)); --t: var(--t0, #fff); position: relative; overflow: hidden; margin-top: 22px; display: grid; grid-template-columns: minmax(240px, 1fr) 2.2fr; gap: 24px; align-items: center; padding: 24px;
+  border-radius: 20px; border: 1px solid color-mix(in srgb, var(--c) 28%, var(--border)); background: linear-gradient(115deg, color-mix(in srgb, var(--c) 11%, var(--surface)), var(--surface) 55%); transition: border-color var(--dur-3); }
+.ficha::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--c); }
+.ficha-cab h3 { font: 600 22px/1.2 var(--f-titulo); letter-spacing: -.02em; margin: 6px 0 16px; color: var(--text); text-wrap: balance; }
+.ficha-cab h3 small { font: 500 12px var(--f-ui); color: var(--text-2); letter-spacing: .06em; }
+.ficha .btn--primary { background: var(--c); color: var(--t); box-shadow: 0 10px 26px -14px var(--c); }
+.ficha .btn--primary svg { width: 16px; height: 16px; }
+.ficha-secs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.fsec { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: inherit; text-decoration: none; min-width: 0;
+  transition: border-color var(--dur-2), transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2); }
+.concep .fsec { background: color-mix(in srgb, #fff 82%, transparent); }
+.concep-dark .fsec { background: color-mix(in srgb, var(--surface) 82%, transparent); }
+.fsec:hover { border-color: color-mix(in srgb, var(--c) 55%, var(--border)); transform: translateY(-2px); box-shadow: 0 14px 30px -22px var(--c); }
+.fsec-ico { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; background: color-mix(in srgb, var(--c) 15%, transparent); color: color-mix(in srgb, var(--c) 75%, var(--text)); }
+.fsec-ico svg { width: 18px; height: 18px; }
+.fsec-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fsec-txt b { font: 600 14px var(--f-ui); color: var(--text); }
+.fsec-txt em { font-style: normal; font-weight: 500; color: var(--text-2); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.fsec-txt span { font-size: 12px; line-height: 1.45; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fsec.cero { border-style: dashed; background: transparent; }
+.fsec.cero .fsec-ico { background: var(--surface-2); color: var(--text-2); }
 /* ---------- asignatura: selector Examen / Resumen / Ayuda ---------- */
 .selector { --i: 0; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); max-width: 560px; padding: 5px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); scroll-margin-top: 80px; }
 .selector .pildora { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 3); border-radius: 11px; background: var(--acento-fondo); box-shadow: 0 8px 22px -12px var(--acento); transform: translateX(calc(var(--i) * 100%)); transition: transform var(--dur-3) var(--ease-out); }
@@ -358,12 +391,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .fade-in { animation: entra var(--dur-3) var(--ease-out) both; }
 @keyframes entra { from { opacity: 0; transform: translateY(6px); } }
-@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } .btn, .slide, .slide .entrar, .slide .brillo, .aro, .pildora, .pista, .panel, .slider, .examen { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } .btn, .fsec, .slide, .slide .entrar, .slide .brillo, .aro, .pildora, .pista, .panel, .slider, .examen { transition: none !important; } }
 
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; }
   .stat { min-width: 0; padding: 12px; }
   .hero-stats { flex-wrap: wrap; }
+  .ficha { grid-template-columns: 1fr; }
   .stat { flex: 1; }
 }
 @media (max-width: 640px) {
@@ -374,7 +408,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .examen { grid-template-columns: auto 1fr; padding: 16px 14px; gap: 6px 12px; }
   .examen .num { grid-row: auto; width: 36px; height: 36px; }
   .examen p, .examen .acciones { grid-column: 1 / -1; }
-  .escena { --ancho: min(58vw, 230px); height: 360px; margin: 0 -16px; }
+  .escena { --ancho: min(58vw, 230px); height: 360px; }
+  .aro { top: 30px; }
+  .ficha { padding: 18px 16px; gap: 16px; }
+  .ficha-secs { grid-template-columns: 1fr; gap: 8px; }
+  .fsec { padding: 11px 12px; align-items: center; }
+  .fsec-ico { width: 34px; height: 34px; }
+  .fsec-txt span { -webkit-line-clamp: 1; }
   .aro, .slide { height: 290px; }
   .slide { padding: 20px 16px 16px; }
   .slide .nom { font-size: 16px; }
@@ -654,8 +694,10 @@ function vistaInicio() {
       '<div class="carr-cab"><h2 id="h-asigs">Asignaturas <span class="pos" aria-live="polite"></span></h2>' +
       '<div class="carr-flechas"><button class="btn icon-btn" type="button" data-auto></button><button class="btn icon-btn" type="button" data-mover="-1" aria-label="Asignatura anterior">' + IC.back + '</button>' +
       '<button class="btn icon-btn" type="button" data-mover="1" aria-label="Asignatura siguiente">' + IC.next + '</button></div></div>' +
-      '<div class="escena" tabindex="0" aria-label="Asignaturas: usa las flechas para girar"><div class="aro">' + tarjetas + '</div></div>' +
+      '<div class="escena" tabindex="0" aria-label="Asignaturas: usa las flechas para girar">' +
+        '<div class="fondo" aria-hidden="true"></div><div class="aro">' + tarjetas + '</div></div>' +
       '<div class="puntos" role="group" aria-label="Ir a una asignatura">' + puntos + '</div>' +
+      '<div class="ficha"></div>' +
     '</section></main>');
   document.title = 'Repaso de exámenes · CONCEP';
   iniciarCarrusel();
@@ -670,25 +712,51 @@ function iniciarCarrusel() {
   const puntos = [...app.querySelectorAll('.punto')];
   const pos = app.querySelector('.carrusel .pos'), btnAuto = app.querySelector('[data-auto]');
   const mod = k => ((k % n) + n) % n;
-  let rot = 0, actual = -1, radio = 0, arr = null, tragarClic = false;
+  let rot = 0, actual = -1, arr = null, tragarClic = false;
   let auto = !sinMovimiento(), pausa = false, timer = null;
 
-  const medir = () => {
-    const w = slides[0].offsetWidth;
-    radio = Math.round(w / 2 / Math.tan(Math.PI / n) + Math.min(20, w * .06));
-    pintar(rot);
+  const fondo = escena.querySelector('.fondo'), ficha = app.querySelector('.ficha');
+  const docs = ASIGNATURAS.map(documentos);
+  // Pasa el color de la asignatura k a otro elemento (solo las variables, no la posición de la tarjeta)
+  const colorDe = (el, k) => { const a = ASIGNATURAS[k]; el.style.setProperty('--c0', a.color); el.style.setProperty('--t0', tinta(a.color)); el.toggleAttribute('data-oscuro', oscuro(a.color)); };
+  // Ficha de la asignatura de delante: accesos directos a sus tres apartados
+  const pintarFicha = k => {
+    const a = ASIGNATURAS[k], d = docs[k];
+    colorDe(ficha, k);
+    ficha.innerHTML = '<span class="marca" aria-hidden="true">' + a.id + '</span><div class="ficha-cab"><span class="eyebrow">Asignatura ' + (k + 1) + ' de ' + n + '</span>' +
+      '<h3>' + esc(a.nombre) + (a.ciclo ? ' <small>' + esc(a.ciclo) + '</small>' : '') + '</h3>' +
+      '<a class="btn btn--primary" href="#/' + a.id + '">Entrar en ' + a.id + ' ' + IC.arrow + '</a></div>' +
+      '<div class="ficha-secs">' + SECCIONES.map(s => {
+        const lista = d[s.id], primero = lista[0];
+        return '<a class="fsec' + (lista.length ? '' : ' cero') + '" href="#/' + a.id + '/' + s.id + '">' +
+          '<span class="fsec-ico">' + s.ico + '</span><span class="fsec-txt"><b>' + s.titulo + ' <em>' + lista.length + '</em></b>' +
+          '<span>' + (primero ? esc(primero.nombre) + (lista.length > 1 ? ' y ' + (lista.length - 1) + ' más' : '') : 'Nada todavía') + '</span></span></a>';
+      }).join('') + '</div>';
   };
+  let w = 300;
+  let mostrado = 0, anim = 0;   // posición que se ve ahora (puede ser fraccionaria) y animación en curso
+  const medir = () => { w = slides[0].offsetWidth; pintar(rot); };
+  // Abanico: la de delante en el centro y el resto a los lados, giradas hacia dentro y más al fondo.
   // r puede ser fraccionario mientras se arrastra
   function pintar(r) {
+    mostrado = r;
     slides.forEach((s, k) => {
-      s.style.transform = 'translateZ(' + (-radio) + 'px) rotateY(' + ((k - r) * paso).toFixed(2) + 'deg) translateZ(' + radio + 'px)';
-      let d = Math.abs(((k - r) % n + n) % n); d = Math.min(d, n - d);   // distancia en tarjetas a la de delante
+      let o = ((k - r) % n + n) % n; if (o > n / 2) o -= n;   // distancia con signo a la de delante
+      const d = Math.abs(o), sg = Math.sign(o);
+      s.style.pointerEvents = d > 3.5 ? 'none' : '';
+      const x = sg * (Math.min(d, 1) * w * .86 + Math.max(0, d - 1) * w * .6);
+      s.style.transform = 'translateX(' + x.toFixed(1) + 'px) translateZ(' + (-Math.min(d, 3.5) * 120).toFixed(1) + 'px) rotateY(' + (sg * Math.min(d, 1) * 38).toFixed(2) + 'deg)';
       s.style.setProperty('--d', Math.min(1, d / 2).toFixed(3));
+      s.style.setProperty('--f', Math.max(0, Math.min(1, 3.6 - d)).toFixed(3));   // la de detrás del todo se desvanece
       s.style.zIndex = String(100 - Math.round(d * 10));
     });
     const k = mod(Math.round(r));
     if (k !== actual) {
       actual = k;
+      colorDe(fondo, k);
+      pintarFicha(k);
+      const marca = ficha.querySelector('.marca');
+      if (!sinMovimiento() && marca.animate) marca.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.22, .9, .25, 1)' });
       slides.forEach((s, j) => { s.classList.toggle('activa', j === k); s.tabIndex = j === k ? 0 : -1; s.setAttribute('aria-hidden', String(j !== k)); });
       puntos.forEach((p, j) => p.setAttribute('aria-current', String(j === k)));
       pos.textContent = (k + 1) + ' / ' + n;
@@ -699,7 +767,21 @@ function iniciarCarrusel() {
       if (pr.left < fr.left || pr.right > fr.right) fila.scrollLeft += pr.left - fr.left - (fr.width - pr.width) / 2;
     }
   }
-  const girar = r => { rot = r; aro.classList.remove('sin-anim'); pintar(rot); reprogramar(); };
+  // El giro se anima fotograma a fotograma: así cada tarjeta recorre el abanico y solo cambia de lado
+  // por detrás, cuando ya es invisible (con una transición CSS cruzarían la pantalla en línea recta)
+  function animarA(dest) {
+    cancelAnimationFrame(anim);
+    const desde = mostrado, t0 = performance.now();
+    const dur = sinMovimiento() ? 0 : Math.min(1300, 650 + Math.abs(dest - desde) * 130);
+    const fotograma = t => {
+      if (!escena.isConnected) return;
+      const p = dur ? Math.min(1, (t - t0) / dur) : 1;
+      pintar(desde + (dest - desde) * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) anim = requestAnimationFrame(fotograma);
+    };
+    anim = requestAnimationFrame(fotograma);
+  }
+  const girar = r => { rot = r; animarA(rot); reprogramar(); };
   // Ir a la tarjeta k por el camino más corto
   const irA = k => { let dlt = mod(k - rot); if (dlt > n / 2) dlt -= n; girar(rot + dlt); };
 
@@ -723,7 +805,7 @@ function iniciarCarrusel() {
   carr.addEventListener('focusin', () => { pausa = true; reprogramar(); });
   carr.addEventListener('focusout', ev => { if (!carr.contains(ev.relatedTarget)) { pausa = false; reprogramar(); } });
   document.addEventListener('visibilitychange', reprogramar, sig());
-  ctlVista.signal.addEventListener('abort', () => clearTimeout(timer));
+  ctlVista.signal.addEventListener('abort', () => { clearTimeout(timer); cancelAnimationFrame(anim); });
 
   app.querySelectorAll('[data-mover]').forEach(b => b.addEventListener('click', () => girar(rot + +b.dataset.mover)));
   puntos.forEach((p, k) => p.addEventListener('click', () => irA(k)));
@@ -741,7 +823,7 @@ function iniciarCarrusel() {
   escena.addEventListener('pointerdown', ev => {
     if (ev.button !== 0) return;
     tragarClic = false;
-    arr = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, r: rot, movido: false };
+    arr = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, r: mostrado, movido: false };
   });
   addEventListener('pointermove', ev => {
     if (!arr || ev.pointerId !== arr.id) return;
@@ -749,10 +831,10 @@ function iniciarCarrusel() {
     if (!arr.movido) {
       if (Math.abs(dx) < 6) return;
       if (Math.abs(ev.clientY - arr.y) > Math.abs(dx)) { arr = null; return; }   // scroll vertical: no es nuestro
-      arr.movido = true; escena.classList.add('arrastrando'); aro.classList.add('sin-anim'); clearTimeout(timer);
+      arr.movido = true; escena.classList.add('arrastrando'); cancelAnimationFrame(anim); clearTimeout(timer);
       try { escena.setPointerCapture(ev.pointerId); } catch (e) { /* nada */ }
     }
-    pintar(arr.r - dx / (slides[0].offsetWidth * .9));
+    pintar(arr.r - dx / (w * .75));
   }, sig());
   const soltar = ev => {
     if (!arr || ev.pointerId !== arr.id) return;
@@ -761,7 +843,7 @@ function iniciarCarrusel() {
     escena.classList.remove('arrastrando');
     tragarClic = true; setTimeout(() => { tragarClic = false; }, 0);
     const dx = ev.clientX - a.x;
-    let r = a.r - dx / (slides[0].offsetWidth * .9);
+    let r = a.r - dx / (w * .75);
     // Un gesto corto pero claro también pasa de tarjeta
     r = Math.abs(r - a.r) < .5 && Math.abs(dx) > 30 ? a.r - Math.sign(dx) : Math.round(r);
     girar(r);
@@ -772,7 +854,7 @@ function iniciarCarrusel() {
 
   addEventListener('resize', () => { if (escena.isConnected) { aro.classList.add('sin-anim'); medir(); requestAnimationFrame(() => aro.classList.remove('sin-anim')); } }, sig());
   try { rot = +sessionStorage.getItem(LS_CARR) || 0; } catch (e) { /* nada */ }
-  aro.classList.add('sin-anim'); medir(); pintarAuto(); reprogramar();
+  medir(); pintarAuto(); reprogramar();
   requestAnimationFrame(() => requestAnimationFrame(() => aro.classList.remove('sin-anim')));
   if (document.fonts) document.fonts.ready.then(() => { if (escena.isConnected) medir(); });
 }
