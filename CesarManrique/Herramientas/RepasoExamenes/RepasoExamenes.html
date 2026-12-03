@@ -261,20 +261,27 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .carr-cab .pos { margin-left: 8px; color: var(--text-2); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
 .carr-flechas { margin-left: auto; display: flex; gap: 8px; }
 .carr-flechas .btn { border-radius: 50%; width: 38px; min-height: 38px; }
-.carr-pista { --ancho: clamp(270px, 36vw, 400px); display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 26px calc(50% - var(--ancho) / 2) 30px; margin: 0 -24px; outline: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); cursor: grab; }
-.carr-pista::-webkit-scrollbar { display: none; }
-.carr-pista.arrastrando { cursor: grabbing; scroll-snap-type: none; }
-.carr-pista.arrastrando .slide { pointer-events: none; }
-.carr-pista:focus-visible .slide.activa { outline: 2px solid var(--c); outline-offset: 4px; }
-.slide { --d: 1; --c: var(--c0); --t: var(--t0); position: relative; flex: none; width: var(--ancho); min-height: 300px; display: flex; flex-direction: column; gap: 12px; padding: 26px 24px 22px; border-radius: 22px;
-  border: 1px solid color-mix(in srgb, var(--c) 30%, var(--border)); background: var(--surface); color: var(--text); text-decoration: none; overflow: hidden; scroll-snap-align: center; isolation: isolate;
-  transform: scale(calc(1 - var(--d) * .1)); opacity: calc(1 - var(--d) * .5); transition: transform 120ms linear, opacity 120ms linear, box-shadow var(--dur-3), border-color var(--dur-2); user-select: none; -webkit-user-drag: none; }
+.carr-flechas .btn[aria-pressed="true"] { color: var(--text); }
+/* Aro 3D: la escena pone la perspectiva, el aro gira y cada tarjeta va en su ángulo (lo pone app.js) */
+.escena { --ancho: clamp(250px, 26vw, 320px); position: relative; height: 380px; margin: 0 -24px; overflow: hidden; outline: none; touch-action: pan-y; cursor: grab;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.escena::after { content: ""; position: absolute; left: 50%; bottom: 14px; width: min(70%, 760px); height: 40px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--text) 10%, transparent), transparent); pointer-events: none; }
+.escena.arrastrando { cursor: grabbing; }
+.escena.arrastrando .slide { pointer-events: none; }
+.escena:focus-visible .slide.activa { outline: 2px solid var(--c); outline-offset: 4px; }
+.aro { position: absolute; left: 50%; top: 28px; width: var(--ancho); height: 300px; margin-left: calc(var(--ancho) / -2); perspective: 1400px; perspective-origin: 50% 40%; }
+.aro.sin-anim, .aro.sin-anim .slide { transition: none; }
+.slide { --d: 1; --c: var(--c0); --t: var(--t0); position: absolute; inset: 0; width: var(--ancho); height: 300px; display: flex; flex-direction: column; gap: 12px; padding: 26px 24px 22px; border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--c) 30%, var(--border)); background: var(--surface); color: var(--text); text-decoration: none; overflow: hidden; isolation: isolate; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  filter: brightness(calc(1 - var(--d) * .12)) saturate(calc(1 - var(--d) * .4)); opacity: calc(1 - var(--d) * .35); transition: transform 900ms cubic-bezier(.22, .9, .25, 1), opacity 600ms, filter 600ms, box-shadow var(--dur-3), border-color var(--dur-2); user-select: none; -webkit-user-drag: none; }
+.concep .slide { background: #fff; box-shadow: 0 1px 0 var(--border), 0 18px 40px -28px rgba(11, 11, 12, .35); }
+.slide.activa { border-color: color-mix(in srgb, var(--c) 60%, var(--border)); box-shadow: 0 30px 70px -30px color-mix(in srgb, var(--c) 90%, transparent); }
+.escena.girando .slide.activa .brillo { animation: latido 4s ease-in-out infinite; }
+@keyframes latido { 50% { transform: scale(1.45); } }
+.slide.activa .brillo { transform: scale(1.25); }
 .concep-dark .slide[data-oscuro] { --c: color-mix(in srgb, var(--c0) 55%, #fff); --t: #0B0B0C; }
 .slide::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); }
 .slide .brillo { position: absolute; z-index: -1; right: -90px; top: -90px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 30%, transparent), transparent); transition: transform var(--dur-3) var(--ease-out); }
-.slide.activa { border-color: color-mix(in srgb, var(--c) 60%, var(--border)); box-shadow: 0 26px 60px -30px color-mix(in srgb, var(--c) 85%, transparent); }
-.slide.activa .brillo { transform: scale(1.25); }
 .slide .sigla { font: 700 46px/1 var(--f-ui); letter-spacing: -.01em; color: color-mix(in srgb, var(--c) 78%, var(--text)); }
 .slide .sigla small { font-size: 12px; font-weight: 500; color: var(--text-3); letter-spacing: .06em; margin-left: 8px; vertical-align: middle; }
 .slide .nom { font: 600 19px/1.3 var(--f-titulo); letter-spacing: -.015em; text-wrap: balance; }
@@ -349,7 +356,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .fade-in { animation: entra var(--dur-3) var(--ease-out) both; }
 @keyframes entra { from { opacity: 0; transform: translateY(6px); } }
-@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } .btn, .slide, .slide .entrar, .slide .brillo, .pildora, .pista, .panel, .slider, .examen { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } .btn, .slide, .slide .entrar, .slide .brillo, .aro, .pildora, .pista, .panel, .slider, .examen { transition: none !important; } }
 
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; }
@@ -365,8 +372,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .examen { grid-template-columns: auto 1fr; padding: 16px 14px; gap: 6px 12px; }
   .examen .num { grid-row: auto; width: 36px; height: 36px; }
   .examen p, .examen .acciones { grid-column: 1 / -1; }
-  .carr-pista { --ancho: min(82vw, 330px); margin: 0 -16px; gap: 12px; }
-  .slide { min-height: 280px; padding: 22px 18px 18px; }
+  .escena { --ancho: min(64vw, 250px); height: 360px; margin: 0 -16px; }
+  .aro, .slide { height: 290px; }
+  .slide { padding: 20px 16px 16px; }
+  .slide .nom { font-size: 16px; }
+  .cifra { padding: 8px 7px; }
+  .cifra span { font-size: 9.5px; letter-spacing: .04em; }
   .slide .sigla { font-size: 38px; }
   .sel { gap: 6px; padding: 0 6px; font-size: 12px; }
   .sel svg { display: none; }
@@ -547,6 +558,7 @@ const IC = {
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
   next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
   arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l13 8-13 8z"/></svg>',
   examen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></svg>',
   doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
@@ -634,86 +646,128 @@ function vistaInicio() {
   const puntos = ASIGNATURAS.map((a, k) => '<button class="punto" type="button" data-ir="' + k + '" ' + varsColor(a) + ' aria-label="Ir a ' + esc(a.nombre) + '"><span class="dot"></span>' + a.id + '</button>').join('');
   mount(topBar('<div class="modulo"><b>Repaso de exámenes</b><span>1.º DAM · CIFP César Manrique</span></div>') +
     '<main class="page fade-in"><section class="hero"><div class="halo" aria-hidden="true"></div><div><span class="eyebrow">Concep · 1.º DAM · 2026-2027</span>' +
-    '<h1>Repaso de exámenes</h1><p>Elige asignatura en el carrusel. Dentro tienes tres apartados: <b>Examen</b> para practicar, <b>Resumen</b> para repasar y <b>Ayuda</b> para aprender paso a paso.</p></div>' +
+    '<h1>Repaso de exámenes</h1><p>Gira el carrusel y elige asignatura. Dentro tienes tres apartados: <b>Examen</b> para practicar, <b>Resumen</b> para repasar y <b>Ayuda</b> para aprender paso a paso.</p></div>' +
     '<div class="hero-stats">' + SECCIONES.map(s => '<div class="stat"><div class="v">' + tot[s.id] + '</div><div class="l">' + s.ico + s.titulo + '</div></div>').join('') + '</div></section>' +
     '<section class="carrusel" aria-roledescription="carrusel" aria-labelledby="h-asigs">' +
       '<div class="carr-cab"><h2 id="h-asigs">Asignaturas <span class="pos" aria-live="polite"></span></h2>' +
-      '<div class="carr-flechas"><button class="btn icon-btn" type="button" data-mover="-1" aria-label="Asignatura anterior">' + IC.back + '</button>' +
+      '<div class="carr-flechas"><button class="btn icon-btn" type="button" data-auto></button><button class="btn icon-btn" type="button" data-mover="-1" aria-label="Asignatura anterior">' + IC.back + '</button>' +
       '<button class="btn icon-btn" type="button" data-mover="1" aria-label="Asignatura siguiente">' + IC.next + '</button></div></div>' +
-      '<div class="carr-pista" tabindex="0" aria-label="Asignaturas: usa las flechas para moverte">' + tarjetas + '</div>' +
+      '<div class="escena" tabindex="0" aria-label="Asignaturas: usa las flechas para girar"><div class="aro">' + tarjetas + '</div></div>' +
       '<div class="puntos" role="group" aria-label="Ir a una asignatura">' + puntos + '</div>' +
     '</section></main>');
   document.title = 'Repaso de exámenes · CONCEP';
   iniciarCarrusel();
 }
 
+// Aro 3D: las tarjetas van en círculo y cada una gira a su ángulo (no se gira el aro entero:
+// con el aro de canto, Chrome deja de recibir clics en las tarjetas). «rot» es un número sin límite (vueltas infinitas);
+// la tarjeta de delante es rot mod n.
 function iniciarCarrusel() {
-  const pista = app.querySelector('.carr-pista');
-  const slides = [...pista.querySelectorAll('.slide')];
+  const escena = app.querySelector('.escena'), aro = escena.querySelector('.aro');
+  const slides = [...aro.querySelectorAll('.slide')], n = slides.length, paso = 360 / n;
   const puntos = [...app.querySelectorAll('.punto')];
-  const pos = app.querySelector('.carrusel .pos');
-  let actual = -1, pend = false, objetivo = null, tragarClic = false;
-  const base = () => objetivo ?? actual;
-  const centro = el => el.offsetLeft + el.offsetWidth / 2;
-  const ir = (k, suave = true) => {
-    k = Math.max(0, Math.min(slides.length - 1, k)); objetivo = k;
-    pista.scrollTo({ left: centro(slides[k]) - pista.clientWidth / 2, behavior: suave && !sinMovimiento() ? 'smooth' : 'auto' });
+  const pos = app.querySelector('.carrusel .pos'), btnAuto = app.querySelector('[data-auto]');
+  const mod = k => ((k % n) + n) % n;
+  let rot = 0, actual = -1, radio = 0, arr = null, tragarClic = false;
+  let auto = !sinMovimiento(), pausa = false, timer = null;
+
+  const medir = () => {
+    const w = slides[0].offsetWidth;
+    radio = Math.round(w / 2 / Math.tan(Math.PI / n) + Math.min(60, w * .16));
+    pintar(rot);
   };
-  // Cada tarjeta se escala y aclara según lo cerca que esté del centro
-  const pintar = () => {
-    pend = false;
-    const mitad = pista.scrollLeft + pista.clientWidth / 2;
-    let mejor = 0, dMin = Infinity;
+  // r puede ser fraccionario mientras se arrastra
+  function pintar(r) {
     slides.forEach((s, k) => {
-      const d = Math.abs(centro(s) - mitad);
-      if (d < dMin) { dMin = d; mejor = k; }
-      s.style.setProperty('--d', Math.min(1, d / (s.offsetWidth + 18)).toFixed(3));
+      s.style.transform = 'translateZ(' + (-radio) + 'px) rotateY(' + ((k - r) * paso).toFixed(2) + 'deg) translateZ(' + radio + 'px)';
+      let d = Math.abs(((k - r) % n + n) % n); d = Math.min(d, n - d);   // distancia en tarjetas a la de delante
+      s.style.setProperty('--d', Math.min(1, d / 2).toFixed(3));
+      s.style.zIndex = String(100 - Math.round(d * 10));
     });
-    if (mejor === objetivo) objetivo = null;
-    if (mejor !== actual) {
-      actual = mejor;
-      slides.forEach((s, k) => s.classList.toggle('activa', k === mejor));
-      puntos.forEach((p, k) => p.setAttribute('aria-current', String(k === mejor)));
-      pos.textContent = (mejor + 1) + ' / ' + slides.length;
-      try { sessionStorage.setItem(LS_CARR, String(mejor)); } catch (e) { /* nada */ }
-      puntos[mejor].scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    const k = mod(Math.round(r));
+    if (k !== actual) {
+      actual = k;
+      slides.forEach((s, j) => { s.classList.toggle('activa', j === k); s.tabIndex = j === k ? 0 : -1; s.setAttribute('aria-hidden', String(j !== k)); });
+      puntos.forEach((p, j) => p.setAttribute('aria-current', String(j === k)));
+      pos.textContent = (k + 1) + ' / ' + n;
+      try { sessionStorage.setItem(LS_CARR, String(k)); } catch (e) { /* nada */ }
+      puntos[k].scrollIntoView({ inline: 'nearest', block: 'nearest' });
     }
+  }
+  const girar = r => { rot = r; aro.classList.remove('sin-anim'); pintar(rot); reprogramar(); };
+  // Ir a la tarjeta k por el camino más corto
+  const irA = k => { let dlt = mod(k - rot); if (dlt > n / 2) dlt -= n; girar(rot + dlt); };
+
+  // Avance automático: cada 4 s; se para con el ratón encima, con el foco dentro o al arrastrar
+  function reprogramar() {
+    clearTimeout(timer);
+    if (auto && !pausa && !document.hidden) timer = setTimeout(() => girar(rot + 1), 4000);
+    escena.classList.toggle('girando', auto && !pausa);
+  }
+  const pintarAuto = () => {
+    btnAuto.innerHTML = auto ? IC.pause : IC.play;
+    btnAuto.setAttribute('aria-label', auto ? 'Parar el giro automático' : 'Activar el giro automático');
+    btnAuto.title = btnAuto.getAttribute('aria-label');
+    btnAuto.setAttribute('aria-pressed', String(auto));
   };
-  pista.addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(pintar); } }, { passive: true });
-  app.querySelectorAll('[data-mover]').forEach(b => b.addEventListener('click', () => ir(base() + +b.dataset.mover)));
-  puntos.forEach((p, k) => p.addEventListener('click', () => ir(k)));
-  pista.addEventListener('keydown', ev => {
-    if (ev.key === 'ArrowRight') { ev.preventDefault(); ir(base() + 1); }
-    else if (ev.key === 'ArrowLeft') { ev.preventDefault(); ir(base() - 1); }
-    else if (ev.key === 'Home') { ev.preventDefault(); ir(0); }
-    else if (ev.key === 'End') { ev.preventDefault(); ir(slides.length - 1); }
+  btnAuto.addEventListener('click', () => { auto = !auto; pintarAuto(); reprogramar(); });
+  const carr = app.querySelector('.carrusel');
+  carr.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') { pausa = true; reprogramar(); } });
+  carr.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') { pausa = false; reprogramar(); } });
+  carr.addEventListener('focusin', () => { pausa = true; reprogramar(); });
+  carr.addEventListener('focusout', ev => { if (!carr.contains(ev.relatedTarget)) { pausa = false; reprogramar(); } });
+  document.addEventListener('visibilitychange', reprogramar, sig());
+
+  app.querySelectorAll('[data-mover]').forEach(b => b.addEventListener('click', () => girar(rot + +b.dataset.mover)));
+  puntos.forEach((p, k) => p.addEventListener('click', () => irA(k)));
+  escena.addEventListener('keydown', ev => {
+    const m = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+    if (m) { ev.preventDefault(); girar(rot + m); slides[actual].focus({ preventScroll: true }); }
+    else if (ev.key === 'Home') { ev.preventDefault(); irA(0); }
+    else if (ev.key === 'End') { ev.preventDefault(); irA(n - 1); }
   });
-  // Al tabular a una tarjeta lateral, se centra
-  slides.forEach((s, k) => s.addEventListener('focus', () => { if (k !== actual) ir(k); }));
-  // Un clic en una tarjeta lateral la centra en vez de entrar
-  slides.forEach((s, k) => s.addEventListener('click', ev => { if (k !== actual) { ev.preventDefault(); ir(k); } }));
-  // Arrastrar con el ratón (con el dedo ya lo hace el navegador)
-  let arr = null;
-  pista.addEventListener('pointerdown', ev => { objetivo = null; tragarClic = false; if (ev.pointerType !== 'mouse' || ev.button !== 0) return; arr = { x: ev.clientX, s: pista.scrollLeft, movido: false }; });
+  // Clic en una tarjeta de atrás: gira hasta ella; en la de delante: entra
+  slides.forEach((s, k) => s.addEventListener('click', ev => { if (k !== actual) { ev.preventDefault(); irA(k); } }));
+  escena.addEventListener('click', ev => { if (tragarClic) { ev.preventDefault(); ev.stopImmediatePropagation(); tragarClic = false; } }, { capture: true });
+
+  // Arrastrar (ratón y dedo): el aro sigue al puntero y al soltar encaja en la tarjeta más cercana
+  escena.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0) return;
+    tragarClic = false;
+    arr = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, r: rot, movido: false };
+  });
   addEventListener('pointermove', ev => {
-    if (!arr) return;
+    if (!arr || ev.pointerId !== arr.id) return;
     const dx = ev.clientX - arr.x;
-    if (Math.abs(dx) > 5) { arr.movido = true; pista.classList.add('arrastrando'); }
-    if (arr.movido) pista.scrollLeft = arr.s - dx;
+    if (!arr.movido) {
+      if (Math.abs(dx) < 6) return;
+      if (Math.abs(ev.clientY - arr.y) > Math.abs(dx)) { arr = null; return; }   // scroll vertical: no es nuestro
+      arr.movido = true; escena.classList.add('arrastrando'); aro.classList.add('sin-anim'); clearTimeout(timer);
+      try { escena.setPointerCapture(ev.pointerId); } catch (e) { /* nada */ }
+    }
+    pintar(arr.r - dx / (slides[0].offsetWidth * .9));
   }, sig());
-  addEventListener('pointerup', () => {
-    if (!arr) return;
-    const movido = arr.movido; arr = null;
-    pista.classList.remove('arrastrando');
-    if (movido) { tragarClic = true; setTimeout(() => { tragarClic = false; }, 0); ir(actual); }
-  }, sig());
-  // Tras arrastrar, el clic que llega al soltar no debe entrar en la asignatura
-  pista.addEventListener('click', ev => { if (tragarClic) { ev.preventDefault(); ev.stopImmediatePropagation(); tragarClic = false; } }, { capture: true });
-  pista.addEventListener('dragstart', ev => ev.preventDefault());
-  addEventListener('resize', () => { if (pista.isConnected) ir(actual, false); }, sig());
-  let inicial = 0;
-  try { inicial = +sessionStorage.getItem(LS_CARR) || 0; } catch (e) { /* nada */ }
-  ir(inicial, false); pintar();
+  const soltar = ev => {
+    if (!arr || ev.pointerId !== arr.id) return;
+    const a = arr; arr = null;
+    if (!a.movido) return;
+    escena.classList.remove('arrastrando');
+    tragarClic = true; setTimeout(() => { tragarClic = false; }, 0);
+    const dx = ev.clientX - a.x;
+    let r = a.r - dx / (slides[0].offsetWidth * .9);
+    // Un gesto corto pero claro también pasa de tarjeta
+    r = Math.abs(r - a.r) < .5 && Math.abs(dx) > 30 ? a.r - Math.sign(dx) : Math.round(r);
+    girar(r);
+  };
+  addEventListener('pointerup', soltar, sig());
+  addEventListener('pointercancel', soltar, sig());
+  escena.addEventListener('dragstart', ev => ev.preventDefault());
+
+  addEventListener('resize', () => { if (escena.isConnected) { aro.classList.add('sin-anim'); medir(); requestAnimationFrame(() => aro.classList.remove('sin-anim')); } }, sig());
+  try { rot = +sessionStorage.getItem(LS_CARR) || 0; } catch (e) { /* nada */ }
+  aro.classList.add('sin-anim'); medir(); pintarAuto(); reprogramar();
+  requestAnimationFrame(() => requestAnimationFrame(() => aro.classList.remove('sin-anim')));
+  if (document.fonts) document.fonts.ready.then(() => { if (escena.isConnected) medir(); });
 }
 
 /* ================= asignatura: deslizador Examen / Resumen / Ayuda ================= */
