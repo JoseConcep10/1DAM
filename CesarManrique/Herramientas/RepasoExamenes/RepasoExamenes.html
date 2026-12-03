@@ -197,7 +197,14 @@ html, body { margin: 0; height: 100%; }
 body { background: #0B0B0C; }
 body.claro { background: #fff; }
 #app { min-height: 100%; font-family: var(--f-ui); font-size: 13px; line-height: 1.55; }
-#app > div { min-height: 100vh; min-height: 100dvh; transition: background-color var(--dur-3); }
+#app > div { position: relative; isolation: isolate; min-height: 100vh; min-height: 100dvh; transition: background-color var(--dur-3); }
+/* Fondo con color: manchas suaves y la ilustración de la asignatura (o las 8 en la portada) repetida */
+#app > div::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: var(--arte-claro); background-size: 720px 360px; opacity: .13; }
+#app > div.en-asig::before { background-size: 320px 320px; opacity: .1; }
+#app > div.concep-dark::before { background-image: var(--arte-oscuro); opacity: .1; }
+#app > div::after { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background: radial-gradient(45% 45% at 0% 0%, rgba(0, 82, 255, .13), transparent 70%), radial-gradient(40% 45% at 100% 15%, rgba(255, 0, 122, .1), transparent 70%), radial-gradient(55% 50% at 50% 105%, rgba(122, 34, 255, .12), transparent 70%); }
+#app > div.en-asig::after { background: radial-gradient(50% 50% at 0% 0%, color-mix(in srgb, var(--asig) 24%, transparent), transparent 70%), radial-gradient(45% 55% at 100% 30%, color-mix(in srgb, var(--asig) 18%, transparent), transparent 70%), radial-gradient(55% 45% at 30% 105%, color-mix(in srgb, var(--asig) 14%, transparent), transparent 70%); }
 #app h1, #app h2, #app h3 { font-family: var(--f-titulo); }
 button { font: inherit; color: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
@@ -275,12 +282,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .slide { --d: 1; --c: var(--c0); --t: var(--t0); position: absolute; inset: 0; width: var(--ancho); height: 300px; display: flex; flex-direction: column; gap: 12px; padding: 26px 24px 22px; border-radius: 22px;
   border: 1px solid color-mix(in srgb, var(--c) 30%, var(--border)); background: var(--surface); color: var(--text); text-decoration: none; overflow: hidden; isolation: isolate; backface-visibility: hidden; -webkit-backface-visibility: hidden;
   filter: brightness(calc(1 - var(--d) * .05)) saturate(calc(1 - var(--d) * .2)); opacity: var(--f, 1); transition: box-shadow var(--dur-3), border-color var(--dur-2); user-select: none; -webkit-user-drag: none; }
-.concep .slide { background: #fff; box-shadow: 0 1px 0 var(--border), 0 18px 40px -28px rgba(11, 11, 12, .35); }
+.slide { background: linear-gradient(165deg, color-mix(in srgb, var(--c) 22%, var(--surface)), var(--surface) 62%); }
+.concep .slide { background: linear-gradient(165deg, color-mix(in srgb, var(--c) 20%, #fff), #fff 62%); box-shadow: 0 1px 0 var(--border), 0 18px 40px -28px rgba(11, 11, 12, .35); }
 .slide.activa { border-color: color-mix(in srgb, var(--c) 60%, var(--border)); box-shadow: 0 30px 70px -30px color-mix(in srgb, var(--c) 90%, transparent); }
 .escena.girando .slide.activa .brillo { animation: latido 4s ease-in-out infinite; }
 @keyframes latido { 50% { transform: scale(1.45); } }
 .slide.activa .brillo { transform: scale(1.25); }
 .concep-dark .slide[data-oscuro], .concep-dark .ficha[data-oscuro], .concep-dark .fondo[data-oscuro] { --c: color-mix(in srgb, var(--c0) 55%, #fff); --t: #0B0B0C; }
+.slide .arte { position: absolute; z-index: -1; right: -26px; top: 64px; width: 150px; height: 150px; color: color-mix(in srgb, var(--c) 34%, transparent); transform: rotate(-8deg); }
 .slide::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); }
 .slide .brillo { position: absolute; z-index: -1; right: -90px; top: -90px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 30%, transparent), transparent); transition: transform var(--dur-3) var(--ease-out); }
 .slide .sigla { font: 700 46px/1 var(--f-ui); letter-spacing: -.01em; color: color-mix(in srgb, var(--c) 78%, var(--text)); }
@@ -300,7 +309,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .punto:first-child { margin-left: auto; }
 .punto:last-child { margin-right: auto; }
 .puntos { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 4px; }
-.punto { --c: var(--c0); display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text-3); font: 500 11.5px var(--f-ui); flex: none; transition: background-color var(--dur-2), color var(--dur-2), border-color var(--dur-2); }
+.punto { --c: var(--c0); display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text-2); font: 500 11.5px var(--f-ui); flex: none; transition: background-color var(--dur-2), color var(--dur-2), border-color var(--dur-2); }
 .concep-dark .punto[data-oscuro] { --c: color-mix(in srgb, var(--c0) 55%, #fff); }
 .punto .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c); transition: transform var(--dur-2) var(--ease-out); }
 .punto:hover { color: var(--text); background: var(--surface); }
@@ -312,15 +321,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: radial-gradient(ellipse 46% 62% at 50% 50%, color-mix(in srgb, var(--c) 22%, transparent), transparent 72%); }
 .fondo::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, color-mix(in srgb, var(--text) 14%, transparent) 1px, transparent 1.6px) 0 0 / 24px 24px;
   -webkit-mask-image: radial-gradient(ellipse 75% 85% at 50% 50%, #000 20%, transparent 80%); mask-image: radial-gradient(ellipse 75% 85% at 50% 50%, #000 20%, transparent 80%); }
-.marca { position: absolute; z-index: 0; right: -.04em; bottom: -.26em; font: 800 clamp(120px, 15vw, 210px)/1 var(--f-titulo); letter-spacing: -.05em; white-space: nowrap; user-select: none; pointer-events: none;
-  color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--c) 32%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 14%, transparent), transparent 80%); -webkit-background-clip: text; background-clip: text; }
+.marca { position: absolute; z-index: 0; right: 18px; bottom: -46px; width: 240px; height: 240px; color: color-mix(in srgb, var(--c) 24%, transparent); transform: rotate(-8deg); pointer-events: none; }
 .ficha-cab, .ficha-secs { position: relative; z-index: 1; }
 .ficha-cab { align-self: center; }
 
 /* Ficha de la asignatura de delante */
 .ficha { --c: var(--c0, var(--acento)); --t: var(--t0, #fff); position: relative; overflow: hidden; margin-top: 22px; display: grid; grid-template-columns: minmax(240px, 1fr) 2.2fr; gap: 24px; align-items: center; padding: 24px;
-  border-radius: 20px; border: 1px solid color-mix(in srgb, var(--c) 28%, var(--border)); background: linear-gradient(115deg, color-mix(in srgb, var(--c) 11%, var(--surface)), var(--surface) 55%); transition: border-color var(--dur-3); }
+  border-radius: 20px; border: 1px solid color-mix(in srgb, var(--c) 28%, var(--border)); background: linear-gradient(115deg, color-mix(in srgb, var(--c) 20%, var(--surface)), color-mix(in srgb, var(--c) 6%, var(--surface)) 70%); transition: border-color var(--dur-3); }
 .ficha::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--c); }
 .ficha .eyebrow { background: none; color: color-mix(in srgb, var(--c) 45%, var(--text)); }
 .ficha-cab h3 { font: 600 22px/1.2 var(--f-titulo); letter-spacing: -.02em; margin: 6px 0 16px; color: var(--text); text-wrap: balance; }
@@ -353,9 +360,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .fsec:hover .fsec-ir svg { transform: translateX(3px); }
 .fsec.cero { border-style: dashed; background: transparent; }
 .fsec.cero .fsec-ico { background: var(--surface-2); color: var(--text-2); }
-.fsec.cero .fsec-n { color: var(--text-3); }
+.fsec.cero .fsec-n, .fsec.cero .fsec-ir { color: var(--text-2); }
 /* ---------- asignatura: selector Examen / Resumen / Ayuda ---------- */
-.selector { --i: 0; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); max-width: 560px; padding: 5px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); scroll-margin-top: 80px; }
+.selector { --i: 0; position: sticky; top: calc(64px + env(safe-area-inset-top, 0px)); z-index: 6; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 10px 30px -22px rgba(11, 11, 12, .45); display: grid; grid-template-columns: repeat(3, 1fr); max-width: 560px; padding: 5px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); scroll-margin-top: 80px; }
 .selector .pildora { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 3); border-radius: 11px; background: var(--acento-fondo); box-shadow: 0 8px 22px -12px var(--acento); transform: translateX(calc(var(--i) * 100%)); transition: transform var(--dur-3) var(--ease-out); }
 .sel { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 10px; border: 0; border-radius: 11px; background: transparent; color: var(--text-2); font: 600 13px var(--f-ui); transition: color var(--dur-2); }
 .sel svg { width: 16px; height: 16px; flex: none; }
@@ -375,8 +382,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pa-orbitas { position: absolute; z-index: -1; right: -140px; top: 50%; width: 560px; aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%;
   background: repeating-radial-gradient(circle, transparent 0 42px, color-mix(in srgb, var(--asig-tinta) 16%, transparent) 42px 43.5px);
   -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 70%); mask-image: radial-gradient(circle, #000 30%, transparent 70%); }
-.pa-sigla { position: absolute; z-index: -1; right: 3%; bottom: -.2em; font: 800 clamp(120px, 19vw, 250px)/1 var(--f-titulo); letter-spacing: -.05em; white-space: nowrap; user-select: none;
-  color: transparent; -webkit-text-stroke: 2px color-mix(in srgb, var(--asig-tinta) 20%, transparent); }
+.pa-arte { position: absolute; z-index: -1; right: 330px; top: 50%; width: 250px; height: 250px; color: color-mix(in srgb, var(--asig-tinta) 20%, transparent); transform: translateY(-50%) rotate(-6deg); }
 .pa-txt { min-width: 0; }
 .pa-eyebrow { font: 600 11px/1 var(--f-ui); letter-spacing: .14em; text-transform: uppercase; }
 .pa h1 { font: 700 clamp(28px, 4.2vw, 46px)/1.05 var(--f-titulo); letter-spacing: -.035em; margin: 12px 0 10px; max-width: 20ch; text-wrap: balance; color: inherit; }
@@ -414,10 +420,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .nodo-i.si { opacity: 1; background: color-mix(in srgb, var(--acento) 16%, transparent); color: var(--acento-texto); }
 
 /* Tarjetas de examen, resumen y ayuda */
-.examenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.examenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); grid-auto-rows: 1fr; gap: 16px; }
 .examen { position: relative; display: flex; flex-direction: column; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); overflow: hidden; color: inherit; text-decoration: none;
   transition: border-color var(--dur-2), transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2); }
-.concep .examen { background: #fff; box-shadow: 0 1px 0 var(--border), 0 14px 30px -26px rgba(11, 11, 12, .3); }
+.examen { background: linear-gradient(180deg, var(--surface) 60%, color-mix(in srgb, var(--acento) 7%, var(--surface))); }
+.concep .examen { background: linear-gradient(180deg, #fff 60%, color-mix(in srgb, var(--acento) 6%, #fff)); box-shadow: 0 1px 0 var(--border), 0 14px 30px -26px rgba(11, 11, 12, .3); }
 .examen:hover { border-color: color-mix(in srgb, var(--acento) 50%, var(--border)); transform: translateY(-3px); box-shadow: 0 22px 40px -26px var(--acento); }
 .examen.destacar { animation: destacar 1.8s var(--ease-out); }
 @keyframes destacar { 0%, 45% { box-shadow: 0 0 0 3px var(--acento), 0 22px 40px -26px var(--acento); } 100% { box-shadow: 0 0 0 0 transparent; } }
@@ -427,6 +434,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   -webkit-mask-image: linear-gradient(250deg, #000, transparent 55%); mask-image: linear-gradient(250deg, #000, transparent 55%); }
 .examen--resumen .ex-cab { background: linear-gradient(135deg, color-mix(in srgb, var(--acento) 13%, var(--surface)), color-mix(in srgb, var(--acento) 3%, var(--surface))); }
 .examen--ayuda .ex-cab { background: linear-gradient(135deg, color-mix(in srgb, var(--acento) 34%, var(--surface)), color-mix(in srgb, var(--c-morado) 12%, var(--surface))); }
+.ex-arte { position: absolute; z-index: -1; right: 14px; bottom: -22px; width: 96px; height: 96px; color: color-mix(in srgb, var(--acento) 26%, transparent); transform: rotate(-8deg); }
 .ex-u { font: 700 30px/1 var(--f-titulo); letter-spacing: -.03em; color: color-mix(in srgb, var(--acento) 55%, var(--text)); }
 .ex-chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .ex-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--text-2); font: 600 10.5px var(--f-ui); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
@@ -486,6 +494,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .pa-cifras { grid-template-columns: repeat(3, 1fr); }
   .pa-cifra { padding: 10px 12px; }
   .pa-cifra b { font-size: 22px; }
+  .pa-arte { right: -40px; top: 12px; width: 150px; height: 150px; transform: rotate(-6deg); color: color-mix(in srgb, var(--asig-tinta) 15%, transparent); }
+  .marca { width: 170px; height: 170px; right: -20px; bottom: auto; top: -20px; }
   .pa-orbitas { width: 360px; right: -200px; top: auto; bottom: -220px; transform: none; }
   .ruta-lista { grid-auto-columns: 74%; }
   .ex-cab { min-height: 80px; padding: 14px; }
@@ -685,6 +695,25 @@ const IC = {
   ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
   vacio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>'
 };
+// Ilustración de cada asignatura (viewBox 200×200, trazo con currentColor)
+const ARTE = {
+  BAE: '<ellipse cx="78" cy="46" rx="50" ry="16"/><path d="M28 46v84c0 9 22 16 50 16s50-7 50-16V46"/><path d="M28 74c0 9 22 16 50 16s50-7 50-16M28 102c0 9 22 16 50 16s50-7 50-16"/><rect x="116" y="118" width="70" height="54" rx="6"/><path d="M116 136h70M116 154h70M139 118v54M162 118v54"/>',
+  ITK: '<path d="M78 22l50 18v40c0 34-22 58-50 70-28-12-50-36-50-70V40z"/><path d="M78 62v44M56 84h44"/><path d="M96 168h22l10-22 14 40 10-26 10 8h22"/>',
+  ETS: '<circle cx="46" cy="36" r="11"/><circle cx="46" cy="164" r="11"/><circle cx="118" cy="86" r="11"/><path d="M46 47v106M118 97c0 30-72 20-72 46"/><circle cx="150" cy="150" r="17"/><path d="M150 122v10M150 168v10M122 150h10M168 150h10M130 130l7 7M163 163l7 7M130 170l7-7M163 137l7-7"/>',
+  IKL: '<path d="M30 28h96a12 12 0 0 1 12 12v44a12 12 0 0 1-12 12H72l-24 20V96H30a12 12 0 0 1-12-12V40a12 12 0 0 1 12-12z"/><path d="M92 112h78a12 12 0 0 1 12 12v34a12 12 0 0 1-12 12h-10v18l-22-18H92a12 12 0 0 1-12-12v-34a12 12 0 0 1 12-12z"/><text x="48" y="74" font-family="Arial, sans-serif" font-weight="700" font-size="34" fill="currentColor" stroke="none">Hi!</text><text x="104" y="152" font-family="Arial, sans-serif" font-weight="700" font-size="28" fill="currentColor" stroke="none">Aa</text>',
+  DJK: '<path d="M50 96a26 26 0 0 1 2-52 34 34 0 0 1 64-8 26 26 0 0 1 18 60z"/><circle cx="36" cy="160" r="10"/><circle cx="100" cy="176" r="10"/><circle cx="166" cy="150" r="10"/><path d="M60 96l-20 54M92 96l6 70M120 96l40 46M46 160l44 14M110 174l46-20"/>',
+  SSF: '<rect x="24" y="26" width="100" height="36" rx="7"/><rect x="24" y="72" width="100" height="36" rx="7"/><rect x="24" y="118" width="100" height="36" rx="7"/><path d="M40 44h4M40 90h4M40 136h4M84 44h26M84 90h26M84 136h26"/><rect x="138" y="124" width="46" height="46" rx="7"/><path d="M150 124v-10M172 124v-10M150 170v10M172 170v10M138 136h-10M138 158h-10M184 136h10M184 158h10"/>',
+  PRO: '<rect x="16" y="26" width="140" height="102" rx="11"/><path d="M16 48h140"/><circle cx="30" cy="37" r="3"/><circle cx="42" cy="37" r="3"/><path d="M44 70l-12 12 12 12M62 70h56M62 86h38M62 102h64"/><path d="M128 146h46v22a23 23 0 0 1-46 0z"/><path d="M174 152h6a9 9 0 0 1 0 18h-6"/><path d="M140 134c0-6 6-6 6-12M156 134c0-6 6-6 6-12"/>',
+  LND: '<path d="M58 34L22 70l36 36M118 34l36 36-36 36M98 26L78 114"/><circle cx="120" cy="142" r="9"/><circle cx="76" cy="178" r="8"/><circle cx="120" cy="178" r="8"/><circle cx="164" cy="178" r="8"/><path d="M120 151v19M114 148l-32 24M126 148l32 24"/>'
+};
+const arte = (id, cls) => ARTE[id] ? '<svg class="' + cls + '" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + ARTE[id] + '</svg>' : '';
+const mezclar = (hex, otro, p) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * p + parseInt(otro.slice(i, i + 2), 16) * (1 - p)).toString(16).padStart(2, '0')).join('');
+const svgUrl = (w, h, color, cuerpo) => 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" color="' + color + '" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + cuerpo + '</svg>') + '")';
+// Fondo de la página de una asignatura: su ilustración repetida
+const fondoAsig = (id, color) => svgUrl(320, 320, color, '<g transform="translate(18 18) scale(.62)">' + ARTE[id] + '</g><g opacity=".7" transform="translate(178 170) scale(.5) rotate(-14 100 100)">' + ARTE[id] + '</g>');
+// Fondo de la portada: las 8 ilustraciones, cada una con su color
+const fondoPortada = oscuroTema => svgUrl(720, 360, '#000', ASIGNATURAS.map((a, k) =>
+  '<g color="' + (oscuroTema ? mezclar(a.color, '#ffffff', .6) : a.color) + '" transform="translate(' + (24 + (k % 4) * 176 + (k >= 4 ? 70 : 0)) % 720 + ' ' + (24 + Math.floor(k / 4) * 178) + ') scale(.62) rotate(' + (k % 2 ? 10 : -8) + ' 100 100)">' + ARTE[a.id] + '</g>').join(''));
 const LOCKUP = '<a class="c-lockup" href="#/" aria-label="Inicio"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#concep-simbolo"/></svg><span class="c-wordmark">Concep</span></a>';
 
 // Texto legible sobre el color de la asignatura (blanco o negro según su luminancia)
@@ -737,6 +766,8 @@ function mount(html, asig) {
   const root = document.createElement('div');
   root.className = themeClass() + (asig ? ' en-asig' : '');
   if (asig) { root.style.setProperty('--asig0', asig.color); root.style.setProperty('--asig-tinta0', tinta(asig.color)); root.style.setProperty('--asig-contra0', tinta(asig.color) === '#FFFFFF' ? '#000' : '#fff'); if (oscuro(asig.color)) root.dataset.oscuro = ''; }
+  if (asig && ARTE[asig.id]) { root.style.setProperty('--arte-claro', fondoAsig(asig.id, asig.color)); root.style.setProperty('--arte-oscuro', fondoAsig(asig.id, mezclar(asig.color, '#ffffff', .55))); }
+  else { root.style.setProperty('--arte-claro', fondoPortada(false)); root.style.setProperty('--arte-oscuro', fondoPortada(true)); }
   root.innerHTML = html;
   app.replaceChildren(root);
 }
@@ -758,7 +789,7 @@ function vistaInicio() {
     SECCIONES.forEach(s => { tot[s.id] += d[s.id].length; });
     const cifras = SECCIONES.map(s => '<span class="cifra' + (d[s.id].length ? '' : ' cero') + '">' + s.ico + '<b>' + d[s.id].length + '</b><span>' + s.titulo + '</span></span>').join('');
     return '<a class="slide" href="#/' + a.id + '" ' + varsColor(a) + ' data-k="' + k + '" aria-label="' + esc(nombreCompleto(a)) + '">' +
-      '<span class="brillo" aria-hidden="true"></span>' +
+      '<span class="brillo" aria-hidden="true"></span>' + arte(a.id, 'arte') +
       '<span class="sigla">' + a.id + (a.ciclo ? '<small>' + a.ciclo + '</small>' : '') + '</span>' +
       '<span class="nom">' + esc(a.nombre) + '</span>' +
       '<span class="cifras">' + cifras + '</span>' +
@@ -802,7 +833,7 @@ function iniciarCarrusel() {
   const pintarFicha = k => {
     const a = ASIGNATURAS[k], d = docs[k];
     colorDe(ficha, k);
-    ficha.innerHTML = '<span class="marca" aria-hidden="true">' + a.id + '</span><div class="ficha-cab"><span class="eyebrow">Asignatura ' + (k + 1) + ' de ' + n + '</span>' +
+    ficha.innerHTML = arte(a.id, 'marca') + '<div class="ficha-cab"><span class="eyebrow">Asignatura ' + (k + 1) + ' de ' + n + '</span>' +
       '<h3>' + esc(a.nombre) + (a.ciclo ? ' <small>' + esc(a.ciclo) + '</small>' : '') + '</h3>' +
       '<a class="btn btn--primary" href="#/' + a.id + '">Entrar en ' + a.id + ' ' + IC.arrow + '</a></div>' +
       '<div class="ficha-secs">' + SECCIONES.map(s => {
@@ -840,7 +871,7 @@ function iniciarCarrusel() {
       colorDe(fondo, k);
       pintarFicha(k);
       const marca = ficha.querySelector('.marca');
-      if (!sinMovimiento() && marca.animate) marca.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.22, .9, .25, 1)' });
+      if (!sinMovimiento() && marca.animate) marca.animate([{ opacity: 0, transform: 'translateX(40px) rotate(-8deg)' }, { opacity: 1, transform: 'rotate(-8deg)' }], { duration: 700, easing: 'cubic-bezier(.22, .9, .25, 1)' });
       slides.forEach((s, j) => { s.classList.toggle('activa', j === k); s.tabIndex = j === k ? 0 : -1; s.setAttribute('aria-hidden', String(j !== k)); });
       puntos.forEach((p, j) => p.setAttribute('aria-current', String(j === k)));
       pos.textContent = (k + 1) + ' / ' + n;
@@ -955,7 +986,7 @@ function vistaAsignatura(a, secId) {
   const tarjeta = (x, s) => {
     const propio = x.tipo === 'real' || x.tipo === 'ayuda';   // tienen título y nota propios
     return '<a class="examen examen--' + s.id + '" data-ex="' + x.i + '" href="' + hrefDoc(a, x) + '">' +
-      '<div class="ex-cab"><span class="ex-u">' + esc(x.e.unidades) + '</span><span class="ex-chips"><span class="ex-chip">' + s.ico + TIPO[x.tipo] + '</span>' +
+      '<div class="ex-cab">' + arte(a.id, 'ex-arte') + '<span class="ex-u">' + esc(x.e.unidades) + '</span><span class="ex-chips"><span class="ex-chip">' + s.ico + TIPO[x.tipo] + '</span>' +
         (x.e.fecha ? '<span class="ex-chip">' + esc(x.e.fecha) + '</span>' : '') + '</span></div>' +
       '<div class="ex-cuerpo"><h3>' + esc(propio ? x.nombre : x.e.titulo) + '</h3>' +
         (propio ? (x.doc.nota ? '<p>' + esc(x.doc.nota) + '</p>' : '') : (x.e.descripcion ? '<p>' + esc(x.e.descripcion) + '</p>' : '') + etiquetas(x.doc.nota)) + '</div>' +
@@ -980,7 +1011,7 @@ function vistaAsignatura(a, secId) {
   // Botón principal: practicar el último examen que tenga creador
   const practicar = [...d.examen].reverse().find(x => x.tipo === 'creador') || d.examen[d.examen.length - 1];
   const portada = '<section class="pa">' +
-    '<span class="pa-orbitas" aria-hidden="true"></span><span class="pa-sigla" aria-hidden="true">' + a.id + '</span>' +
+    '<span class="pa-orbitas" aria-hidden="true"></span>' + arte(a.id, 'pa-arte') +
     '<div class="pa-txt"><span class="pa-eyebrow">' + a.id + (a.ciclo ? ' · ' + esc(a.ciclo) : '') + ' · 1.º DAM</span>' +
       '<h1>' + esc(a.nombre) + '</h1>' +
       '<p>' + (n ? n + (n === 1 ? ' examen' : ' exámenes') + ': ' + a.examenes.map(e => esc(e.unidades)).join(' · ') : 'Todavía no hay exámenes') + '</p>' +
@@ -1006,19 +1037,23 @@ function vistaAsignatura(a, secId) {
   const slider = app.querySelector('.slider'), pista = app.querySelector('.pista');
   const panels = [...pista.children], tabs = [...app.querySelectorAll('.sel')];
   const selEl = app.querySelector('.selector');
+  const altura = () => Math.max(...panels.map(p => p.offsetHeight));
+  // El selector se pega justo debajo de la barra superior, que en móvil ocupa dos filas
+  const barra = app.querySelector('.top');
+  const fijar = () => { if (!selEl.isConnected) return; const h = barra.offsetHeight + 8; selEl.style.top = h + 'px'; selEl.style.scrollMarginTop = (h + 8) + 'px'; };
   const mostrar = (k, foco) => {
     idx = Math.max(0, Math.min(SECCIONES.length - 1, k));
     selEl.style.setProperty('--i', idx);
     pista.style.transform = 'translateX(' + (-100 * idx) + '%)';
     tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(j === idx)); t.tabIndex = j === idx ? 0 : -1; });
     panels.forEach((p, j) => { p.inert = j !== idx; p.classList.toggle('activo', j === idx); });
-    slider.style.height = panels[idx].offsetHeight + 'px';
+    slider.style.height = altura() + 'px';
     history.replaceState(null, '', '#/' + a.id + (idx !== porDefecto ? '/' + SECCIONES[idx].id : ''));
     if (foco) tabs[idx].focus();
   };
   app.querySelectorAll('[data-sec]').forEach(b => b.addEventListener('click', () => {
     mostrar(+b.dataset.sec, false);
-    if (!b.closest('.selector')) selEl.scrollIntoView({ block: 'nearest', behavior: sinMovimiento() ? 'auto' : 'smooth' });
+    if (b.closest('.pa')) selEl.scrollIntoView({ block: 'nearest', behavior: sinMovimiento() ? 'auto' : 'smooth' });
   }));
   // Nodo del temario: abre el apartado donde está ese examen y lo resalta
   app.querySelectorAll('.nodo').forEach(b => b.addEventListener('click', () => {
@@ -1042,9 +1077,10 @@ function vistaAsignatura(a, secId) {
     const t = ev.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y; t0 = null;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) mostrar(idx + (dx < 0 ? 1 : -1), false);
   }, { passive: true });
-  const ajustar = () => { if (slider.isConnected) slider.style.height = panels[idx].offsetHeight + 'px'; };
+  const ajustar = () => { if (slider.isConnected) { slider.style.height = altura() + 'px'; fijar(); } };
   addEventListener('resize', ajustar, sig());
   if (document.fonts) document.fonts.ready.then(ajustar);
+  fijar();
   slider.classList.add('sin-anim'); mostrar(idx, false);
   requestAnimationFrame(() => requestAnimationFrame(() => slider.classList.remove('sin-anim')));
 }
