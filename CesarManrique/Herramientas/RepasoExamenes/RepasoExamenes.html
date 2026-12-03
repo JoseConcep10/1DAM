@@ -264,16 +264,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .carr-flechas .btn[aria-pressed="true"] { color: var(--text); }
 /* Aro 3D: la escena pone la perspectiva, el aro gira y cada tarjeta va en su ángulo (lo pone app.js) */
 .escena { --ancho: clamp(250px, 26vw, 320px); position: relative; height: 380px; margin: 0 -24px; overflow: hidden; outline: none; touch-action: pan-y; cursor: grab;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
 .escena::after { content: ""; position: absolute; left: 50%; bottom: 14px; width: min(70%, 760px); height: 40px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--text) 10%, transparent), transparent); pointer-events: none; }
 .escena.arrastrando { cursor: grabbing; }
 .escena.arrastrando .slide { pointer-events: none; }
 .escena:focus-visible .slide.activa { outline: 2px solid var(--c); outline-offset: 4px; }
-.aro { position: absolute; left: 50%; top: 28px; width: var(--ancho); height: 300px; margin-left: calc(var(--ancho) / -2); perspective: 1400px; perspective-origin: 50% 40%; }
+.aro { position: absolute; left: 50%; top: 28px; width: var(--ancho); height: 300px; margin-left: calc(var(--ancho) / -2); perspective: 2200px; perspective-origin: 50% 40%; }
 .aro.sin-anim, .aro.sin-anim .slide { transition: none; }
 .slide { --d: 1; --c: var(--c0); --t: var(--t0); position: absolute; inset: 0; width: var(--ancho); height: 300px; display: flex; flex-direction: column; gap: 12px; padding: 26px 24px 22px; border-radius: 22px;
   border: 1px solid color-mix(in srgb, var(--c) 30%, var(--border)); background: var(--surface); color: var(--text); text-decoration: none; overflow: hidden; isolation: isolate; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  filter: brightness(calc(1 - var(--d) * .12)) saturate(calc(1 - var(--d) * .4)); opacity: calc(1 - var(--d) * .35); transition: transform 900ms cubic-bezier(.22, .9, .25, 1), opacity 600ms, filter 600ms, box-shadow var(--dur-3), border-color var(--dur-2); user-select: none; -webkit-user-drag: none; }
+  filter: brightness(calc(1 - var(--d) * .04)) saturate(calc(1 - var(--d) * .15)); opacity: calc(1 - var(--d) * .1); transition: transform 900ms cubic-bezier(.22, .9, .25, 1), opacity 600ms, filter 600ms, box-shadow var(--dur-3), border-color var(--dur-2); user-select: none; -webkit-user-drag: none; }
 .concep .slide { background: #fff; box-shadow: 0 1px 0 var(--border), 0 18px 40px -28px rgba(11, 11, 12, .35); }
 .slide.activa { border-color: color-mix(in srgb, var(--c) 60%, var(--border)); box-shadow: 0 30px 70px -30px color-mix(in srgb, var(--c) 90%, transparent); }
 .escena.girando .slide.activa .brillo { animation: latido 4s ease-in-out infinite; }
@@ -296,7 +296,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .slide .entrar svg { width: 15px; height: 15px; transition: transform var(--dur-2) var(--ease-out); }
 .slide.activa .entrar { opacity: 1; transform: none; }
 .slide.activa:hover .entrar svg { transform: translateX(3px); }
-.puntos { display: flex; justify-content: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 4px; }
+.punto:first-child { margin-left: auto; }
+.punto:last-child { margin-right: auto; }
+.puntos { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 4px; }
 .punto { --c: var(--c0); display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text-3); font: 500 11.5px var(--f-ui); flex: none; transition: background-color var(--dur-2), color var(--dur-2), border-color var(--dur-2); }
 .concep-dark .punto[data-oscuro] { --c: color-mix(in srgb, var(--c0) 55%, #fff); }
 .punto .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c); transition: transform var(--dur-2) var(--ease-out); }
@@ -372,7 +374,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .examen { grid-template-columns: auto 1fr; padding: 16px 14px; gap: 6px 12px; }
   .examen .num { grid-row: auto; width: 36px; height: 36px; }
   .examen p, .examen .acciones { grid-column: 1 / -1; }
-  .escena { --ancho: min(64vw, 250px); height: 360px; margin: 0 -16px; }
+  .escena { --ancho: min(58vw, 230px); height: 360px; margin: 0 -16px; }
   .aro, .slide { height: 290px; }
   .slide { padding: 20px 16px 16px; }
   .slide .nom { font-size: 16px; }
@@ -673,7 +675,7 @@ function iniciarCarrusel() {
 
   const medir = () => {
     const w = slides[0].offsetWidth;
-    radio = Math.round(w / 2 / Math.tan(Math.PI / n) + Math.min(60, w * .16));
+    radio = Math.round(w / 2 / Math.tan(Math.PI / n) + Math.min(20, w * .06));
     pintar(rot);
   };
   // r puede ser fraccionario mientras se arrastra
@@ -693,7 +695,8 @@ function iniciarCarrusel() {
       try { sessionStorage.setItem(LS_CARR, String(k)); } catch (e) { /* nada */ }
       // Solo se desplaza la fila de puntos, nunca la página
       const fila = puntos[k].parentElement, p = puntos[k];
-      if (p.offsetLeft < fila.scrollLeft || p.offsetLeft + p.offsetWidth > fila.scrollLeft + fila.clientWidth) fila.scrollLeft = p.offsetLeft - (fila.clientWidth - p.offsetWidth) / 2;
+      const fr = fila.getBoundingClientRect(), pr = p.getBoundingClientRect();
+      if (pr.left < fr.left || pr.right > fr.right) fila.scrollLeft += pr.left - fr.left - (fr.width - pr.width) / 2;
     }
   }
   const girar = r => { rot = r; aro.classList.remove('sin-anim'); pintar(rot); reprogramar(); };
