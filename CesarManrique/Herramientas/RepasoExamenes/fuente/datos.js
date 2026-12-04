@@ -1,4 +1,4 @@
-// Asignaturas y exámenes del menú general.
+// Asignaturas y exámenes del menú general. (prueba: cambio del compañero)
 // Rutas relativas a RepasoExamenes.html (Desktop/CesarManrique/Herramientas/RepasoExamenes/).
 // color: color de la imagen de presentación de la asignatura en EVAGD (25-11-2026).
 //   ETS usa el naranja de «Grupo B», DJK su verde oscuro e ITK el ocre de su foto, para no repetir tonos.
