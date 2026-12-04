@@ -813,6 +813,111 @@ const LS_CARR = 'concep.repasoExamenes.carrusel';
 const PALANCA = '<button class="palanca" type="button" hidden aria-label="Tirar de la palanca">' +
   '<span class="pal-soporte" aria-hidden="true"></span><span class="pal-brazo" aria-hidden="true"><span class="pal-bola"></span></span><span class="pal-eje" aria-hidden="true"></span></button>';
 // Lluvia de monedas por encima de toda la página; al acabar se borra sola y llama a fin()
+// Sonido de casino sintetizado con Web Audio (sin ficheros): swing de fondo mientras la palanca está fuera,
+// clic de ruleta al pasar cada tarjeta, tirón de palanca y fanfarria con monedas. Solo suena tras el secreto.
+const Casino = (() => {
+  let ctx = null, master = null, musica = null, ruido = null, reloj = 0, sig = 0, paso = 0, apagar = 0;
+  const BPM = 132, NEGRA = 60 / BPM, ESPERA_MS = 30000;   // sin tirar en 30 s, la música se apaga
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  // Progresión I6 – vi7 – ii7 – V7 en do, tipo lounge de casino (raíz MIDI + intervalos)
+  const PROG = [[48, [0, 4, 7, 9]], [45, [0, 3, 7, 10]], [50, [0, 3, 7, 10]], [43, [0, 4, 7, 10]]];
+  const MELO = [[0, 2, 3, null, 2, 1, 3, null], [3, 2, 1, null, 0, 1, 2, 3], [0, 1, 2, 3, null, 3, 2, null], [3, 2, 1, 0, 1, null, 2, null]];
+  function iniciar() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = .9;
+      const comp = ctx.createDynamicsCompressor();
+      master.connect(comp); comp.connect(ctx.destination);
+      musica = ctx.createGain(); musica.gain.value = 0; musica.connect(master);
+      ruido = ctx.createBuffer(1, ctx.sampleRate * .5, ctx.sampleRate);
+      const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (reloj) ctx.resume(); });
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return true;
+  }
+  function nota(f, t, dur, { tipo = 'sine', vol = .2, ataque = .005, corte = 0, destino = master } = {}) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = tipo; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + ataque); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    let ult = o;
+    if (corte) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = corte; o.connect(fl); ult = fl; }
+    ult.connect(g); g.connect(destino);
+    o.start(t); o.stop(t + dur + .05);
+  }
+  function chasquido(t, dur, { vol = .15, paso = 6000, tipo = 'highpass', destino = master } = {}) {
+    const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = ruido; fl.type = tipo; fl.frequency.value = paso;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(fl); fl.connect(g); g.connect(destino);
+    s.start(t, Math.random() * .4); s.stop(t + dur + .02);
+  }
+  // Un paso = una corchea con swing (2/3 + 1/3 de negra); 32 pasos = 4 compases
+  function tocarPaso(p, t) {
+    const [raiz, iv] = PROG[Math.floor(p / 8) % 4], e = p % 8, sigRaiz = PROG[(Math.floor(p / 8) + 1) % 4][0];
+    if (e % 2 === 0) {
+      const bajo = [raiz, raiz + iv[1], raiz + iv[2], sigRaiz + 1][e / 2];   // bajo caminante con aproximación cromática
+      nota(hz(bajo - 12), t, NEGRA * .95, { tipo: 'triangle', vol: .32, corte: 900, destino: musica });
+      chasquido(t, .09, { vol: e === 0 || e === 4 ? .05 : .03, paso: 8000, destino: musica });   // ride
+    } else {
+      chasquido(t, .04, { vol: .035, paso: 9000, destino: musica });   // charles con swing
+    }
+    if (e === 3 || e === 7) iv.forEach(x => nota(hz(raiz + 12 + x), t, .16, { tipo: 'square', vol: .028, corte: 1600, destino: musica }));   // golpes de acorde
+    const m = MELO[Math.floor(p / 8) % 4][e];
+    if (m != null) {   // campanita de tragaperras
+      const f = hz(raiz + 24 + iv[m]);
+      nota(f, t, .45, { vol: .07, destino: musica }); nota(f * 2, t, .2, { vol: .025, destino: musica });
+    }
+  }
+  function programar() {
+    while (sig < ctx.currentTime + .15) { tocarPaso(paso, sig); sig += NEGRA * (paso % 2 ? 1 / 3 : 2 / 3); paso++; }
+  }
+  // Sube la música (o la mantiene) y reinicia la cuenta de 30 s sin actividad
+  function musicaOn() {
+    if (!iniciar()) return;
+    clearTimeout(apagar); apagar = setTimeout(musicaOff, ESPERA_MS);
+    if (reloj) return;
+    sig = ctx.currentTime + .08; paso = 0;
+    musica.gain.cancelScheduledValues(ctx.currentTime); musica.gain.setValueAtTime(musica.gain.value, ctx.currentTime); musica.gain.linearRampToValueAtTime(.55, ctx.currentTime + .6);
+    programar(); reloj = setInterval(programar, 25);
+  }
+  function musicaOff() {
+    clearTimeout(apagar);
+    if (!reloj || !ctx) return;
+    const r = reloj; reloj = 0;
+    musica.gain.cancelScheduledValues(ctx.currentTime); musica.gain.setValueAtTime(musica.gain.value, ctx.currentTime); musica.gain.linearRampToValueAtTime(0, ctx.currentTime + .8);
+    setTimeout(() => { if (!reloj) clearInterval(r); }, 900);
+  }
+  return {
+    activo: () => !!ctx && !!reloj,
+    musicaOn, musicaOff,
+    // Todo se calla de golpe (al salir de la portada)
+    parar() { clearTimeout(apagar); if (reloj) { clearInterval(reloj); reloj = 0; } if (ctx) { musica.gain.cancelScheduledValues(ctx.currentTime); musica.gain.setValueAtTime(0, ctx.currentTime); } },
+    palanca() {
+      if (!iniciar()) return;
+      const t = ctx.currentTime;
+      for (let i = 0; i < 5; i++) chasquido(t + i * .035, .03, { vol: .18, paso: 2500 + i * 400 });   // trinquete
+      nota(90, t + .2, .25, { tipo: 'triangle', vol: .5 }); chasquido(t + .2, .08, { vol: .25, paso: 600, tipo: 'lowpass' });   // golpe
+    },
+    tic() {   // clic de la ruleta al pasar una tarjeta
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      chasquido(t, .025, { vol: .22, paso: 3500 }); nota(1900, t, .03, { tipo: 'square', vol: .03 });
+    },
+    premio() {
+      if (!iniciar()) return;
+      const t = ctx.currentTime + .05;
+      [72, 76, 79, 84, 88, 91].forEach((m, i) => nota(hz(m), t + i * .08, .25, { tipo: 'square', vol: .07, corte: 3500 }));   // arpegio
+      [60, 64, 67, 72, 76].forEach(m => nota(hz(m), t + .5, 1.2, { tipo: 'sawtooth', vol: .05, ataque: .03, corte: 2400 }));   // acorde final
+      for (let i = 0; i < 18; i++) {   // monedas tintineando
+        const tc = t + .3 + Math.random() * 2.6;
+        nota(1976, tc, .22, { vol: .06 }); nota(2637, tc + .045, .3, { vol: .05 });
+      }
+    }
+  };
+})();
 function lluviaMonedas(a, fin) {
   const capa = document.createElement('div');
   capa.className = 'lluvia';
@@ -922,6 +1027,7 @@ function iniciarCarrusel() {
     });
     const k = mod(Math.round(r));
     if (k !== actual) {
+      if (actual !== -1 && (tirando || Casino.activo())) Casino.tic();
       actual = k;
       colorDe(fondo, k);
       pintarFicha(k);
@@ -992,7 +1098,7 @@ function iniciarCarrusel() {
   carr.addEventListener('focusin', () => { pausa = true; reprogramar(); });
   carr.addEventListener('focusout', ev => { if (!carr.contains(ev.relatedTarget)) { pausa = false; reprogramar(); } });
   document.addEventListener('visibilitychange', reprogramar, sig());
-  ctlVista.signal.addEventListener('abort', () => { clearTimeout(timer); cancelAnimationFrame(anim); });
+  ctlVista.signal.addEventListener('abort', () => { clearTimeout(timer); cancelAnimationFrame(anim); Casino.parar(); });
 
   app.querySelectorAll('[data-mover]').forEach(b => b.addEventListener('click', () => girar(rot + +b.dataset.mover)));
   puntos.forEach((p, k) => p.addEventListener('click', () => irA(k)));
@@ -1051,6 +1157,7 @@ function iniciarCarrusel() {
   let toques = 0, ultimoToque = 0;
   const mostrarPalanca = si => {
     if (si === !palanca.hidden) return;
+    if (si) Casino.musicaOn(); else Casino.musicaOff();
     if (si) { palanca.hidden = false; if (!sinMovimiento()) palanca.animate([{ opacity: 0, transform: 'translateX(60px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.22, .9, .25, 1)' }); }
     else if (sinMovimiento()) palanca.hidden = true;
     else palanca.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(60px)' }], { duration: 400, easing: 'ease-in' }).onfinish = () => { palanca.hidden = true; };
@@ -1068,6 +1175,7 @@ function iniciarCarrusel() {
     ev.preventDefault();
     if (tirando) return;
     tirando = true; palanca.classList.add('tirada'); palanca.disabled = true;
+    Casino.palanca(); Casino.musicaOn();
     clearTimeout(timer);
     setTimeout(() => palanca.classList.remove('tirada'), 550);
     const k = Math.floor(Math.random() * n), base = Math.round(mostrado);
@@ -1075,7 +1183,7 @@ function iniciarCarrusel() {
     girar(dest, 5200, 4);
     alAcabar = () => {
       tirando = false; palanca.disabled = false; reprogramar();
-      if (PREMIO.includes(ASIGNATURAS[mod(dest)].id)) { palanca.disabled = true; lluviaMonedas(ASIGNATURAS[mod(dest)], () => { palanca.disabled = false; mostrarPalanca(false); }); }
+      if (PREMIO.includes(ASIGNATURAS[mod(dest)].id)) { palanca.disabled = true; Casino.premio(); lluviaMonedas(ASIGNATURAS[mod(dest)], () => { palanca.disabled = false; mostrarPalanca(false); }); }
     };
   });
 
