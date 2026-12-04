@@ -514,6 +514,33 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .visor .btn .txt { display: none; }
 }
 
+/* ===== Secreto: botón invisible junto a la luna, palanca de tragaperras y lluvia de monedas ===== */
+.top .secreto { width: 26px; height: 36px; padding: 0; border: 0; background: transparent; opacity: 0; cursor: default; -webkit-tap-highlight-color: transparent; }
+.palanca { position: absolute; z-index: 5; right: clamp(10px, 3vw, 48px); top: 50%; width: 64px; height: 230px; margin-top: -115px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+.palanca[hidden] { display: none; }
+.palanca:disabled { cursor: default; }
+.palanca:focus-visible { outline: 2px solid var(--acento, #FFB800); outline-offset: 4px; border-radius: 12px; }
+/* Soporte metálico: la caja de la que sale el eje */
+.pal-soporte { position: absolute; left: 8px; right: 8px; top: 120px; height: 74px; border-radius: 12px;
+  background: linear-gradient(90deg, #4a4d55, #b9bec8 35%, #eef0f4 50%, #9aa0ab 70%, #3d4048); box-shadow: 0 8px 18px rgba(0, 0, 0, .3), inset 0 0 0 1px rgba(0, 0, 0, .25); }
+.pal-soporte::after { content: ""; position: absolute; left: 50%; bottom: -26px; width: 12px; height: 28px; margin-left: -6px; background: linear-gradient(90deg, #555962, #c7ccd5, #555962); }
+.pal-eje { position: absolute; left: 50%; top: 138px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #9da3ae 45%, #2e3036); box-shadow: 0 2px 4px rgba(0, 0, 0, .4); }
+/* El brazo gira sobre el eje: hacia arriba en reposo, hacia abajo al tirar */
+.pal-brazo { position: absolute; left: 50%; top: 22px; width: 8px; height: 129px; margin-left: -4px; border-radius: 4px; transform-origin: 50% 100%;
+  background: linear-gradient(90deg, #6b707a, #f2f4f7 45%, #7d828c); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); transition: transform .25s cubic-bezier(.34, 1.4, .5, 1); }
+.pal-bola { position: absolute; left: 50%; top: -20px; width: 38px; height: 38px; margin-left: -19px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9a8f, #e5261b 45%, #7d0d07); box-shadow: 0 4px 10px rgba(0, 0, 0, .35); }
+.palanca:not(:disabled):hover .pal-brazo { transform: rotateX(30deg) rotate(0); }
+.palanca.tirada .pal-brazo { transform: rotateX(180deg) rotate(0); transition: transform .22s cubic-bezier(.55, 0, .9, .5); }
+.lluvia { font-family: "Poppins", "Inter", "Segoe UI", system-ui, sans-serif; position: fixed; inset: 0; z-index: 9999; overflow: hidden; pointer-events: none; perspective: 600px; }
+.moneda { position: absolute; top: 0; display: grid; place-items: center; border-radius: 50%; font-weight: 800; font-family: inherit; color: #8a5f00;
+  background: radial-gradient(circle at 35% 30%, #fff6c4, #ffd23f 35%, #e0a100 70%, #a87400); box-shadow: inset 0 0 0 3px #c88f00, inset 0 0 0 5px #ffe37a, 0 3px 6px rgba(0, 0, 0, .25); }
+.moneda::after { content: "C"; }
+.premio { position: absolute; left: 50%; top: 32%; translate: -50% -50%; padding: 18px 30px; border-radius: 18px; text-align: center; font-size: clamp(24px, 5vw, 44px); font-weight: 800; line-height: 1.1;
+  color: #3b2a00; background: linear-gradient(135deg, #fff3b0, #ffd23f 60%, #f0b000); box-shadow: 0 18px 50px rgba(0, 0, 0, .3), inset 0 0 0 3px #fff8d6; white-space: nowrap; }
+.premio small { display: block; font-size: .5em; letter-spacing: .12em; text-transform: uppercase; }
+@media (max-width: 640px) { .palanca { transform: scale(.72); transform-origin: 100% 50%; right: 4px; } }
+
 </style>
 </head>
 <body>
@@ -782,6 +809,34 @@ function pestanas(actual) {
 
 /* ================= inicio: carrusel de asignaturas ================= */
 const LS_CARR = 'concep.repasoExamenes.carrusel';
+// Palanca de tragaperras (oculta hasta el secreto): brazo con bola que gira sobre el eje del soporte
+const PALANCA = '<button class="palanca" type="button" hidden aria-label="Tirar de la palanca">' +
+  '<span class="pal-soporte" aria-hidden="true"></span><span class="pal-brazo" aria-hidden="true"><span class="pal-bola"></span></span><span class="pal-eje" aria-hidden="true"></span></button>';
+// Lluvia de monedas por encima de toda la página; al acabar se borra sola y llama a fin()
+function lluviaMonedas(a, fin) {
+  const capa = document.createElement('div');
+  capa.className = 'lluvia';
+  capa.setAttribute('role', 'status');
+  capa.innerHTML = '<div class="premio" style="--c0:' + a.color + '"><small>¡Premio!</small>' + esc(a.nombre) + '</div>';
+  document.body.appendChild(capa);
+  const premio = capa.firstChild;
+  if (sinMovimiento()) { setTimeout(() => { capa.remove(); fin(); }, 2200); return; }
+  premio.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.06)', offset: .6 }, { opacity: 1, transform: 'scale(1)' }], { duration: 500, easing: 'ease-out' });
+  let fino = 0;
+  for (let i = 0; i < 70; i++) {
+    const m = document.createElement('span'), t = 26 + Math.random() * 22;
+    m.className = 'moneda';
+    m.style.cssText = 'left:' + (Math.random() * 100).toFixed(1) + 'vw;width:' + t.toFixed(0) + 'px;height:' + t.toFixed(0) + 'px;font-size:' + (t * .5).toFixed(0) + 'px';
+    capa.appendChild(m);
+    const dur = 1600 + Math.random() * 1400, delay = Math.random() * 1300, giro = (Math.random() < .5 ? -1 : 1) * (180 + Math.random() * 540);
+    const deriva = (Math.random() - .5) * 120;
+    m.animate([{ transform: 'translate(0, -80px) rotate(0) rotateY(0)' }, { transform: 'translate(' + deriva.toFixed(0) + 'px, calc(100vh + 80px)) rotate(' + giro.toFixed(0) + 'deg) rotateY(' + (giro * 2).toFixed(0) + 'deg)' }],
+      { duration: dur, delay, easing: 'cubic-bezier(.45, 0, .9, .6)', fill: 'both' });
+    fino = Math.max(fino, dur + delay);
+  }
+  setTimeout(() => premio.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-20px)' }], { duration: 400, fill: 'forwards' }), fino - 300);
+  setTimeout(() => { capa.remove(); fin(); }, fino + 150);
+}
 function vistaInicio() {
   const tot = { examen: 0, resumen: 0, ayuda: 0 };
   const tarjetas = ASIGNATURAS.map((a, k) => {
@@ -796,7 +851,7 @@ function vistaInicio() {
       '<span class="entrar">Entrar ' + IC.arrow + '</span></a>';
   }).join('');
   const puntos = ASIGNATURAS.map((a, k) => '<button class="punto" type="button" data-ir="' + k + '" ' + varsColor(a) + ' aria-label="Ir a ' + esc(a.nombre) + '"><span class="dot"></span>' + a.id + '</button>').join('');
-  mount(topBar('<div class="modulo"><b>Repaso de exámenes</b><span>1.º DAM · CIFP César Manrique</span></div>') +
+  mount(topBar('<div class="modulo"><b>Repaso de exámenes</b><span>1.º DAM · CIFP César Manrique</span></div>', '<button class="secreto" type="button" tabindex="-1" aria-hidden="true" data-secreto></button>') +
     '<main class="page fade-in"><section class="hero"><div class="halo" aria-hidden="true"></div><div><span class="eyebrow">Concep · 1.º DAM · 2026-2027</span>' +
     '<h1>Repaso de exámenes</h1><p>Gira el carrusel y elige asignatura. Dentro tienes tres apartados: <b>Examen</b> para practicar, <b>Resumen</b> para repasar y <b>Ayuda</b> para aprender paso a paso.</p></div>' +
     '<div class="hero-stats">' + SECCIONES.map(s => '<div class="stat"><div class="v">' + tot[s.id] + '</div><div class="l">' + s.ico + s.titulo + '</div></div>').join('') + '</div></section>' +
@@ -805,7 +860,7 @@ function vistaInicio() {
       '<div class="carr-flechas"><button class="btn icon-btn" type="button" data-auto></button><button class="btn icon-btn" type="button" data-mover="-1" aria-label="Asignatura anterior">' + IC.back + '</button>' +
       '<button class="btn icon-btn" type="button" data-mover="1" aria-label="Asignatura siguiente">' + IC.next + '</button></div></div>' +
       '<div class="escena" tabindex="0" aria-label="Asignaturas: usa las flechas para girar">' +
-        '<div class="fondo" aria-hidden="true"></div><div class="aro">' + tarjetas + '</div></div>' +
+        '<div class="fondo" aria-hidden="true"></div><div class="aro">' + tarjetas + '</div>' + PALANCA + '</div>' +
       '<div class="puntos" role="group" aria-label="Ir a una asignatura">' + puntos + '</div>' +
       '<div class="ficha"></div>' +
     '</section></main>');
@@ -823,7 +878,7 @@ function iniciarCarrusel() {
   const pos = app.querySelector('.carrusel .pos'), btnAuto = app.querySelector('[data-auto]');
   const mod = k => ((k % n) + n) % n;
   let rot = 0, actual = -1, arr = null, tragarClic = false;
-  let auto = !sinMovimiento(), pausa = false, timer = null;
+  let auto = !sinMovimiento(), pausa = false, timer = null, tirando = false;
 
   const fondo = escena.querySelector('.fondo'), ficha = app.querySelector('.ficha');
   const docs = ASIGNATURAS.map(documentos);
@@ -884,19 +939,35 @@ function iniciarCarrusel() {
   }
   // El giro se anima fotograma a fotograma: así cada tarjeta recorre el abanico y solo cambia de lado
   // por detrás, cuando ya es invisible (con una transición CSS cruzarían la pantalla en línea recta)
-  function animarA(dest) {
+  // dur y potencia opcionales: con potencia alta la curva frena despacio al final, como una ruleta
+  let animFin = 0, alAcabar = null;
+  function animarA(dest, dur, potencia = 3) {
     cancelAnimationFrame(anim);
     const desde = mostrado, t0 = performance.now();
-    const dur = sinMovimiento() ? 0 : Math.min(1300, 650 + Math.abs(dest - desde) * 130);
+    if (dur == null) dur = Math.min(1300, 650 + Math.abs(dest - desde) * 130);
+    if (sinMovimiento()) dur = 0;
+    animFin = t0 + dur;
     const fotograma = t => {
       if (!escena.isConnected) return;
       const p = dur ? Math.min(1, (t - t0) / dur) : 1;
-      pintar(desde + (dest - desde) * (1 - Math.pow(1 - p, 3)));
+      pintar(desde + (dest - desde) * (1 - Math.pow(1 - p, potencia)));
       if (p < 1) anim = requestAnimationFrame(fotograma);
+      else if (alAcabar) { const f = alAcabar; alAcabar = null; f(); }
     };
     anim = requestAnimationFrame(fotograma);
   }
-  const girar = r => { rot = r; animarA(rot); reprogramar(); };
+  const girar = (r, dur, potencia) => { if (tirando && dur == null) return; rot = r; alAcabar = null; animarA(rot, dur, potencia); reprogramar(); };
+  // Inercia al soltar: sigue a la velocidad del dedo y va frenando hasta pararse justo en una tarjeta.
+  // La curva 1-(1-p)^3 empieza a 3·D/T tarjetas por ms: T se elige para que arranque a la velocidad del gesto
+  const ROCE = 900;   // ms: cuanto más, más lejos llega con el mismo impulso
+  const deslizar = (r0, v) => {
+    v = Math.max(-.03, Math.min(.03, v));
+    let dest = Math.round(r0 + v * ROCE);
+    if (dest === Math.round(r0) && Math.abs(v) > .0012) dest += Math.sign(v);   // un tirón claro siempre pasa de tarjeta
+    const D = dest - r0;
+    const T = D && Math.sign(D) === Math.sign(v) ? Math.max(350, Math.min(6000, 3 * D / v)) : 450;
+    girar(dest, T, 3);
+  };
   // Ir a la tarjeta k por el camino más corto
   const irA = k => { let dlt = mod(k - rot); if (dlt > n / 2) dlt -= n; girar(rot + dlt); };
 
@@ -904,7 +975,8 @@ function iniciarCarrusel() {
   function reprogramar() {
     clearTimeout(timer);
     if (!escena.isConnected) return;   // vista desmontada: la cadena de giros se acaba aquí
-    if (auto && !pausa && !document.hidden) timer = setTimeout(() => girar(rot + 1), 4000);
+    // Si aún está deslizando o la palanca la está girando, se espera a que pare
+    if (auto && !pausa && !document.hidden) timer = setTimeout(() => (performance.now() < animFin || tirando ? reprogramar() : girar(rot + 1)), 4000);
     escena.classList.toggle('girando', auto && !pausa);
   }
   const pintarAuto = () => {
@@ -938,7 +1010,8 @@ function iniciarCarrusel() {
   escena.addEventListener('pointerdown', ev => {
     if (ev.button !== 0) return;
     tragarClic = false;
-    arr = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, r: mostrado, movido: false };
+    if (tirando) return;
+    arr = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, r: mostrado, movido: false, muestras: [] };
   });
   addEventListener('pointermove', ev => {
     if (!arr || ev.pointerId !== arr.id) return;
@@ -949,7 +1022,10 @@ function iniciarCarrusel() {
       arr.movido = true; escena.classList.add('arrastrando'); cancelAnimationFrame(anim); clearTimeout(timer);
       try { escena.setPointerCapture(ev.pointerId); } catch (e) { /* nada */ }
     }
-    pintar(arr.r - dx / (w * .75));
+    const r = arr.r - dx / (w * .75);
+    pintar(r);
+    arr.muestras.push({ t: performance.now(), r });
+    if (arr.muestras.length > 8) arr.muestras.shift();
   }, sig());
   const soltar = ev => {
     if (!arr || ev.pointerId !== arr.id) return;
@@ -958,14 +1034,50 @@ function iniciarCarrusel() {
     escena.classList.remove('arrastrando');
     tragarClic = true; setTimeout(() => { tragarClic = false; }, 0);
     const dx = ev.clientX - a.x;
-    let r = a.r - dx / (w * .75);
-    // Un gesto corto pero claro también pasa de tarjeta
-    r = Math.abs(r - a.r) < .5 && Math.abs(dx) > 30 ? a.r - Math.sign(dx) : Math.round(r);
-    girar(r);
+    const r = a.r - dx / (w * .75);
+    // Velocidad de los últimos 100 ms del gesto (si se quedó quieto antes de soltar, no hay impulso)
+    const ahora = performance.now(), m = a.muestras.filter(s => ahora - s.t < 100);
+    const v = m.length > 1 && m[m.length - 1].t > m[0].t ? (m[m.length - 1].r - m[0].r) / (m[m.length - 1].t - m[0].t) : 0;
+    if (Math.abs(v) > .0008) deslizar(r, v);
+    // Sin impulso: encaja en la más cercana (un gesto corto pero claro también pasa de tarjeta)
+    else girar(Math.round(Math.abs(r - a.r) < .5 && Math.abs(dx) > 30 ? a.r - Math.sign(dx) : r));
   };
   addEventListener('pointerup', soltar, sig());
   addEventListener('pointercancel', soltar, sig());
   escena.addEventListener('dragstart', ev => ev.preventDefault());
+
+  // Secreto: 7 toques seguidos en el botón invisible junto a la luna sacan (o guardan) la palanca
+  const secreto = app.querySelector('[data-secreto]'), palanca = escena.querySelector('.palanca');
+  let toques = 0, ultimoToque = 0;
+  const mostrarPalanca = si => {
+    if (si === !palanca.hidden) return;
+    if (si) { palanca.hidden = false; if (!sinMovimiento()) palanca.animate([{ opacity: 0, transform: 'translateX(60px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.22, .9, .25, 1)' }); }
+    else if (sinMovimiento()) palanca.hidden = true;
+    else palanca.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(60px)' }], { duration: 400, easing: 'ease-in' }).onfinish = () => { palanca.hidden = true; };
+  };
+  secreto.addEventListener('click', () => {
+    const ahora = performance.now();
+    toques = ahora - ultimoToque < 1500 ? toques + 1 : 1;
+    ultimoToque = ahora;
+    if (toques >= 7 && !tirando) { toques = 0; mostrarPalanca(palanca.hidden); }
+  });
+  // Tirar de la palanca: el carrusel gira varias vueltas y frena poco a poco en una asignatura al azar
+  const PREMIO = ['PRO', 'BAE'];
+  palanca.addEventListener('pointerdown', ev => ev.stopPropagation());
+  palanca.addEventListener('click', ev => {
+    ev.preventDefault();
+    if (tirando) return;
+    tirando = true; palanca.classList.add('tirada'); palanca.disabled = true;
+    clearTimeout(timer);
+    setTimeout(() => palanca.classList.remove('tirada'), 550);
+    const k = Math.floor(Math.random() * n), base = Math.round(mostrado);
+    const dest = base + n * (3 + Math.floor(Math.random() * 2)) + mod(k - mod(base));
+    girar(dest, 5200, 4);
+    alAcabar = () => {
+      tirando = false; palanca.disabled = false; reprogramar();
+      if (PREMIO.includes(ASIGNATURAS[mod(dest)].id)) { palanca.disabled = true; lluviaMonedas(ASIGNATURAS[mod(dest)], () => { palanca.disabled = false; mostrarPalanca(false); }); }
+    };
+  });
 
   addEventListener('resize', () => { if (escena.isConnected) { aro.classList.add('sin-anim'); medir(); requestAnimationFrame(() => aro.classList.remove('sin-anim')); } }, sig());
   try { rot = +sessionStorage.getItem(LS_CARR) || 0; } catch (e) { /* nada */ }
