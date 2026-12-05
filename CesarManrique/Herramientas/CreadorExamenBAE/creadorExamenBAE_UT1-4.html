@@ -2909,6 +2909,8 @@ app.addEventListener('click', async ev => {
   }
 });
 vistaInicio();
+// ?modo=fallos arranca el examen de fallos, igual que el botón «Examen de mis fallos»
+if (new URLSearchParams(location.search).get('modo') === 'fallos' && Object.keys(failMap()).length) empezar('fallos');
 cargarMotor().catch(e => { const p = document.createElement('p'); p.className = 'sqlerr'; p.textContent = 'No se pudo cargar el motor SQL: ' + e.message; document.querySelector('.page')?.prepend(p); });
 
 </script>

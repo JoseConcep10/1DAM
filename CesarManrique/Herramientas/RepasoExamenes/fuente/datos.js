@@ -48,9 +48,9 @@ const ASIGNATURAS = [
         creador: { ruta: '../CreadorExamen/simulador.html', nota: '84 preguntas, 10 por examen, registro de fallos' },
         repasos: [{ ruta: '../../EntornosDeDesarrollo/UT1/Apuntes/UT1_T03_Resumen_examen_UT1-UT2.pdf' }] },
       { id: 'ut4-5', titulo: 'Depurador, control de versiones y Scrum', unidades: 'UT4–UT5',
-        descripcion: 'Examen tipo test de 10 preguntas sencillas: depurador de Visual Studio (breakpoints, Step Into/Over/Out, ventanas), control de versiones, Git, GitHub y Scrum.',
-        creador: { ruta: '../CreadorExamen/creadorExamen_UT4-5.html', nota: '110 preguntas, 10 por examen, registro de fallos' },
-        repasos: [{ ruta: '../../EntornosDeDesarrollo/UT4/Apuntes/UT4_T02_Resumen_examen_UT4-UT5.pdf' }] }
+        descripcion: 'Examen tipo test de 10 preguntas de caso, como la demo de la profesora: 4 del depurador (breakpoints condicionales, Step Into/Over/Out, pila de llamadas, inspección), 3 de Git y GitHub y 3 de Scrum.',
+        creador: { ruta: '../CreadorExamen/creadorExamen_UT4-5.html', nota: '57 casos + 110 de teoría, 10 por examen, registro de fallos' },
+        repasos: [{ ruta: '../../EntornosDeDesarrollo/UT4/Apuntes/UT4_T02_Resumen_examen_UT4-UT5.pdf', nota: 'con la demo resuelta' }] }
     ]
   },
   {

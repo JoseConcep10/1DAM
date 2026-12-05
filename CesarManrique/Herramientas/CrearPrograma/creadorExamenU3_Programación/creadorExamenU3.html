@@ -14629,6 +14629,8 @@ async function paintResultFotos(root) {
 /* ============================ arranque ============================ */
 applyTheme();
 go(new URLSearchParams(location.search).get('real') ? 'real' : 'home', 1); // ?real=1 abre directamente el examen real (enlace desde el menú)
+// ?modo=fallos arranca el examen de fallos, igual que el botón «Examen con los fallos» (real tiene prioridad)
+{ const qs = new URLSearchParams(location.search); if (qs.get('modo') === 'fallos' && !qs.get('real') && pendientes().length) startExam(pendientes().map(q => q.id)); }
 CE.app = { go, get D() { return D; }, get W() { return W; } };
 })(window.CE);
 

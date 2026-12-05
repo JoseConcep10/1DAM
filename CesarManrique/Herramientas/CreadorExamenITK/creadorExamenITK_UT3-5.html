@@ -816,6 +816,8 @@ window.addEventListener('beforeunload', guardarAlSalir);
 window.addEventListener('pagehide', guardarAlSalir);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guardarAlSalir(); });
 vistaInicio();
+// ?modo=fallos: si hay fallos guardados, arranca directamente el examen de fallos (si no, se queda la portada)
+if (new URLSearchParams(location.search).get('modo') === 'fallos' && Object.keys(failMap()).length) empezar('fallos');
 
 </script>
 </body>

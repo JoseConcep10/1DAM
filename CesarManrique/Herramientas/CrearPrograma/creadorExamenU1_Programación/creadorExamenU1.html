@@ -4601,6 +4601,8 @@ if (!D.errores) { D.errores = {}; if (D.ultimo && D.ultimo.results) try { record
 applyTheme();
 buildShell();
 go('home');
+// ?modo=fallos arranca el examen de fallos, igual que el botón «Examen de fallos» (si hay uno a medias, pregunta)
+if (new URLSearchParams(location.search).get('modo') === 'fallos' && Object.keys(D.fallos).length) startExam('fallos');
 window.__CEX = { get D() { return D; }, go, startExam, submitExam, gradeQuestion, save, setViewing: ex => { viewing = ex; } };
 })();
 
