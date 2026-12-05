@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("embed")}catch(e){}</script>
 <title>Creador de examen UT3 · Programación</title>
 <meta name="description" content="Creador de examen de Java (UT3): escribe, ejecuta y corrige con nota benevolente.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%238B3A2F%22%2F%3E%3Csvg%20x%3D%228.5%22%20y%3D%221%22%20width%3D%2215%22%20height%3D%2230%22%20viewBox%3D%2216%2026%2068%20194%22%3E%3Cg%20transform%3D%22rotate(180%2050%20110)%22%3E%3Cpath%20fill%3D%22%23F3D3BE%22%20d%3D%22M44%20104%20C40%2084%2050%2066%2047%2044%20C46%2034%2042%2022%2034%206%20C41%2013%2045%2019%2047%2025%20C48%2017%2048%2012%2048%207%20C54%2020%2056%2032%2056%2046%20C57%2066%2061%2086%2057%20104%20Z%22%2F%3E%3Cg%20fill%3D%22%23fff%22%3E%3Cpath%20d%3D%22M40%20108%20C33%20103%2028%2097%2025%2090%20C31%2095%2036%2098%2042%20101%20Z%20M60%20108%20C67%20103%2072%2097%2075%2090%20C69%2095%2064%2098%2058%20101%20Z%22%2F%3E%3Cpath%20d%3D%22M45%20138%20H55%20L56%20145%20L54%20147%20L56%20154%20L54%20156%20L56%20163%20L54%20165%20L55%20172%20H45%20L46%20165%20L44%20163%20L46%20156%20L44%20154%20L46%20147%20L44%20145%20Z%22%2F%3E%3Cpath%20d%3D%22M36%20186%20C38%20177%2044%20172%2050%20172%20C56%20172%2062%20177%2064%20186%20L60%20181%20L58%20187%20L54%20180%20L50%20186%20L46%20180%20L42%20187%20L40%20181%20Z%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%22122%22%20r%3D%2216%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%2F%3E%3Cpath%20fill%3D%22%23F3D3BE%22%20d%3D%22M50%20112%20L55%20122%20L50%20133%20L45%20122%20Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E%3C%2Fsvg%3E">
@@ -680,6 +681,43 @@ dialog.dlg.dlg--visor { width: min(1100px, calc(100vw - 24px)); background: #0B0
 main.home { overflow-x: clip; }
 .checks { grid-template-columns: minmax(0, 1fr); }
 .checks li > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+
+/* ---------- modo embebido (?embed=1): lo abre el menú de repaso dentro de un iframe, que ya pone su propia franja ---------- */
+.embed .top { min-height: 40px; padding: 4px 14px; gap: 10px; }
+.embed .home { padding: 10px 16px 24px; gap: 12px; }
+.embed .hero { padding: 0; gap: 8px; }
+.embed .hero .halo, .embed .hero .c-eyebrow, .embed .hero-stats { display: none; }
+.embed .hero h1 { font-size: 1.5rem; line-height: 1.15; margin: 0 0 2px; max-width: none; }
+.embed .hero p { font-size: 12.5px; line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; }
+.embed .home-grid, .embed .side-stack { gap: 12px; }
+.embed .card { padding: 12px 14px; }
+.embed .card h2 { font-size: 15px; }
+.embed .card .sub { margin-bottom: 8px; }
+.embed .card--accent { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; row-gap: 0; align-items: start; }
+.embed .card--accent > h2, .embed .card--accent > .sub, .embed .card--accent > .start-row, .embed .card--accent > #optsPc { grid-column: 1 / -1; }
+.embed .card--accent > .sub { display: none; }
+.embed .field { margin-bottom: 8px; gap: 4px; }
+.embed .modo-hint { display: none; }
+.embed .stepper button { width: 34px; height: 34px; }
+.embed .stepper output { font-size: 17px; min-width: 44px; }
+.embed .chip { height: 28px; padding: 0 10px; }
+.embed .seg-b { height: 30px; }
+.embed #optsPc { display: flex; flex-wrap: wrap; column-gap: 18px; }
+.embed #optsPc > .lbl { flex: 0 0 100%; }
+.embed #optsPc .switch-row { padding: 4px 0; border-top: 0; align-items: center; }
+.embed #optsPc .switch-row .txt span { display: none; }
+.embed .start-row { position: sticky; bottom: 0; z-index: 5; margin: 0 -14px -12px; padding: 8px 14px 12px; background: var(--surface); border-radius: 0 0 16px 16px; }
+@media (max-width: 640px) {
+  .embed .home { padding-inline: 12px; }
+  .embed .card--accent { grid-template-columns: minmax(0, 1fr); }
+  .embed .top .lbl-t { display: none; }
+}
+/* embebido: cabecera del examen real y de los resultados más baja */
+.embed .results { padding: 10px 16px 24px; gap: 12px; }
+.embed .score-hero { padding: 14px 16px; gap: 12px; }
+.embed .score-hero .c-eyebrow { display: none; }
+.embed .score-hero h1 { font-size: 1.4rem !important; line-height: 1.15 !important; margin: 0 0 4px !important; }
+.embed .score-hero p { font-size: 13px; line-height: 1.45; }
 
 </style>
 <link rel="stylesheet" href="../../proamp-creadores.css?v=13">
@@ -14578,6 +14616,8 @@ async function paintResultFotos(root) {
 /* ============================ arranque ============================ */
 applyTheme();
 go(new URLSearchParams(location.search).get('real') ? 'real' : 'home', 1); // ?real=1 abre directamente el examen real (enlace desde el menú)
+// ?modo=fallos arranca el examen de fallos, igual que el botón «Examen con los fallos» (real tiene prioridad)
+{ const qs = new URLSearchParams(location.search); if (qs.get('modo') === 'fallos' && !qs.get('real') && pendientes().length) startExam(pendientes().map(q => q.id)); }
 CE.app = { go, get D() { return D; }, get W() { return W; } };
 })(window.CE);
 

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("embed")}catch(e){}</script>
 <title>Creador de examen UT1–UT2 · Entornos de desarrollo</title>
 <meta name="description" content="Creador de examen tipo test de Entornos de Desarrollo (UT1 y UT2): 10 preguntas, nota y repaso de fallos.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%238B3A2F%22%2F%3E%3Csvg%20x%3D%228.5%22%20y%3D%221%22%20width%3D%2215%22%20height%3D%2230%22%20viewBox%3D%2216%2026%2068%20194%22%3E%3Cg%20transform%3D%22rotate(180%2050%20110)%22%3E%3Cpath%20fill%3D%22%23F3D3BE%22%20d%3D%22M44%20104%20C40%2084%2050%2066%2047%2044%20C46%2034%2042%2022%2034%206%20C41%2013%2045%2019%2047%2025%20C48%2017%2048%2012%2048%207%20C54%2020%2056%2032%2056%2046%20C57%2066%2061%2086%2057%20104%20Z%22%2F%3E%3Cg%20fill%3D%22%23fff%22%3E%3Cpath%20d%3D%22M40%20108%20C33%20103%2028%2097%2025%2090%20C31%2095%2036%2098%2042%20101%20Z%20M60%20108%20C67%20103%2072%2097%2075%2090%20C69%2095%2064%2098%2058%20101%20Z%22%2F%3E%3Cpath%20d%3D%22M45%20138%20H55%20L56%20145%20L54%20147%20L56%20154%20L54%20156%20L56%20163%20L54%20165%20L55%20172%20H45%20L46%20165%20L44%20163%20L46%20156%20L44%20154%20L46%20147%20L44%20145%20Z%22%2F%3E%3Cpath%20d%3D%22M36%20186%20C38%20177%2044%20172%2050%20172%20C56%20172%2062%20177%2064%20186%20L60%20181%20L58%20187%20L54%20180%20L50%20186%20L46%20180%20L42%20187%20L40%20181%20Z%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%22122%22%20r%3D%2216%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%2F%3E%3Cpath%20fill%3D%22%23F3D3BE%22%20d%3D%22M50%20112%20L55%20122%20L50%20133%20L45%20122%20Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E%3C%2Fsvg%3E">
@@ -319,6 +320,15 @@ textarea.copia { width: 100%; min-height: 90px; margin-top: 10px; padding: 10px;
   .puntos { display: none; }
 }
 
+/* ---------- modo embebido (?embed=1, dentro del menú): portada compacta ---------- */
+.embed .page { padding-top: 12px; padding-bottom: 32px; }
+.embed .hero { display: block; padding: 0; }
+.embed .hero .halo, .embed .hero .eyebrow, .embed .hero p, .embed .hero-stats { display: none; }
+.embed .hero h1 { font-size: 1.5rem; line-height: 1.15; margin: 0 0 10px; max-width: none; }
+.embed .grid2 { margin-top: 0; gap: 14px; }
+.embed .card { padding-top: 14px; padding-bottom: 14px; }
+.embed .card h2 { margin-top: 0; }
+
 </style>
 <link rel="stylesheet" href="../proamp-creadores.css?v=13">
 </head>
@@ -438,6 +448,8 @@ const BANK = [
 <script>
 // Creador de examen de Entornos de Desarrollo (tipo test). CFG (unidades, claves) viene del banco.
 // Examen como el real: 10 preguntas, 4 opciones, una correcta. Sale 8 fáciles + 2 medias.
+// Si el banco tiene preguntas de caso (n: "caso") y CFG.casos, el examen normal es como la demo: solo casos,
+// repartidos por bloque (CFG.casos = { dep: 4, git: 3, scrum: 3 }), y las cortas quedan en el modo «teoria».
 // Los datos (fallos, historial, preguntas vistas) usan las mismas claves que la versión 2, así que no se pierden.
 'use strict';
 const app = document.getElementById('app');
@@ -456,6 +468,9 @@ function store(k, v) {
   } catch (e) { if (v === undefined) return MEM[k] ?? null; MEM[k] = v; }
 }
 const validas = new Set(BANK.map(q => q.q));
+const CASOS_ON = !!(typeof CFG !== 'undefined' && CFG.casos && BANK.some(q => q.n === 'caso'));
+const N_CASOS = CASOS_ON ? BANK.filter(q => q.n === 'caso').length : 0;
+const nombreModo = m => m === 'fallos' ? 'Examen de mis fallos' : m === 'teoria' ? 'Repaso de teoría' : 'Examen';
 const seenMap = () => store(CFG.k.seen) || {};
 function failMap() { const f = store(CFG.k.fails) || {}; Object.keys(f).forEach(k => { if (!validas.has(k)) delete f[k]; }); return f; }
 const historial = () => store(CFG.k.hist) || [];
@@ -494,13 +509,13 @@ function vistaInicio(abrir) {
   const fallos = BANK.filter(q => f[q.q]).sort((a, b) => f[b.q] - f[a.q]);
   mount(topBar(MODULO) +
     '<main class="page fade-in"><section class="hero"><div class="halo" aria-hidden="true"></div><div><span class="eyebrow">ProAMP · Entornos de desarrollo · ' + CFG.ut + '</span>' +
-    '<h1>Creador de examen ' + CFG.ut + '</h1><p>Diez preguntas como las del examen: cuatro opciones y una sola correcta, casi todas sencillas. Al corregir ves la nota, la respuesta buena y por qué. Lo que fallas se guarda para repasarlo.</p></div>' +
+    '<h1>Creador de examen ' + CFG.ut + '</h1><p>' + (CASOS_ON ? 'Diez preguntas como las de la demo del examen: cada una plantea una situación (un breakpoint, una pila de llamadas, unos ficheros en Git, un sprint) y hay que razonar qué pasa. Cuatro opciones y una sola correcta.' : 'Diez preguntas como las del examen: cuatro opciones y una sola correcta, casi todas sencillas.') + ' Al corregir ves la nota, la respuesta buena y por qué. Lo que fallas se guarda para repasarlo.</p></div>' +
     '<div class="hero-stats"><div class="stat"><div class="v">' + BANK.length + '</div><div class="l">Preguntas</div></div><div class="stat"><div class="v">' + h.length + '</div><div class="l">' + (h.length === 1 ? 'Examen' : 'Exámenes') + '</div></div><div class="stat"><div class="v">' + (media === null ? '—' : fmt(media)) + '</div><div class="l">Nota media</div></div></div></section>' +
     '<div class="grid2">' +
     '<section class="card card--accent" aria-labelledby="h-nuevo"><h2 id="h-nuevo">Nuevo examen</h2><p class="sub">Preguntas de todo el temario de ' + CFG.temario + ', primero las que menos has visto.</p>' +
-    '<ul class="reglas"><li>10 preguntas tipo test, cada una vale 1 punto.</li><li>8 fáciles y 2 un poco más de detalle, como en el examen real.</li><li>Puedes dejar preguntas en blanco.</li></ul>' +
+    '<ul class="reglas"><li>10 preguntas tipo test, cada una vale 1 punto.</li>' + (CASOS_ON ? '<li>Como la demo: 4 del depurador, 3 de Git y 3 de Scrum, todas de caso práctico (' + N_CASOS + ' en el banco).</li>' : '<li>8 fáciles y 2 un poco más de detalle, como en el examen real.</li>') + '<li>Puedes dejar preguntas en blanco.</li></ul>' +
     '<label class="check"><input type="checkbox" id="penal"' + (store(CFG.k.penal) ? ' checked' : '') + '> Restar errores (−0,33 por fallo)</label>' +
-    '<div class="fila"><button class="btn btn--primary btn--lg" data-empezar="normal">' + IC.play + 'Empezar examen</button></div>' +
+    '<div class="fila"><button class="btn btn--primary btn--lg" data-empezar="normal">' + IC.play + 'Empezar examen</button>' + (CASOS_ON ? '<button class="btn" data-empezar="teoria">Repaso de teoría (preguntas cortas)</button>' : '') + '</div>' +
     (h.length ? '<div class="hist"><span>Últimos intentos</span>' + h.slice(-8).map(x => '<span class="nota-chip ' + (x >= 5 ? 'ap' : 'su') + '">' + fmt(x) + '</span>').join('') + '</div>' : '') +
     '</section>' +
     '<section class="card" aria-labelledby="h-fallos"><h2 id="h-fallos">Mis fallos</h2>' +
@@ -525,8 +540,14 @@ function elegir(modo) {
   }
   const seen = seenMap();
   const porVistas = pool => shuffle(pool).sort((a, b) => (seen[a.q] || 0) - (seen[b.q] || 0));
-  const medias = porVistas(BANK.filter(q => q.n === 'media')).slice(0, N_MEDIAS);
-  const faciles = porVistas(BANK.filter(q => q.n !== 'media')).slice(0, N_EXAMEN - medias.length);
+  if (CASOS_ON && modo === 'normal') {
+    const picks = [];
+    Object.entries(CFG.casos).forEach(([b, n]) => picks.push(...porVistas(BANK.filter(q => q.n === 'caso' && q.b === b)).slice(0, n)));
+    return shuffle(picks);
+  }
+  const cortas = BANK.filter(q => q.n !== 'caso');
+  const medias = porVistas(cortas.filter(q => q.n === 'media')).slice(0, N_MEDIAS);
+  const faciles = porVistas(cortas.filter(q => q.n !== 'media')).slice(0, N_EXAMEN - medias.length);
   return shuffle([...faciles, ...medias]);
 }
 function empezar(modo) {
@@ -540,7 +561,7 @@ function htmlPregunta(it, n, corregida) {
   const ci = it.opts.findIndex(o => o.ok);
   let estado = '';
   if (corregida) estado = it.resp === null ? '<span class="estado blanco">En blanco</span>' : it.resp === ci ? '<span class="estado bien">Correcta</span>' : '<span class="estado mal">Incorrecta</span>';
-  return '<article class="q' + (corregida ? ' hecha' : '') + '" id="p' + n + '"><div class="meta"><span class="n">Pregunta ' + (n + 1) + '</span><span>· ' + esc(it.q.t) + '</span>' +
+  return '<article class="q' + (corregida ? ' hecha' : '') + '" id="p' + n + '"><div class="meta"><span class="n">Pregunta ' + (n + 1) + '</span><span>· ' + esc(it.q.t) + '</span>' + (it.q.demo ? '<span>· de la demo</span>' : '') +
     (it.prev && !corregida ? '<span>· fallada ' + it.prev + (it.prev > 1 ? ' veces' : ' vez') + '</span>' : '') + estado + '</div>' +
     '<h3 id="h' + n + '">' + esc(it.q.q) + '</h3><div class="opts" role="radiogroup" aria-labelledby="h' + n + '">' +
     it.opts.map((o, k) => {
@@ -551,7 +572,7 @@ function htmlPregunta(it, n, corregida) {
 }
 function vistaExamen() {
   const it = examen.items;
-  mount(topBar('<button class="btn btn--ghost btn--sm" data-salir>' + IC.back + 'Salir</button><div class="modulo"><b>' + (examen.modo === 'fallos' ? 'Examen de mis fallos' : 'Examen') + '</b><span>' + pl(it.length, 'pregunta', 'preguntas') + ' · ETS</span></div>',
+  mount(topBar('<button class="btn btn--ghost btn--sm" data-salir>' + IC.back + 'Salir</button><div class="modulo"><b>' + nombreModo(examen.modo) + '</b><span>' + pl(it.length, 'pregunta', 'preguntas') + ' · ETS</span></div>',
     '<span class="progreso" id="prog" aria-live="polite"></span>') +
     '<main class="examen-page fade-in">' + it.map((x, n) => htmlPregunta(x, n, false)).join('') + '</main>' +
     '<div class="barra-fija"><div class="in"><button class="btn btn--primary" data-corregir>' + IC.check + 'Corregir examen</button><nav class="puntos" aria-label="Ir a una pregunta" id="puntos"></nav><span class="aviso" id="aviso" role="status"></span></div></div>');
@@ -581,12 +602,12 @@ function corregir() {
   store(CFG.k.fails, f);
   const quedan = Object.keys(f).length;
   const ap = nota >= 5;
-  mount(topBar('<button class="btn btn--ghost btn--sm" data-ir="inicio">' + IC.back + 'Inicio</button><div class="modulo"><b>Resultado</b><span>' + (examen.modo === 'fallos' ? 'Examen de mis fallos' : 'Examen') + ' · ETS</span></div>') +
+  mount(topBar('<button class="btn btn--ghost btn--sm" data-ir="inicio">' + IC.back + 'Inicio</button><div class="modulo"><b>Resultado</b><span>' + nombreModo(examen.modo) + ' · ETS</span></div>') +
     '<main class="examen-page fade-in"><section class="card card--accent"><div class="resultado"><div class="big">' + fmt(nota) + '<small> /10</small></div>' +
     '<div><div class="veredicto ' + (ap ? 'ap' : 'su') + '">' + (nota >= 9 ? 'Sobresaliente' : nota >= 7 ? 'Notable' : nota >= 6 ? 'Bien' : ap ? 'Aprobado' : 'Suspenso') + '</div><div class="medidor"><div style="width:' + (nota * 10) + '%"></div></div>' +
     '<div class="resumen">' + pl(ok, 'correcta', 'correctas') + ' · ' + pl(mal, 'incorrecta', 'incorrectas') + ' · ' + blanco + ' en blanco' + (examen.penal ? ' · −0,33 por fallo' : '') + '</div>' +
     '<div class="resumen">Lista de fallos: ' + (nuevas ? '+' + pl(nuevas, 'nueva', 'nuevas') : 'ninguna nueva') + (superadas ? ' · ' + pl(superadas, 'superada', 'superadas') : '') + ' · ' + quedan + ' en total.</div></div></div>' +
-    '<div class="fila"><button class="btn btn--primary" data-empezar="normal">' + IC.play + 'Nuevo examen</button><button class="btn" data-empezar="fallos"' + (quedan ? '' : ' disabled') + '>' + IC.redo + 'Examen de mis fallos' + (quedan ? ' (' + Math.min(N_EXAMEN, quedan) + ')' : '') + '</button></div></section>' +
+    '<div class="fila"><button class="btn btn--primary" data-empezar="normal">' + IC.play + 'Nuevo examen</button>' + (CASOS_ON ? '<button class="btn" data-empezar="teoria">Repaso de teoría</button>' : '') + '<button class="btn" data-empezar="fallos"' + (quedan ? '' : ' disabled') + '>' + IC.redo + 'Examen de mis fallos' + (quedan ? ' (' + Math.min(N_EXAMEN, quedan) + ')' : '') + '</button></div></section>' +
     '<h2 class="seccion-t">Corrección</h2>' + it.map((x, n) => htmlPregunta(x, n, true)).join('') + '</main>');
 }
 
@@ -649,6 +670,8 @@ app.addEventListener('click', async ev => {
   }
 });
 vistaInicio();
+// ?modo=fallos: si hay fallos guardados, arranca directamente el examen de fallos (si no, se queda la portada)
+if (new URLSearchParams(location.search).get('modo') === 'fallos' && Object.keys(failMap()).length) empezar('fallos');
 
 </script>
 </body>

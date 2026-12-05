@@ -12,6 +12,10 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const LS = 'concep.repasoExamenes.tema';
 // Siempre se abre en claro; el botón cambia el tema solo mientras la página está abierta
 const leerTema = () => 'light';
+// Versión de esta publicación (la pone build.js): los creadores se piden con ella y la caché sirve hasta la siguiente
+const VERSION = '__VERSION__';
+// Pantalla táctil sin ratón: el carrusel no gira solo
+const tactil = () => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 const guardarTema = t => { try { localStorage.setItem(LS, t); } catch (e) { /* sin almacenamiento: no pasa nada */ } };
 let tema = leerTema();
 const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -89,6 +93,39 @@ function documentos(a) {
 // Nombre corto de un documento para listas: «UT2 · Java: …» o su título propio
 const etiquetaDoc = x => x.tipo === 'real' || x.tipo === 'ayuda' ? x.nombre : x.e.unidades + ' · ' + x.e.titulo;
 const hrefDoc = (a, x) => '#/' + a.id + '/' + x.e.id + '/' + x.tipo + (x.tipo === 'creador' ? '' : '/' + x.j);
+/* ---------- progreso: lo que cada creador ya guarda en el navegador (mismo origen) ---------- */
+const leerLS = k => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
+// Solo notas de verdad: números (o texto numérico); null, booleanos y objetos no cuentan
+const nums = l => Array.isArray(l) ? l.filter(x => typeof x === 'number' || (typeof x === 'string' && x.trim() !== '')).map(Number).filter(Number.isFinite) : [];
+const cuenta = o => o && typeof o === 'object' ? Object.keys(o).length : 0;
+// Creadores con historial = [notas] y fallos = {clave: veces}
+const simple = p => () => ({ notas: nums(leerLS(p + 'hist')), fallos: cuenta(leerLS(p + 'fails')) });
+const pro = k => () => { const d = leerLS(k) || {}; return { notas: nums((d.history || []).map(h => h && h.total)), fallos: Object.values(d.fallos || {}).filter(f => f && !f.resolved).length }; };
+const PROGRESO = {
+  'simulador.html': simple('ed_'), 'creadorExamen_UT4-5.html': simple('ets45_'),
+  'creadorExamenITK_UT1-2.html': simple('itk_ut12_'), 'creadorExamenITK_UT3-5.html': simple('itk_ut35_'),
+  'creadorExamenDJK_UT1.html': simple('djk_ut1_'), 'creadorExamenDJK_UT2.html': simple('djk_ut2_'),
+  'creadorExamenSSF_UT2.html': simple('ssf_ut2_'), 'creadorExamenBAE_UT1-4.html': simple('bae_ut14_'),
+  // Sin modo fallos: solo notas
+  'creadorExamenBAE_UT5.html': () => ({ notas: nums((leerLS('bae_ut5_hist') || []).map(h => h && h.nota)), fallos: 0 }),
+  'creadorExamenLND_UT1-2.html': () => ({ notas: nums(leerLS('lnd_ut1-2_hist')), fallos: 0 }),
+  // U1 guarda el más reciente primero
+  'creadorExamenU1.html': () => { const d = leerLS('creadorExamenU1') || {}; return { notas: nums((d.historial || []).map(h => h && h.nota)).reverse(), fallos: cuenta(d.fallos) }; },
+  'creadorExamenU2.html': pro('concep-examen-ut2-v1'), 'creadorExamenU3.html': pro('concep-examen-ut3-v1')
+};
+// { hechos, ultima, media (de los 5 últimos), fallos } o null si aún no hay nada
+function progreso(e) {
+  if (!e.creador) return null;
+  const f = PROGRESO[e.creador.ruta.split('/').pop()];
+  if (!f) return null;
+  let r; try { r = f(); } catch (err) { return null; }
+  const n = r.notas, ult = n.slice(-5);
+  if (!n.length && !r.fallos) return null;
+  return { hechos: n.length, ultima: n.length ? n[n.length - 1] : null, media: ult.length ? ult.reduce((s, x) => s + x, 0) / ult.length : null, fallos: r.fallos };
+}
+const nota = x => (Math.round(x * 10) / 10).toLocaleString('es-ES');
+const hrefFallos = (a, e) => '#/' + a.id + '/' + e.id + '/creador/fallos';
+
 const seccionDe = tipo => tipo === 'repaso' ? 'resumen' : tipo === 'ayuda' ? 'ayuda' : 'examen';
 
 function themeClass() { return tema === 'light' ? 'concep' : 'concep-dark'; }
@@ -264,11 +301,18 @@ function vistaInicio() {
       '<span class="cifras">' + cifras + '</span>' +
       '<span class="entrar">Entrar ' + IC.arrow + '</span></a>';
   }).join('');
+  // Fallos pendientes de todos los creadores: un botón por examen que tenga alguno
+  const pend = [];
+  ASIGNATURAS.forEach(a => a.examenes.forEach(e => { const p = progreso(e); if (p && p.fallos) pend.push({ a, e, n: p.fallos }); }));
+  const bloquePend = pend.length ? '<section class="pendientes" aria-labelledby="h-pend"><h2 id="h-pend" class="mini">Tus fallos pendientes</h2><div class="pend-lista">' +
+    pend.map(({ a, e, n }) => '<a class="pend" href="' + hrefFallos(a, e) + '" ' + varsColor(a) + '><span class="pend-sigla">' + a.id + '</span>' +
+      '<span class="pend-t">' + esc(e.unidades) + '</span><span class="pend-n">' + n + (n === 1 ? ' fallo' : ' fallos') + '</span>' + IC.arrow + '</a>').join('') +
+    '</div></section>' : '';
   const puntos = ASIGNATURAS.map((a, k) => '<button class="punto" type="button" data-ir="' + k + '" ' + varsColor(a) + ' aria-label="Ir a ' + esc(a.nombre) + '"><span class="dot"></span>' + a.id + '</button>').join('');
   mount(topBar('<div class="modulo"><b>Repaso de exámenes</b><span>1.º DAM · CIFP César Manrique</span></div>', '<button class="secreto" type="button" tabindex="-1" aria-hidden="true" data-secreto></button>') +
     '<main class="page fade-in"><section class="hero"><div class="halo" aria-hidden="true"></div><div><span class="eyebrow">ProAMP · 1.º DAM · 2026-2027</span>' +
     '<h1>Repaso de exámenes</h1><p>Gira el carrusel y elige asignatura. Dentro tienes tres apartados: <b>Examen</b> para practicar, <b>Resumen</b> para repasar y <b>Ayuda</b> para aprender paso a paso.</p></div>' +
-    '<div class="hero-stats">' + SECCIONES.map(s => '<div class="stat"><div class="v">' + tot[s.id] + '</div><div class="l">' + s.ico + s.titulo + '</div></div>').join('') + '</div></section>' +
+    '<div class="hero-stats">' + SECCIONES.map(s => '<div class="stat"><div class="v">' + tot[s.id] + '</div><div class="l">' + s.ico + s.titulo + '</div></div>').join('') + '</div></section>' + bloquePend +
     '<section class="carrusel" aria-roledescription="carrusel" aria-labelledby="h-asigs">' +
       '<div class="carr-cab"><h2 id="h-asigs">Asignaturas <span class="pos" aria-live="polite"></span></h2>' +
       '<div class="carr-flechas"><button class="btn icon-btn" type="button" data-mover="-1" aria-label="Asignatura anterior">' + IC.back + '</button>' +
@@ -376,10 +420,15 @@ function iniciarCarrusel() {
   // Inercia al soltar: sigue a la velocidad del dedo y va frenando hasta pararse justo en una tarjeta.
   // La curva 1-(1-p)^3 empieza a 3·D/T tarjetas por ms: T se elige para que arranque a la velocidad del gesto
   const ROCE = 900;   // ms: cuanto más, más lejos llega con el mismo impulso
-  const deslizar = (r0, v) => {
+  const TOPE = 3;     // un gesto avanza como mucho 3 asignaturas (la palanca no pasa por aquí)
+  // r0: dónde se suelta; inicio: dónde empezó el gesto. El tope cuenta el gesto entero (arrastre + inercia),
+  // salvo que el arrastre a mano ya haya pasado de 3: entonces la inercia no añade nada
+  const deslizar = (r0, v, inicio) => {
     v = Math.max(-.03, Math.min(.03, v));
+    const base = Math.round(r0), ini = Math.round(inicio), lim = Math.max(TOPE, Math.abs(base - ini));
     let dest = Math.round(r0 + v * ROCE);
-    if (dest === Math.round(r0) && Math.abs(v) > .0012) dest += Math.sign(v);   // un tirón claro siempre pasa de tarjeta
+    if (dest === base && Math.abs(v) > .0012) dest += Math.sign(v);   // un tirón claro siempre pasa de tarjeta
+    dest = ini + Math.max(-lim, Math.min(lim, dest - ini));
     const D = dest - r0;
     const T = D && Math.sign(D) === Math.sign(v) ? Math.max(350, Math.min(6000, 3 * D / v)) : 450;
     girar(dest, T, 3);
@@ -407,6 +456,10 @@ function iniciarCarrusel() {
   const carr = app.querySelector('.carrusel');
   carr.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') { pausa = true; reprogramar(); } });
   carr.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') { pausa = false; reprogramar(); } });
+  // Tocar el carrusel con el dedo o el lápiz para el giro automático (▶ lo vuelve a poner)
+  carr.addEventListener('pointerdown', ev => {
+    if (ev.pointerType !== 'mouse' && auto && !ev.target.closest('[data-auto]')) { auto = false; pintarAuto(); reprogramar(); }
+  });
   carr.addEventListener('focusin', () => { pausa = true; reprogramar(); });
   carr.addEventListener('focusout', ev => { if (!carr.contains(ev.relatedTarget)) { pausa = false; reprogramar(); } });
   document.addEventListener('visibilitychange', reprogramar, sig());
@@ -456,7 +509,7 @@ function iniciarCarrusel() {
     // Velocidad de los últimos 100 ms del gesto (si se quedó quieto antes de soltar, no hay impulso)
     const ahora = performance.now(), m = a.muestras.filter(s => ahora - s.t < 100);
     const v = m.length > 1 && m[m.length - 1].t > m[0].t ? (m[m.length - 1].r - m[0].r) / (m[m.length - 1].t - m[0].t) : 0;
-    if (Math.abs(v) > .0008) deslizar(r, v);
+    if (Math.abs(v) > .0008) deslizar(r, v, a.r);
     // Sin impulso: encaja en la más cercana (un gesto corto pero claro también pasa de tarjeta)
     else girar(Math.round(Math.abs(r - a.r) < .5 && Math.abs(dx) > 30 ? a.r - Math.sign(dx) : r));
   };
@@ -517,13 +570,20 @@ function vistaAsignatura(a, secId) {
   const etiquetas = t => t ? '<ul class="ex-tags">' + t.split(/,\s*/).filter(Boolean).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
   const tarjeta = (x, s) => {
     const propio = x.tipo === 'real' || x.tipo === 'ayuda';   // tienen título y nota propios
-    return '<a class="examen examen--' + s.id + '" data-ex="' + x.i + '" href="' + hrefDoc(a, x) + '">' +
+    const pr = x.tipo === 'creador' ? progreso(x.e) : null;
+    const prog = pr ? '<ul class="ex-prog" aria-label="Tu progreso">' +
+      '<li><b>' + pr.hechos + '</b> ' + (pr.hechos === 1 ? 'hecho' : 'hechos') + '</li>' +
+      (pr.ultima != null ? '<li>Última <b>' + nota(pr.ultima) + '</b></li><li>Media <b>' + nota(pr.media) + '</b></li>' : '') +
+      (pr.fallos ? '<li class="mal"><b>' + pr.fallos + '</b> ' + (pr.fallos === 1 ? 'fallo' : 'fallos') + '</li>' : '') + '</ul>' : '';
+    const card = '<a class="examen examen--' + s.id + '" data-ex="' + x.i + '" href="' + hrefDoc(a, x) + '">' +
       '<div class="ex-cab">' + arte(a.id, 'ex-arte') + '<span class="ex-u">' + esc(x.e.unidades) + '</span><span class="ex-chips"><span class="ex-chip">' + s.ico + TIPO[x.tipo] + '</span>' +
         (x.e.fecha ? '<span class="ex-chip">' + esc(x.e.fecha) + '</span>' : '') + '</span></div>' +
       '<div class="ex-cuerpo"><h3>' + esc(propio ? x.nombre : x.e.titulo) + '</h3>' +
-        (propio ? (x.doc.nota ? '<p>' + esc(x.doc.nota) + '</p>' : '') : (x.e.descripcion ? '<p>' + esc(x.e.descripcion) + '</p>' : '') + etiquetas(x.doc.nota)) + '</div>' +
+        (propio ? (x.doc.nota ? '<p>' + esc(x.doc.nota) + '</p>' : '') : (x.e.descripcion ? '<p>' + esc(x.e.descripcion) + '</p>' : '') + etiquetas(x.doc.nota)) + prog + '</div>' +
       '<div class="ex-pie"><span class="btn' + (s.id === 'resumen' ? '' : ' btn--primary') + '">' + (x.tipo === 'creador' ? IC.play + 'Empezar' : x.tipo === 'repaso' ? IC.doc + 'Abrir resumen' : IC.arrow + 'Abrir') + '</span>' +
         '<span class="ex-flecha" aria-hidden="true">' + IC.next + '</span></div></a>';
+    // El botón de fallos va fuera del enlace de la tarjeta (no se puede meter un enlace dentro de otro)
+    return pr && pr.fallos ? '<div class="ex-caja">' + card + '<a class="btn ex-fallos" href="' + hrefFallos(a, x.e) + '">' + IC.examen + 'Repasar ' + pr.fallos + (pr.fallos === 1 ? ' fallo' : ' fallos') + IC.arrow + '</a></div>' : card;
   };
   const vacio = s => '<div class="vacio"><div class="ico">' + s.ico + '</div><h3>' + s.vacioT + '</h3><p>' + s.vacioP + '</p></div>';
   const paneles = SECCIONES.map((s, k) => {
@@ -560,8 +620,8 @@ function vistaAsignatura(a, secId) {
         '<span class="nodo-r" aria-hidden="true">' + SECCIONES.map((s, k) => '<span class="nodo-i' + (tiene[k] ? ' si' : '') + '" title="' + s.titulo + (tiene[k] ? '' : ': no hay') + '">' + s.ico + '</span>').join('') + '</span></button></li>';
     }).join('') + '</ol></section>' : '';
   mount(topBar(pestanas(a.id)) +
-    '<main class="page fade-in">' + portada + ruta +
-    '<div class="seccion">' + selector + '<div class="slider"><div class="pista">' + paneles + '</div></div></div>' +
+    '<main class="page fade-in">' + portada +
+    '<div class="seccion">' + selector + '<div class="slider"><div class="pista">' + paneles + '</div></div></div>' + ruta +
     (d.examen.length || d.ayuda.length ? '<p class="aviso">Los exámenes y las ayudas se abren dentro de este menú. Si alguno no guarda tu progreso o no se ve bien, usa «Abrir aparte» para abrirlo en su propia pestaña.</p>' : '') + CREDITOS +
     '</main>', a);
   document.title = a.id + ' · Repaso de exámenes';
@@ -617,20 +677,26 @@ function vistaAsignatura(a, secId) {
   requestAnimationFrame(() => requestAnimationFrame(() => slider.classList.remove('sin-anim')));
 }
 
-function vistaVisor(a, e, tipo, j) {
+function vistaVisor(a, e, tipo, j, fallos) {
   const lista = { creador: [e.creador], real: e.reales, repaso: e.repasos, ayuda: e.ayudas }[tipo] || [];
   const doc = lista[tipo === 'creador' ? 0 : j];
   if (!doc) return vistaAsignatura(a);
   // Los creadores y páginas HTML reciben el tema del menú para que no salga uno claro encima de otro oscuro
-  /* Las páginas HTML llevan ?v= para que el móvil no enseñe una copia vieja guardada en caché */
-  const src = ruta(doc.ruta) + (tipo === 'creador' || /\.html$/i.test(doc.ruta) ? '?tema=' + tema + '&v=' + Date.now() : '');
+  /* Las páginas HTML llevan ?v=<versión de la publicación>: tras publicar no sale una copia vieja, y entre medias tira de caché.
+     embed=1 les dice que van dentro del visor, para que encojan su portada */
+  const html = tipo === 'creador' || /\.html$/i.test(doc.ruta);
+  // modo=fallos: el creador arranca directamente el examen con lo que fallaste
+  const src = ruta(doc.ruta) + (html ? '?tema=' + tema + '&v=' + VERSION + (fallos && tipo === 'creador' ? '&modo=fallos' : '') : '');
+  const srcVisor = html ? src + '&embed=1' : src;
   const nombre = doc.titulo || nombreDoc(e, tipo);
   const sec = seccionDe(tipo);
   const volver = '#/' + a.id + (sec === 'examen' ? '' : '/' + sec);
   // Solo una franja fina: volver y asignaturas. La barra con el logotipo es la del propio creador.
   mount('<div class="visor"><nav class="franja" aria-label="Menú de repaso"><a class="btn btn--ghost btn--sm" href="' + volver + '" aria-label="Volver a ' + esc(a.nombre) + '">' + IC.back + '<span class="txt">Volver</span></a>' +
     pestanas(a.id) + '<a class="btn btn--ghost btn--sm icon-btn" href="' + src + '" target="_blank" rel="noopener" aria-label="Abrir aparte" title="Abrir en una pestaña aparte">' + IC.ext + '</a></nav>' +
-    '<iframe src="' + src + '" title="' + esc(nombre) + '"></iframe></div>', a);
+    // Los móviles no suelen enseñar un PDF dentro de un iframe: botón grande para abrirlo en el visor del teléfono
+    (html ? '' : '<div class="pdf-movil"><span>¿No se ve el resumen?</span><a class="btn btn--primary" href="' + src + '" target="_blank" rel="noopener">' + IC.doc + 'Abrir PDF</a></div>') +
+    '<iframe src="' + srcVisor + '" title="' + esc(nombre) + '"></iframe></div>', a);
   const activa = app.querySelector('.qtab[aria-current="true"]');
   if (activa) activa.scrollIntoView({ inline: 'center', block: 'nearest' });
   document.title = nombre + ' · ' + a.id;
@@ -642,7 +708,7 @@ function router() {
   const a = ASIGNATURAS.find(x => x.id === (id || '').toUpperCase());
   if (!a) return vistaInicio();
   const e = exId && a.examenes.find(x => x.id === exId);
-  if (e && ['creador', 'real', 'repaso', 'ayuda'].includes(tipo)) return vistaVisor(a, e, tipo, +j || 0);
+  if (e && ['creador', 'real', 'repaso', 'ayuda'].includes(tipo)) return vistaVisor(a, e, tipo, +j || 0, j === 'fallos');
   vistaAsignatura(a, exId);
   window.scrollTo(0, 0);
   const activa = app.querySelector('.qtab[aria-current="true"]');
