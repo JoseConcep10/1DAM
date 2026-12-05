@@ -49,7 +49,8 @@ const fondoAsig = (id, color) => svgUrl(320, 320, color, '<g transform="translat
 // Fondo de la portada: las 8 ilustraciones, cada una con su color
 const fondoPortada = oscuroTema => svgUrl(720, 360, '#000', ASIGNATURAS.map((a, k) =>
   '<g color="' + (oscuroTema ? mezclar(a.color, '#ffffff', .6) : a.color) + '" transform="translate(' + (24 + (k % 4) * 176 + (k >= 4 ? 70 : 0)) % 720 + ' ' + (24 + Math.floor(k / 4) * 178) + ') scale(.62) rotate(' + (k % 2 ? 10 : -8) + ' 100 100)">' + ARTE[a.id] + '</g>').join(''));
-const LOCKUP = '<a class="c-lockup" href="#/" aria-label="Inicio"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#concep-simbolo"/></svg><span class="c-wordmark">Concep</span></a>';
+const LOCKUP = '<a class="c-lockup" href="#/" aria-label="Inicio"><svg viewBox="0 0 68 194" aria-hidden="true"><use href="#concep-simbolo"/></svg><span class="c-wordmark">Pro<b>AMP</b></span></a>';
+const CREDITOS = '<p class="aviso creditos">Los exámenes se basan en el repaso de 1.º DAM de JoseConcep10 (<a href="https://github.com/JoseConcep10/1DAM" target="_blank" rel="noopener">github.com/JoseConcep10/1DAM</a>).</p>';
 
 // Texto legible sobre el color de la asignatura (blanco o negro según su luminancia)
 function lum(hex) {
@@ -265,19 +266,19 @@ function vistaInicio() {
   }).join('');
   const puntos = ASIGNATURAS.map((a, k) => '<button class="punto" type="button" data-ir="' + k + '" ' + varsColor(a) + ' aria-label="Ir a ' + esc(a.nombre) + '"><span class="dot"></span>' + a.id + '</button>').join('');
   mount(topBar('<div class="modulo"><b>Repaso de exámenes</b><span>1.º DAM · CIFP César Manrique</span></div>', '<button class="secreto" type="button" tabindex="-1" aria-hidden="true" data-secreto></button>') +
-    '<main class="page fade-in"><section class="hero"><div class="halo" aria-hidden="true"></div><div><span class="eyebrow">Concep · 1.º DAM · 2026-2027</span>' +
+    '<main class="page fade-in"><section class="hero"><div class="halo" aria-hidden="true"></div><div><span class="eyebrow">ProAMP · 1.º DAM · 2026-2027</span>' +
     '<h1>Repaso de exámenes</h1><p>Gira el carrusel y elige asignatura. Dentro tienes tres apartados: <b>Examen</b> para practicar, <b>Resumen</b> para repasar y <b>Ayuda</b> para aprender paso a paso.</p></div>' +
     '<div class="hero-stats">' + SECCIONES.map(s => '<div class="stat"><div class="v">' + tot[s.id] + '</div><div class="l">' + s.ico + s.titulo + '</div></div>').join('') + '</div></section>' +
     '<section class="carrusel" aria-roledescription="carrusel" aria-labelledby="h-asigs">' +
       '<div class="carr-cab"><h2 id="h-asigs">Asignaturas <span class="pos" aria-live="polite"></span></h2>' +
-      '<div class="carr-flechas"><button class="btn icon-btn" type="button" data-auto></button><button class="btn icon-btn" type="button" data-mover="-1" aria-label="Asignatura anterior">' + IC.back + '</button>' +
+      '<div class="carr-flechas"><button class="btn icon-btn" type="button" data-mover="-1" aria-label="Asignatura anterior">' + IC.back + '</button>' +
       '<button class="btn icon-btn" type="button" data-mover="1" aria-label="Asignatura siguiente">' + IC.next + '</button></div></div>' +
       '<div class="escena" tabindex="0" aria-label="Asignaturas: usa las flechas para girar">' +
         '<div class="fondo" aria-hidden="true"></div><div class="aro">' + tarjetas + '</div>' + PALANCA + '</div>' +
       '<div class="puntos" role="group" aria-label="Ir a una asignatura">' + puntos + '</div>' +
       '<div class="ficha"></div>' +
-    '</section></main>');
-  document.title = 'Repaso de exámenes · CONCEP';
+    '</section>' + CREDITOS + '</main>');
+  document.title = 'Repaso de exámenes · ProAMP';
   iniciarCarrusel();
 }
 
@@ -291,7 +292,7 @@ function iniciarCarrusel() {
   const pos = app.querySelector('.carrusel .pos'), btnAuto = app.querySelector('[data-auto]');
   const mod = k => ((k % n) + n) % n;
   let rot = 0, actual = -1, arr = null, tragarClic = false;
-  let auto = !sinMovimiento(), pausa = false, timer = null, tirando = false;
+  let auto = false, pausa = false, timer = null, tirando = false;
 
   const fondo = escena.querySelector('.fondo'), ficha = app.querySelector('.ficha');
   const docs = ASIGNATURAS.map(documentos);
@@ -394,13 +395,15 @@ function iniciarCarrusel() {
     if (auto && !pausa && !document.hidden) timer = setTimeout(() => (performance.now() < animFin || tirando ? reprogramar() : girar(rot + 1)), 4000);
     escena.classList.toggle('girando', auto && !pausa);
   }
+  // Sin giro automático ni su botón (Andrew, 2026-12-05): el carrusel solo se mueve cuando lo mueves tú
   const pintarAuto = () => {
+    if (!btnAuto) return;
     btnAuto.innerHTML = auto ? IC.pause : IC.play;
     btnAuto.setAttribute('aria-label', 'Giro automático');
     btnAuto.title = auto ? 'Parar el giro automático' : 'Activar el giro automático';
     btnAuto.setAttribute('aria-pressed', String(auto));
   };
-  btnAuto.addEventListener('click', () => { auto = !auto; pintarAuto(); reprogramar(); });
+  if (btnAuto) btnAuto.addEventListener('click', () => { auto = !auto; pintarAuto(); reprogramar(); });
   const carr = app.querySelector('.carrusel');
   carr.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') { pausa = true; reprogramar(); } });
   carr.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') { pausa = false; reprogramar(); } });
@@ -559,7 +562,7 @@ function vistaAsignatura(a, secId) {
   mount(topBar(pestanas(a.id)) +
     '<main class="page fade-in">' + portada + ruta +
     '<div class="seccion">' + selector + '<div class="slider"><div class="pista">' + paneles + '</div></div></div>' +
-    (d.examen.length || d.ayuda.length ? '<p class="aviso">Los exámenes y las ayudas se abren dentro de este menú. Si alguno no guarda tu progreso o no se ve bien, usa «Abrir aparte» para abrirlo en su propia pestaña.</p>' : '') +
+    (d.examen.length || d.ayuda.length ? '<p class="aviso">Los exámenes y las ayudas se abren dentro de este menú. Si alguno no guarda tu progreso o no se ve bien, usa «Abrir aparte» para abrirlo en su propia pestaña.</p>' : '') + CREDITOS +
     '</main>', a);
   document.title = a.id + ' · Repaso de exámenes';
 

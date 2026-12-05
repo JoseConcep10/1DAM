@@ -54,17 +54,6 @@ const ASIGNATURAS = [
     ]
   },
   {
-    id: 'IKL', nombre: 'Inglés profesional', ciclo: 'GS', color: '#8E5CF0',
-    examenes: [
-      { id: 'unit1', titulo: 'Working in IT', unidades: 'Unit 1',
-        descripcion: 'Puestos de IT y sus funciones, present simple (afirmativa, negativa y preguntas), adverbios de frecuencia, normas con modales, emails formales y reuniones.',
-        repasos: [{ ruta: '../../Inglés/UT1/Apuntes/UT1_T01_Working_in_IT_Resumen_y_writing.pdf', nota: 'con cómo se hace el writing' }] },
-      { id: 'unit2', titulo: 'IT systems', unidades: 'Unit 2',
-        descripcion: 'Componentes y placa base, números y prefijos, especificaciones, interfaz gráfica e instrucciones, multimedia, reinstalar el sistema operativo y open source.',
-        repasos: [{ ruta: '../../Inglés/UT2/Apuntes/UT2_T01_IT_systems_Resumen_y_writing.pdf', nota: 'con cómo se hace el writing' }] }
-    ]
-  },
-  {
     id: 'DJK', nombre: 'Digitalización aplicada a los sectores productivos', ciclo: 'GS', color: '#094942',
     examenes: [
       { id: 'ut1', titulo: 'Digitalización. Entornos IT y OT', unidades: 'UT1',
@@ -111,7 +100,8 @@ const ASIGNATURAS = [
         creador: { ruta: '../CreadorExamenLND/creadorExamenLND_UT1-2.html', nota: 'como el examen real, corrección automática y por ideas' },
         repasos: [{ ruta: '../../LenguajesDeMarcas/UT1/Apuntes/UT1_T02_Resumen_examen_UT1-UT2.pdf', nota: 'chuletas, errores típicos y ejercicios con solución' }] },
       { id: 'ut3', titulo: 'XPath y XSLT', unidades: 'UT3',
-        descripcion: 'Examen práctico: expresiones XPath sobre un XML y una hoja XSLT que lo convierte en una tabla HTML.',
+        descripcion: 'Examen práctico sobre un XML: escribir y corregir expresiones XPath, completar una hoja XSLT con huecos, escribir otra entera que haga una tabla HTML y 3 preguntas cortas.',
+        creador: { ruta: '../CreadorExamenLND/creadorExamenLND_UT3.html', nota: 'las expresiones y las hojas se ejecutan y se corrigen solas' },
         repasos: [{ ruta: '../../LenguajesDeMarcas/UT3/Apuntes/UT3_T05_Resumen_examen_UT3.pdf', nota: 'chuletas, una hoja XSLT completa y ejercicios con solución' }] }
     ]
   }
