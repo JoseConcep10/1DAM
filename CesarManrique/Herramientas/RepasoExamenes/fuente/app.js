@@ -97,11 +97,12 @@ const etiquetaDoc = x => x.tipo === 'real' || x.tipo === 'ayuda' ? x.nombre : x.
 const hrefDoc = (a, x) => '#/' + a.id + '/' + x.e.id + '/' + x.tipo + (x.tipo === 'creador' ? '' : '/' + x.j);
 /* ---------- progreso: lo que cada creador ya guarda en el navegador (mismo origen) ---------- */
 const leerLS = k => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
-const nums = l => Array.isArray(l) ? l.map(Number).filter(Number.isFinite) : [];
+// Solo notas de verdad: números (o texto numérico); null, booleanos y objetos no cuentan
+const nums = l => Array.isArray(l) ? l.filter(x => typeof x === 'number' || (typeof x === 'string' && x.trim() !== '')).map(Number).filter(Number.isFinite) : [];
 const cuenta = o => o && typeof o === 'object' ? Object.keys(o).length : 0;
 // Creadores con historial = [notas] y fallos = {clave: veces}
 const simple = p => () => ({ notas: nums(leerLS(p + 'hist')), fallos: cuenta(leerLS(p + 'fails')) });
-const pro = k => () => { const d = leerLS(k) || {}; return { notas: nums((d.history || []).map(h => h.total)), fallos: Object.values(d.fallos || {}).filter(f => f && !f.resolved).length }; };
+const pro = k => () => { const d = leerLS(k) || {}; return { notas: nums((d.history || []).map(h => h && h.total)), fallos: Object.values(d.fallos || {}).filter(f => f && !f.resolved).length }; };
 const PROGRESO = {
   'simulador.html': simple('ed_'), 'creadorExamen_UT4-5.html': simple('ets45_'),
   'creadorExamenITK_UT1-2.html': simple('itk_ut12_'), 'creadorExamenITK_UT3-5.html': simple('itk_ut35_'),
@@ -111,7 +112,7 @@ const PROGRESO = {
   'creadorExamenBAE_UT5.html': () => ({ notas: nums((leerLS('bae_ut5_hist') || []).map(h => h && h.nota)), fallos: 0 }),
   'creadorExamenLND_UT1-2.html': () => ({ notas: nums(leerLS('lnd_ut1-2_hist')), fallos: 0 }),
   // U1 guarda el más reciente primero
-  'creadorExamenU1.html': () => { const d = leerLS('creadorExamenU1') || {}; return { notas: nums((d.historial || []).map(h => h.nota)).reverse(), fallos: cuenta(d.fallos) }; },
+  'creadorExamenU1.html': () => { const d = leerLS('creadorExamenU1') || {}; return { notas: nums((d.historial || []).map(h => h && h.nota)).reverse(), fallos: cuenta(d.fallos) }; },
   'creadorExamenU2.html': pro('concep-examen-ut2-v1'), 'creadorExamenU3.html': pro('concep-examen-ut3-v1')
 };
 // { hechos, ultima, media (de los 5 últimos), fallos } o null si aún no hay nada
