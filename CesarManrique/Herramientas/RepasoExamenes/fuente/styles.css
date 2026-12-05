@@ -295,6 +295,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- visor (creador o PDF dentro del menú) ---------- */
 .visor { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 .visor iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
+/* PDF en móvil: el iframe suele salir en blanco, así que se ofrece abrirlo en el visor del teléfono */
+.pdf-movil { display: none; }
+@media (pointer: coarse), (max-width: 700px) {
+  .pdf-movil { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface); font-size: 14px; color: var(--text-2); }
+  .pdf-movil .btn { min-height: 44px; padding: 0 20px; font-size: 15px; }
+}
 /* Franja fina del menú encima del creador: sin logotipo ni título, para no duplicar la barra del creador */
 .franja { position: relative; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: calc(4px + env(safe-area-inset-top, 0px)) 12px 4px; border-bottom: 1px solid var(--border); background: var(--surface); flex: none; }
 .franja::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--acento-linea); }
@@ -306,7 +312,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .fade-in { animation: entra var(--dur-3) var(--ease-out) both; }
 @keyframes entra { from { opacity: 0; transform: translateY(6px); } }
-@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } .btn, .fsec, .nodo, .pa-cifra, .slide, .slide .entrar, .slide .brillo, .aro, .pildora, .pista, .panel, .slider, .examen { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } .btn, .fsec, .nodo, .pa-cifra, .slide, .slide .entrar, .slide .brillo, .aro, .pildora, .pista, .panel, .slider, .examen { transition: none !important; } .slide .brillo, .examen.destacar { animation: none !important; } }
 
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; }
@@ -327,7 +333,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .fsec { padding: 13px 14px; }
   .fsec-n { font-size: 26px; }
   .pa { grid-template-columns: 1fr; gap: 20px; min-height: 0; padding: 26px 20px 20px; border-radius: 20px; }
-  .pa-cifras { grid-template-columns: repeat(3, 1fr); }
+  /* En móvil las cifras repiten los contadores del selector de apartados: fuera, para que los exámenes suban */
+  .pa-cifras { display: none; }
   .pa-cifra { padding: 10px 12px; }
   .pa-cifra b { font-size: 22px; }
   .pa-arte { right: -40px; top: 12px; width: 150px; height: 150px; transform: rotate(-6deg); color: color-mix(in srgb, var(--asig-tinta) 15%, transparent); }

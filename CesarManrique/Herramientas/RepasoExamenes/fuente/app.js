@@ -10,8 +10,15 @@
 const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LS = 'concep.repasoExamenes.tema';
-// Siempre se abre en claro; el botón cambia el tema solo mientras la página está abierta
-const leerTema = () => 'light';
+// Si alguien ya pulsó la luna, se respeta; si no, sigue el tema del sistema
+const leerTema = () => {
+  try { const t = localStorage.getItem(LS); if (t === 'light' || t === 'dark') return t; } catch (e) { /* sin almacenamiento */ }
+  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+};
+// Versión de esta publicación (la pone build.js): los creadores se piden con ella y la caché sirve hasta la siguiente
+const VERSION = '__VERSION__';
+// Pantalla táctil sin ratón: el carrusel no gira solo
+const tactil = () => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 const guardarTema = t => { try { localStorage.setItem(LS, t); } catch (e) { /* sin almacenamiento: no pasa nada */ } };
 let tema = leerTema();
 const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -291,7 +298,7 @@ function iniciarCarrusel() {
   const pos = app.querySelector('.carrusel .pos'), btnAuto = app.querySelector('[data-auto]');
   const mod = k => ((k % n) + n) % n;
   let rot = 0, actual = -1, arr = null, tragarClic = false;
-  let auto = !sinMovimiento(), pausa = false, timer = null, tirando = false;
+  let auto = !sinMovimiento() && !tactil(), pausa = false, timer = null, tirando = false;
 
   const fondo = escena.querySelector('.fondo'), ficha = app.querySelector('.ficha');
   const docs = ASIGNATURAS.map(documentos);
@@ -375,10 +382,15 @@ function iniciarCarrusel() {
   // Inercia al soltar: sigue a la velocidad del dedo y va frenando hasta pararse justo en una tarjeta.
   // La curva 1-(1-p)^3 empieza a 3·D/T tarjetas por ms: T se elige para que arranque a la velocidad del gesto
   const ROCE = 900;   // ms: cuanto más, más lejos llega con el mismo impulso
-  const deslizar = (r0, v) => {
+  const TOPE = 3;     // un gesto avanza como mucho 3 asignaturas (la palanca no pasa por aquí)
+  // r0: dónde se suelta; inicio: dónde empezó el gesto. El tope cuenta el gesto entero (arrastre + inercia),
+  // salvo que el arrastre a mano ya haya pasado de 3: entonces la inercia no añade nada
+  const deslizar = (r0, v, inicio) => {
     v = Math.max(-.03, Math.min(.03, v));
+    const base = Math.round(r0), ini = Math.round(inicio), lim = Math.max(TOPE, Math.abs(base - ini));
     let dest = Math.round(r0 + v * ROCE);
-    if (dest === Math.round(r0) && Math.abs(v) > .0012) dest += Math.sign(v);   // un tirón claro siempre pasa de tarjeta
+    if (dest === base && Math.abs(v) > .0012) dest += Math.sign(v);   // un tirón claro siempre pasa de tarjeta
+    dest = ini + Math.max(-lim, Math.min(lim, dest - ini));
     const D = dest - r0;
     const T = D && Math.sign(D) === Math.sign(v) ? Math.max(350, Math.min(6000, 3 * D / v)) : 450;
     girar(dest, T, 3);
@@ -404,6 +416,10 @@ function iniciarCarrusel() {
   const carr = app.querySelector('.carrusel');
   carr.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') { pausa = true; reprogramar(); } });
   carr.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') { pausa = false; reprogramar(); } });
+  // Tocar el carrusel con el dedo o el lápiz para el giro automático (▶ lo vuelve a poner)
+  carr.addEventListener('pointerdown', ev => {
+    if (ev.pointerType !== 'mouse' && auto && !ev.target.closest('[data-auto]')) { auto = false; pintarAuto(); reprogramar(); }
+  });
   carr.addEventListener('focusin', () => { pausa = true; reprogramar(); });
   carr.addEventListener('focusout', ev => { if (!carr.contains(ev.relatedTarget)) { pausa = false; reprogramar(); } });
   document.addEventListener('visibilitychange', reprogramar, sig());
@@ -453,7 +469,7 @@ function iniciarCarrusel() {
     // Velocidad de los últimos 100 ms del gesto (si se quedó quieto antes de soltar, no hay impulso)
     const ahora = performance.now(), m = a.muestras.filter(s => ahora - s.t < 100);
     const v = m.length > 1 && m[m.length - 1].t > m[0].t ? (m[m.length - 1].r - m[0].r) / (m[m.length - 1].t - m[0].t) : 0;
-    if (Math.abs(v) > .0008) deslizar(r, v);
+    if (Math.abs(v) > .0008) deslizar(r, v, a.r);
     // Sin impulso: encaja en la más cercana (un gesto corto pero claro también pasa de tarjeta)
     else girar(Math.round(Math.abs(r - a.r) < .5 && Math.abs(dx) > 30 ? a.r - Math.sign(dx) : r));
   };
@@ -557,8 +573,8 @@ function vistaAsignatura(a, secId) {
         '<span class="nodo-r" aria-hidden="true">' + SECCIONES.map((s, k) => '<span class="nodo-i' + (tiene[k] ? ' si' : '') + '" title="' + s.titulo + (tiene[k] ? '' : ': no hay') + '">' + s.ico + '</span>').join('') + '</span></button></li>';
     }).join('') + '</ol></section>' : '';
   mount(topBar(pestanas(a.id)) +
-    '<main class="page fade-in">' + portada + ruta +
-    '<div class="seccion">' + selector + '<div class="slider"><div class="pista">' + paneles + '</div></div></div>' +
+    '<main class="page fade-in">' + portada +
+    '<div class="seccion">' + selector + '<div class="slider"><div class="pista">' + paneles + '</div></div></div>' + ruta +
     (d.examen.length || d.ayuda.length ? '<p class="aviso">Los exámenes y las ayudas se abren dentro de este menú. Si alguno no guarda tu progreso o no se ve bien, usa «Abrir aparte» para abrirlo en su propia pestaña.</p>' : '') +
     '</main>', a);
   document.title = a.id + ' · Repaso de exámenes';
@@ -619,15 +635,20 @@ function vistaVisor(a, e, tipo, j) {
   const doc = lista[tipo === 'creador' ? 0 : j];
   if (!doc) return vistaAsignatura(a);
   // Los creadores y páginas HTML reciben el tema del menú para que no salga uno claro encima de otro oscuro
-  /* Las páginas HTML llevan ?v= para que el móvil no enseñe una copia vieja guardada en caché */
-  const src = ruta(doc.ruta) + (tipo === 'creador' || /\.html$/i.test(doc.ruta) ? '?tema=' + tema + '&v=' + Date.now() : '');
+  /* Las páginas HTML llevan ?v=<versión de la publicación>: tras publicar no sale una copia vieja, y entre medias tira de caché.
+     embed=1 les dice que van dentro del visor, para que encojan su portada */
+  const html = tipo === 'creador' || /\.html$/i.test(doc.ruta);
+  const src = ruta(doc.ruta) + (html ? '?tema=' + tema + '&v=' + VERSION : '');
+  const srcVisor = html ? src + '&embed=1' : src;
   const nombre = doc.titulo || nombreDoc(e, tipo);
   const sec = seccionDe(tipo);
   const volver = '#/' + a.id + (sec === 'examen' ? '' : '/' + sec);
   // Solo una franja fina: volver y asignaturas. La barra con el logotipo es la del propio creador.
   mount('<div class="visor"><nav class="franja" aria-label="Menú de repaso"><a class="btn btn--ghost btn--sm" href="' + volver + '" aria-label="Volver a ' + esc(a.nombre) + '">' + IC.back + '<span class="txt">Volver</span></a>' +
     pestanas(a.id) + '<a class="btn btn--ghost btn--sm icon-btn" href="' + src + '" target="_blank" rel="noopener" aria-label="Abrir aparte" title="Abrir en una pestaña aparte">' + IC.ext + '</a></nav>' +
-    '<iframe src="' + src + '" title="' + esc(nombre) + '"></iframe></div>', a);
+    // Los móviles no suelen enseñar un PDF dentro de un iframe: botón grande para abrirlo en el visor del teléfono
+    (html ? '' : '<div class="pdf-movil"><span>¿No se ve el resumen?</span><a class="btn btn--primary" href="' + src + '" target="_blank" rel="noopener">' + IC.doc + 'Abrir PDF</a></div>') +
+    '<iframe src="' + srcVisor + '" title="' + esc(nombre) + '"></iframe></div>', a);
   const activa = app.querySelector('.qtab[aria-current="true"]');
   if (activa) activa.scrollIntoView({ inline: 'center', block: 'nearest' });
   document.title = nombre + ' · ' + a.id;

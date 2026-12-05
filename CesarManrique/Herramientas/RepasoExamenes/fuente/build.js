@@ -12,5 +12,7 @@ const js = f => leer(f).replace(/<\/script/gi, '<\\/script');
 const parts = { TOKENS: leer('concep.css'), CSS: leer('styles.css'), SIMBOLO: leer('simbolo.svg.html'), DATOS: js('datos.js'), APP: js('app.js') };
 let t = leer('template.html');
 for (const [k, v] of Object.entries(parts)) t = t.replace('/*' + k + '*/', () => v);
+// Versión de la publicación: la usan los enlaces a los creadores para no tirar de una copia vieja
+t = t.replace("'__VERSION__'", () => "'" + new Date().toISOString().replace(/\D/g, '').slice(0, 12) + "'");
 escribir('../RepasoExamenes.html', t);
 console.log('RepasoExamenes.html', t.length, 'bytes');

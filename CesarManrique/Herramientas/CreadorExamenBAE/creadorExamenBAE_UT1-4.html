@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<script>try{if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("embed")}catch(e){}</script>
 <style>
 /* =====================================================================
    ConcepDesign — tokens y componentes base de la marca CONCEP
@@ -319,6 +320,17 @@ textarea.copia { width: 100%; min-height: 90px; margin-top: 10px; padding: 10px;
   .puntos { display: none; }
 }
 
+
+/* Modo embebido (?embed=1): portada compacta dentro del visor del menú */
+.embed .page { padding-top: 10px; }
+.embed .hero { grid-template-columns: 1fr; gap: 6px; padding: 0; align-items: start; }
+.embed .hero .halo { display: none; }
+.embed .hero h1 { font-size: 1.5rem; line-height: 1.15; margin: 6px 0 4px; max-width: none; }
+.embed .hero p { font-size: 13px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.embed .hero-stats { display: none; }
+.embed .hero + .grid2 { margin-top: 10px; }
+.embed .card .sub { display: none; }
+.embed .card .reglas { display: none; }
 
 /* ---------- BAE: SQL (se añade a styles.css) ---------- */
 #app > div { --code-bg: color-mix(in srgb, var(--text) 4%, var(--bg)); --h-k: #2F6FD0; --h-f: #A0459B; --h-s: #B0412E; --h-n: #0B7A55; --h-t: #24808F; --h-c: var(--text-3); }

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("embed")}catch(e){}</script>
 <title>Creador de examen UT2 · Programación</title>
 <meta name="description" content="Creador de examen de Java (UT2): escribe, ejecuta y corrige con nota benevolente.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23FF007A'/%3E%3Cstop offset='.5' stop-color='%237A22FF'/%3E%3Cstop offset='1' stop-color='%230052FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%230B0B0C'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='url(%23g)' stroke-width='3' stroke-dasharray='40 6'/%3E%3C/svg%3E">
@@ -680,6 +681,43 @@ dialog.dlg.dlg--visor { width: min(1100px, calc(100vw - 24px)); background: #0B0
 main.home { overflow-x: clip; }
 .checks { grid-template-columns: minmax(0, 1fr); }
 .checks li > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+
+/* ---------- modo embebido (?embed=1): lo abre el menú de repaso dentro de un iframe, que ya pone su propia franja ---------- */
+.embed .top { min-height: 40px; padding: 4px 14px; gap: 10px; }
+.embed .home { padding: 10px 16px 24px; gap: 12px; }
+.embed .hero { padding: 0; gap: 8px; }
+.embed .hero .halo, .embed .hero .c-eyebrow, .embed .hero-stats { display: none; }
+.embed .hero h1 { font-size: 1.5rem; line-height: 1.15; margin: 0 0 2px; max-width: none; }
+.embed .hero p { font-size: 12.5px; line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; }
+.embed .home-grid, .embed .side-stack { gap: 12px; }
+.embed .card { padding: 12px 14px; }
+.embed .card h2 { font-size: 15px; }
+.embed .card .sub { margin-bottom: 8px; }
+.embed .card--accent { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; row-gap: 0; align-items: start; }
+.embed .card--accent > h2, .embed .card--accent > .sub, .embed .card--accent > .start-row, .embed .card--accent > #optsPc { grid-column: 1 / -1; }
+.embed .card--accent > .sub { display: none; }
+.embed .field { margin-bottom: 8px; gap: 4px; }
+.embed .modo-hint { display: none; }
+.embed .stepper button { width: 34px; height: 34px; }
+.embed .stepper output { font-size: 17px; min-width: 44px; }
+.embed .chip { height: 28px; padding: 0 10px; }
+.embed .seg-b { height: 30px; }
+.embed #optsPc { display: flex; flex-wrap: wrap; column-gap: 18px; }
+.embed #optsPc > .lbl { flex: 0 0 100%; }
+.embed #optsPc .switch-row { padding: 4px 0; border-top: 0; align-items: center; }
+.embed #optsPc .switch-row .txt span { display: none; }
+.embed .start-row { position: sticky; bottom: 0; z-index: 5; margin: 0 -14px -12px; padding: 8px 14px 12px; background: var(--surface); border-radius: 0 0 16px 16px; }
+@media (max-width: 640px) {
+  .embed .home { padding-inline: 12px; }
+  .embed .card--accent { grid-template-columns: minmax(0, 1fr); }
+  .embed .top .lbl-t { display: none; }
+}
+/* embebido: cabecera del examen real y de los resultados más baja */
+.embed .results { padding: 10px 16px 24px; gap: 12px; }
+.embed .score-hero { padding: 14px 16px; gap: 12px; }
+.embed .score-hero .c-eyebrow { display: none; }
+.embed .score-hero h1 { font-size: 1.4rem !important; line-height: 1.15 !important; margin: 0 0 4px !important; }
+.embed .score-hero p { font-size: 13px; line-height: 1.45; }
 
 </style>
 </head>
