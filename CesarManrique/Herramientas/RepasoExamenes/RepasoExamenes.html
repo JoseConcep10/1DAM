@@ -845,6 +845,12 @@ body.claro #concep-simbolo .chispa { fill: #A34A2B; }
 #app .selector .pildora { width: calc((100% - 10px) / 4); }
 #app .ficha-secs { grid-template-columns: repeat(4, 1fr); }
 #app .pa-cifras { grid-template-columns: repeat(4, 88px); }
+/* las tarjetas del carrusel llevan cuatro cifras: en dos filas de dos, no tres y una suelta */
+#app .slide .cifras { grid-template-columns: repeat(2, 1fr); }
+#app .slide .cifra { padding: 7px 9px 6px; }
+#app .slide .cifra span { margin-top: 3px; }
+#app .slide .entrar { flex-shrink: 0; }
+@media (min-width: 641px) { #app .escena { height: 322px; } #app .aro, #app .slide { height: 274px; } }
 /* con cuatro cifras el dibujo se aparta para que no lo tapen */
 @media (min-width: 641px) { #app .pa-arte { right: 440px; } }
 .ej-barra { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; margin: 0 0 20px; }
@@ -1048,7 +1054,7 @@ const LS = 'concep.repasoExamenes.tema';
 // Siempre se abre en claro; el botón cambia el tema solo mientras la página está abierta
 const leerTema = () => 'light';
 // Versión de esta publicación (la pone build.js): los creadores se piden con ella y la caché sirve hasta la siguiente
-const VERSION = '202612061642';
+const VERSION = '202612061647';
 // Pantalla táctil sin ratón: el carrusel no gira solo
 const tactil = () => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 const guardarTema = t => { try { localStorage.setItem(LS, t); } catch (e) { /* sin almacenamiento: no pasa nada */ } };
