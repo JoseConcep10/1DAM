@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<script>try{if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("embed")}catch(e){}</script>
 <style>
 /* =====================================================================
    ConcepDesign — tokens y componentes base de la marca CONCEP
@@ -405,6 +406,17 @@ textarea.copia { width: 100%; min-height: 90px; margin-top: 10px; padding: 10px;
 .lista-ej .p { font: 600 11.5px var(--f-ui); color: var(--text-3); white-space: nowrap; }
 @media (max-width: 520px) { .marcada { grid-template-columns: 1fr; gap: 4px; } .q { padding: 16px; } }
 .concep-dark .q.hecha .ln.falta .num, .concep-dark .q.hecha .ln.mal .num { color: var(--text-2); }
+
+/* Modo embebido (?embed=1): portada compacta dentro del visor del menú */
+.embed .page { padding-top: 10px; }
+.embed .hero { grid-template-columns: 1fr; gap: 6px; padding: 0; align-items: start; }
+.embed .hero .halo { display: none; }
+.embed .hero h1 { font-size: 1.5rem; line-height: 1.15; margin: 6px 0 4px; max-width: none; }
+.embed .hero p { font-size: 13px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.embed .hero-stats { display: none; }
+.embed .hero + .grid2 { margin-top: 10px; }
+.embed .card .sub { display: none; }
+.embed .card .reglas { display: none; }
 
 /* ---------- LND UT3: XPath y XSLT ---------- */
 .campo.mono, .q textarea.code { font: 400 13px/1.55 var(--f-ui); }
@@ -2000,6 +2012,173 @@ window.addEventListener('pagehide', guardarAlSalir);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guardarAlSalir(); });
 vistaInicio();
 
+</script><!-- ProAMP · modo práctica: inicio -->
+<style>
+/* ProAMP · modo práctica (lo añade inyectar.js) */
+.px-barra .in { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.px-grow { flex: 1 1 auto; }
+.px-msg { font-size: 13px; color: var(--text-2, inherit); }
+.px-msg:empty { display: none; }
+.px-page { padding-bottom: 120px; }
+.px-fin { margin-top: 8px; }
+.px-fin .fila { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 560px) { .px-barra .in > .btn { flex: 1 1 auto; justify-content: center; } .px-grow { display: none; } }
+.progreso { white-space: nowrap; }
+</style>
+<script>
+// ProAMP · modo práctica. Con ?ejercicio=<id> el creador abre ese ejercicio solo, con su propia corrección.
+// Común a todos los creadores: cada uno registra un adaptador { lista(), abrir(id), accion(nombre), cambio(ev), salir() }.
+// lista() también la usa extraer.js (en Node) para hacer el índice del menú, así que los id salen de un solo sitio.
+(function () {
+  'use strict';
+  const qs = new URLSearchParams(location.search);
+  const enMenu = () => { try { return window.parent !== window && /RepasoExamenes/i.test(window.parent.location.pathname); } catch (e) { return false; } };
+  const PX = window.PX = {
+    id: qs.get('ejercicio'),
+    asig: (qs.get('asig') || '').replace(/[^A-Za-z]/g, '').toUpperCase(),
+    activo: false, ad: null,
+    registrar(ad) { PX.ad = ad; },
+    lista() { try { return PX.ad ? PX.ad.lista() : []; } catch (e) { return []; } },
+    item(id) { return PX.lista().find(x => x.id === id) || null; },
+    urlLista() { return location.href.replace(/\/Herramientas\/.*$/, '/Herramientas/') + 'RepasoExamenes/RepasoExamenes.html' + (PX.asig ? '#/' + PX.asig + '/ejercicios' : ''); },
+    aLista() {
+      if (enMenu() && PX.asig) { window.parent.location.hash = '#/' + PX.asig + '/ejercicios'; return; }
+      location.href = PX.urlLista();
+    },
+    // Otro ejercicio del mismo tipo, al azar (si no hay más de ese tipo, de cualquiera)
+    otro(id) {
+      const l = PX.lista(), act = l.find(x => x.id === id);
+      const mismo = l.filter(x => x.id !== id && act && x.tipo === act.tipo);
+      const pool = mismo.length ? mismo : l.filter(x => x.id !== id);
+      return pool.length ? pool[Math.floor(Math.random() * pool.length)].id : id;
+    },
+    ir(id) {
+      PX.id = id; PX.activo = true;
+      try { const u = new URL(location.href); u.searchParams.set('ejercicio', id); history.replaceState(history.state, '', u); } catch (e) { /* sin URL: no pasa nada */ }
+      PX.ad.abrir(id);
+    },
+    arrancar() {
+      if (!PX.id || !PX.ad) return;
+      if (PX.item(PX.id)) PX.ir(PX.id); else PX.aLista();
+    },
+    // Piezas de pantalla para los creadores que usan mount() y topBar()
+    cab(tipo, tema, derecha) {
+      return topBar('<button class="btn btn--ghost btn--sm" data-px="lista">' + (IC.back || '') + 'Ejercicios</button><div class="modulo"><b>Práctica</b><span>' + esc(tipo + (tema ? ' · ' + tema : '')) + '</span></div>', derecha);
+    },
+    // hecho: ya se ha comprobado. botones: [[accion, texto, principal]] que se ponen en lugar de los de siempre
+    barra(hecho, botones, otroTxt) {
+      const b = (a, t, p) => '<button class="btn' + (p ? ' btn--primary' : '') + '" type="button" data-px="' + a + '">' + t + '</button>';
+      const izq = botones ? botones.map(x => b(x[0], x[1], x[2])).join('')
+        : hecho ? b('repetir', 'Intentar otra vez')
+        : b('comprobar', (IC.check || '') + 'Comprobar', true) + b('solucion', 'Ver la solución');
+      return '<div class="barra-fija px-barra"><div class="in">' + izq + '<span class="px-msg" id="px-msg" role="status"></span><span class="px-grow"></span>' +
+        b('otro', otroTxt || 'Otro ejercicio', hecho && !botones) + '</div></div>';
+    },
+    msg(t) { const m = document.getElementById('px-msg'); if (m) m.textContent = t; },
+    // Quita el «Ejercicio 3» o «Pregunta 1» del examen y pone lo que toca en la práctica
+    // (si el tipo ya sale en la cabecera de la pregunta, pone «Ejercicio» para no repetirlo)
+    etiqueta(html, txt) {
+      const m = html.match(/<span class="n">(?:Pregunta|Ejercicio) \d+<\/span>\s*<span>(?:·\s*)?([^<]*)<\/span>/);
+      const tit = m ? m[1].trim().toLowerCase() : '', low = String(txt).toLowerCase();
+      const t = html.includes('>' + esc(txt) + '<') || (tit && (low.startsWith(tit) || tit.startsWith(low))) ? 'Ejercicio' : esc(txt);
+      return html.replace(/<span class="n">(?:Pregunta|Ejercicio) \d+<\/span>/, '<span class="n">' + t + '</span>').replace(/<span class="pts" id="pe\d"[^>]*>[^<]*<\/span>/, ''); }
+  };
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest && ev.target.closest('[data-px]');
+    if (b) {
+      ev.preventDefault(); ev.stopPropagation();
+      const a = b.dataset.px;
+      if (a === 'lista') return PX.aLista();
+      if (a === 'otro') return PX.ir(PX.otro(PX.id));
+      if (PX.ad && PX.ad.accion) PX.ad.accion(a, b);
+      return;
+    }
+    // Salir al inicio del creador por el logotipo: se deja la práctica sin guardar nada
+    if (PX.activo && ev.target.closest && ev.target.closest('[data-ir="inicio"], [data-cmd="home"]')) { PX.activo = false; if (PX.ad && PX.ad.salir) PX.ad.salir(); }
+  }, true);
+  document.addEventListener('change', ev => { if (PX.activo && PX.ad && PX.ad.cambio && PX.ad.cambio(ev)) ev.stopPropagation(); }, true);
+})();
 </script>
+<script>
+// Práctica para LND UT3: las expresiones XPath van por XML, una a una; las hojas XSLT y la teoría, sueltas.
+(function () {
+  'use strict';
+  const T = { x: 'Escribe la expresión XPath', r: 'Corrige la expresión XPath', h: 'Completa la hoja XSLT', s: 'Escribe la hoja XSLT', c: 'Preguntas cortas' };
+  function lista() {
+    const L = [];
+    DATOS.forEach((ds, d) => L.push({ id: 'x-' + d, tipo: T.x, tema: '', txt: 'Con ' + ds.archivo, n: ds.xpath.length }));
+    DATOS.forEach((ds, d) => L.push({ id: 'r-' + d, tipo: T.r, tema: '', txt: 'Con ' + ds.archivo, n: ds.errores.length }));
+    DATOS.forEach((ds, d) => ds.huecos.forEach((h, i) => L.push({ id: 'h-' + d + '-' + i, tipo: T.h, tema: ds.tema, txt: h.enun })));
+    DATOS.forEach((ds, d) => ds.hojas.forEach((h, i) => L.push({ id: 's-' + d + '-' + i, tipo: T.s, tema: ds.tema, txt: h.enun })));
+    TEORIA.forEach((q, i) => L.push({ id: 'c-' + i, tipo: T.c, tema: '', txt: q.q }));
+    return L;
+  }
+  let S = null;   // { id, t, ds, qs, k, bien, c, fin }
+  function base(ds) {
+    return { corregido: false, guardado: false, ds, ej1: [], ej2: [], ej3: { d: ds.huecos[0], resp: Array(N_HUECOS).fill(''), ok: [] }, ej4: { d: ds.hojas[0], texto: '', r: { total: 0, crit: [] } }, ej5: [] };
+  }
+  function abrir(id) {
+    const [t, a, b] = id.split('-');
+    const ds = t === 'c' ? DATOS[0] : DATOS[+a];
+    examen = base(ds);
+    S = { id, t, ds, c: false, fin: false, k: 0, bien: 0 };
+    if (t === 'x' || t === 'r') { S.qs = shuffle(t === 'x' ? ds.xpath : ds.errores); ponerXp(); }
+    else if (t === 'h') examen.ej3.d = ds.huecos[+b];
+    else if (t === 's') examen.ej4.d = ds.hojas[+b];
+    else examen.ej5 = [nueva(TEORIA[+a])];
+    pintar();
+  }
+  function ponerXp() { examen[S.t === 'x' ? 'ej1' : 'ej2'] = [{ d: S.qs[S.k], resp: '' }]; }
+  const idx = () => ({ x: 0, r: 1, h: 2, s: 3, c: 4 })[S.t];
+  const serie = () => S.t === 'x' || S.t === 'r';
+  function pintar() {
+    let cuerpo, barra = '';
+    if (serie() && S.fin) {
+      cuerpo = '<section class="card card--accent px-fin"><h2>Serie terminada</h2><p class="sub">Has acertado <b>' + S.bien + '</b> de ' + S.qs.length + ' expresiones con ' + esc(S.ds.archivo) + '.</p>' +
+        '<div class="fila"><button class="btn btn--primary" type="button" data-px="repetir">Repetir la serie</button><button class="btn" type="button" data-px="otro">Otra serie</button><button class="btn btn--ghost" type="button" data-px="lista">Lista de ejercicios</button></div></section>';
+    } else {
+      cuerpo = PX.etiqueta(EJS[idx()](S.c), serie() ? 'Expresión ' + (S.k + 1) + ' de ' + S.qs.length : T[S.t]);
+      barra = serie() ? PX.barra(S.c, S.c ? [['siguiente', S.k + 1 < S.qs.length ? 'Siguiente expresión' : 'Ver cómo te ha ido', true]] : null, 'Otra serie') : PX.barra(S.c);
+    }
+    mount(PX.cab(T[S.t], S.t === 'c' ? '' : S.ds.tema, serie() && !S.fin ? '<span class="progreso">' + S.bien + ' bien</span>' : '') + '<main class="examen-page fade-in px-page">' + cuerpo + '</main>' + barra);
+    document.title = 'Práctica · ' + T[S.t] + ' · ' + ASIG;
+  }
+  function respondido() {
+    const e = examen;
+    return serie() ? (S.t === 'x' ? e.ej1 : e.ej2)[0].resp.trim() : S.t === 'h' ? e.ej3.resp.some(r => r.trim()) : S.t === 's' ? e.ej4.texto.trim() : e.ej5[0].texto.trim();
+  }
+  function comprobar(forzar) {
+    if (!forzar && !respondido()) { PX.msg('Haz el ejercicio o pulsa «Ver la solución».'); return; }
+    const e = examen, ds = e.ds;
+    if (serie()) { const x = (S.t === 'x' ? e.ej1 : e.ej2)[0]; x.r = compararXPath(ds, x.resp, x.d.ok); if (x.r.ok) S.bien++; }
+    else if (S.t === 'h') e.ej3.ok = e.ej3.d.huecos.map((h, i) => huecoBien(ds, e.ej3.d, i, e.ej3.resp[i]));
+    else if (S.t === 's') e.ej4.r = corregirHoja(ds, e.ej4.d, e.ej4.texto);
+    S.c = true; pintar();
+  }
+  PX.registrar({
+    lista, abrir,
+    accion(a) {
+      if (a === 'comprobar') return comprobar(false);
+      if (a === 'solucion') return comprobar(true);
+      if (a === 'siguiente') { S.k++; S.c = false; if (S.k >= S.qs.length) S.fin = true; else ponerXp(); return pintar(); }
+      if (a === 'repetir') {
+        if (serie()) return abrir(S.id);
+        S.c = false; if (S.t === 'c') examen.ej5[0].marcadas = new Set(); return pintar();
+      }
+    },
+    cambio(ev) {
+      const t = ev.target, d = t.dataset || {};
+      if (!S || !S.c || !d.idea) return false;
+      const k = +d.idea.split(':')[1], x = examen.ej5[0], max = P_EJ / N_CORTAS;
+      t.checked ? x.marcadas.add(k) : x.marcadas.delete(k);
+      const el = document.getElementById('pi-ej5-0'); if (el) el.textContent = fmt(pIdeas(x, max)) + ' de ' + fmtc(max) + ' puntos';
+      return true;
+    },
+    salir() { examen = null; }
+  });
+  PX.arrancar();
+})();
+</script>
+<!-- ProAMP · modo práctica: fin -->
 </body>
 </html>

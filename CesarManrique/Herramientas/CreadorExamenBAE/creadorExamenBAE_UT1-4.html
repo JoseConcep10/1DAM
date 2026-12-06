@@ -2900,6 +2900,139 @@ vistaInicio();
 if (new URLSearchParams(location.search).get('modo') === 'fallos' && Object.keys(failMap()).length) empezar('fallos');
 cargarMotor().catch(e => { const p = document.createElement('p'); p.className = 'sqlerr'; p.textContent = 'No se pudo cargar el motor SQL: ' + e.message; document.querySelector('.page')?.prepend(p); });
 
+</script><!-- ProAMP · modo práctica: inicio -->
+<style>
+/* ProAMP · modo práctica (lo añade inyectar.js) */
+.px-barra .in { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.px-grow { flex: 1 1 auto; }
+.px-msg { font-size: 13px; color: var(--text-2, inherit); }
+.px-msg:empty { display: none; }
+.px-page { padding-bottom: 120px; }
+.px-fin { margin-top: 8px; }
+.px-fin .fila { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 560px) { .px-barra .in > .btn { flex: 1 1 auto; justify-content: center; } .px-grow { display: none; } }
+.progreso { white-space: nowrap; }
+</style>
+<script>
+// ProAMP · modo práctica. Con ?ejercicio=<id> el creador abre ese ejercicio solo, con su propia corrección.
+// Común a todos los creadores: cada uno registra un adaptador { lista(), abrir(id), accion(nombre), cambio(ev), salir() }.
+// lista() también la usa extraer.js (en Node) para hacer el índice del menú, así que los id salen de un solo sitio.
+(function () {
+  'use strict';
+  const qs = new URLSearchParams(location.search);
+  const enMenu = () => { try { return window.parent !== window && /RepasoExamenes/i.test(window.parent.location.pathname); } catch (e) { return false; } };
+  const PX = window.PX = {
+    id: qs.get('ejercicio'),
+    asig: (qs.get('asig') || '').replace(/[^A-Za-z]/g, '').toUpperCase(),
+    activo: false, ad: null,
+    registrar(ad) { PX.ad = ad; },
+    lista() { try { return PX.ad ? PX.ad.lista() : []; } catch (e) { return []; } },
+    item(id) { return PX.lista().find(x => x.id === id) || null; },
+    urlLista() { return location.href.replace(/\/Herramientas\/.*$/, '/Herramientas/') + 'RepasoExamenes/RepasoExamenes.html' + (PX.asig ? '#/' + PX.asig + '/ejercicios' : ''); },
+    aLista() {
+      if (enMenu() && PX.asig) { window.parent.location.hash = '#/' + PX.asig + '/ejercicios'; return; }
+      location.href = PX.urlLista();
+    },
+    // Otro ejercicio del mismo tipo, al azar (si no hay más de ese tipo, de cualquiera)
+    otro(id) {
+      const l = PX.lista(), act = l.find(x => x.id === id);
+      const mismo = l.filter(x => x.id !== id && act && x.tipo === act.tipo);
+      const pool = mismo.length ? mismo : l.filter(x => x.id !== id);
+      return pool.length ? pool[Math.floor(Math.random() * pool.length)].id : id;
+    },
+    ir(id) {
+      PX.id = id; PX.activo = true;
+      try { const u = new URL(location.href); u.searchParams.set('ejercicio', id); history.replaceState(history.state, '', u); } catch (e) { /* sin URL: no pasa nada */ }
+      PX.ad.abrir(id);
+    },
+    arrancar() {
+      if (!PX.id || !PX.ad) return;
+      if (PX.item(PX.id)) PX.ir(PX.id); else PX.aLista();
+    },
+    // Piezas de pantalla para los creadores que usan mount() y topBar()
+    cab(tipo, tema, derecha) {
+      return topBar('<button class="btn btn--ghost btn--sm" data-px="lista">' + (IC.back || '') + 'Ejercicios</button><div class="modulo"><b>Práctica</b><span>' + esc(tipo + (tema ? ' · ' + tema : '')) + '</span></div>', derecha);
+    },
+    // hecho: ya se ha comprobado. botones: [[accion, texto, principal]] que se ponen en lugar de los de siempre
+    barra(hecho, botones, otroTxt) {
+      const b = (a, t, p) => '<button class="btn' + (p ? ' btn--primary' : '') + '" type="button" data-px="' + a + '">' + t + '</button>';
+      const izq = botones ? botones.map(x => b(x[0], x[1], x[2])).join('')
+        : hecho ? b('repetir', 'Intentar otra vez')
+        : b('comprobar', (IC.check || '') + 'Comprobar', true) + b('solucion', 'Ver la solución');
+      return '<div class="barra-fija px-barra"><div class="in">' + izq + '<span class="px-msg" id="px-msg" role="status"></span><span class="px-grow"></span>' +
+        b('otro', otroTxt || 'Otro ejercicio', hecho && !botones) + '</div></div>';
+    },
+    msg(t) { const m = document.getElementById('px-msg'); if (m) m.textContent = t; },
+    // Quita el «Ejercicio 3» o «Pregunta 1» del examen y pone lo que toca en la práctica
+    // (si el tipo ya sale en la cabecera de la pregunta, pone «Ejercicio» para no repetirlo)
+    etiqueta(html, txt) {
+      const m = html.match(/<span class="n">(?:Pregunta|Ejercicio) \d+<\/span>\s*<span>(?:·\s*)?([^<]*)<\/span>/);
+      const tit = m ? m[1].trim().toLowerCase() : '', low = String(txt).toLowerCase();
+      const t = html.includes('>' + esc(txt) + '<') || (tit && (low.startsWith(tit) || tit.startsWith(low))) ? 'Ejercicio' : esc(txt);
+      return html.replace(/<span class="n">(?:Pregunta|Ejercicio) \d+<\/span>/, '<span class="n">' + t + '</span>').replace(/<span class="pts" id="pe\d"[^>]*>[^<]*<\/span>/, ''); }
+  };
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest && ev.target.closest('[data-px]');
+    if (b) {
+      ev.preventDefault(); ev.stopPropagation();
+      const a = b.dataset.px;
+      if (a === 'lista') return PX.aLista();
+      if (a === 'otro') return PX.ir(PX.otro(PX.id));
+      if (PX.ad && PX.ad.accion) PX.ad.accion(a, b);
+      return;
+    }
+    // Salir al inicio del creador por el logotipo: se deja la práctica sin guardar nada
+    if (PX.activo && ev.target.closest && ev.target.closest('[data-ir="inicio"], [data-cmd="home"]')) { PX.activo = false; if (PX.ad && PX.ad.salir) PX.ad.salir(); }
+  }, true);
+  document.addEventListener('change', ev => { if (PX.activo && PX.ad && PX.ad.cambio && PX.ad.cambio(ev)) ev.stopPropagation(); }, true);
+})();
 </script>
+<script>
+// Práctica para BAE UT1–UT4: un CREATE TABLE o una consulta SELECT suelta, con Ejecutar y la corrección del creador.
+(function () {
+  'use strict';
+  const TIPOS = { filtro: 'Filtros y orden', funciones: 'Funciones', agregado: 'Totales', group: 'GROUP BY', having: 'HAVING' };
+  const plano = h => String(h).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  function lista() {
+    return TEMAS.flatMap(t => [{ id: 'c-' + t.id, tipo: 'CREATE TABLE', tema: t.nombre, txt: 'Crea la tabla ' + t.crear.tabla }]
+      .concat(t.ejercicios.map(e => ({ id: e.id, tipo: TIPOS[e.tipo] || e.tipo, tema: t.nombre, txt: plano(enunciado(e.enunciado)) }))));
+  }
+  let S = null;   // { id, t, c, tipo }
+  async function abrir(id) {
+    const create = id.startsWith('c-');
+    const t = create ? TEMAS.find(x => 'c-' + x.id === id) : TEMAS.find(x => x.ejercicios.some(e => e.id === id));
+    const ej = create ? null : t.ejercicios.find(e => e.id === id);
+    S = { id, t, c: false, tipo: create ? 'CREATE TABLE' : TIPOS[ej.tipo] || ej.tipo };
+    await cargarMotor();
+    bdTema(t);
+    examen = { modo: 'practica', practica: true, tema: t, corregido: false, guardado: false, items: [create ? { tipo: 'create', texto: '' } : { tipo: 'select', ej, texto: '', prev: 0 }] };
+    pintar();
+  }
+  function pintar() {
+    const it = examen.items[0];
+    mount(PX.cab(S.tipo, S.t.nombre) + '<main class="examen-page fade-in px-page">' + cajaTabla(S.t) + PX.etiqueta(htmlItem(it, 0, S.c), 'Ejercicio') + '</main>' + PX.barra(S.c));
+    document.querySelectorAll('textarea.sql').forEach(ta => { try { ajustar(ta); } catch (e) { /* sin ajuste */ } });
+    document.title = 'Práctica · ' + S.tipo + ' · Bases de datos';
+  }
+  function comprobar(forzar) {
+    const it = examen.items[0], t = S.t;
+    if (!forzar && !it.texto.trim()) { PX.msg('Escribe la consulta o pulsa «Ver la solución».'); return; }
+    try { it.corr = it.tipo === 'create' ? Corrector.corregirCreate(t.crear, it.texto, () => new Motor.BD()) : Corrector.corregirSelect(it.ej, it.texto, bdTema(t)); }
+    catch (e) { it.corr = { puntos: 0, problemas: [], error: e.message, motivo: 'No se pudo corregir.', sol: it.tipo === 'create' ? Corrector.solucionCreate(t.crear) : it.ej.sol, esperado: null }; }
+    S.c = true; pintar();
+  }
+  PX.registrar({
+    lista, abrir,
+    accion(a) {
+      if (a === 'comprobar') return comprobar(false);
+      if (a === 'solucion') return comprobar(true);
+      if (a === 'repetir') { S.c = false; examen.items[0].corr = null; examen.items[0].run = ''; return pintar(); }
+    },
+    salir() { examen = null; }
+  });
+  PX.arrancar();
+})();
+</script>
+<!-- ProAMP · modo práctica: fin -->
 </body>
 </html>

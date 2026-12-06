@@ -228,3 +228,52 @@ body.claro #concep-simbolo .chispa { fill: #A34A2B; }
 /* ---------- créditos ---------- */
 .aviso + .creditos { margin-top: 8px; }
 .creditos a { color: inherit; text-underline-offset: 3px; }
+
+/* ---------- apartado Ejercicios (2026-12-06) ---------- */
+#app .selector { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 600px; }
+#app .selector .sel { min-width: 0; padding: 0 8px; white-space: nowrap; }
+#app .selector .pildora { width: calc((100% - 10px) / 4); }
+#app .ficha-secs { grid-template-columns: repeat(4, 1fr); }
+#app .pa-cifras { grid-template-columns: repeat(4, 88px); }
+.ej-barra { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; margin: 0 0 20px; }
+.ej-buscar { flex: 1 1 260px; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px; border: .8px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-2); }
+.ej-buscar:focus-within { border-color: var(--text); box-shadow: 0 0 0 1px var(--text); }
+#app .ej-buscar input:focus, #app .ej-buscar input:focus-visible { outline: none; }
+.ej-buscar svg { width: 18px; height: 18px; flex: none; }
+.ej-buscar input::-webkit-search-cancel-button { filter: grayscale(1); opacity: .6; }
+.ej-buscar input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--text); font: 400 15px var(--f-ui); }
+.ej-cuenta { font: 400 13px var(--f-mono); color: var(--text-2); }
+.ej-unidad { margin: 0 0 26px; }
+.ej-cab { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin: 0 0 10px; }
+.ej-u { padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--acento) 16%, var(--bg)); color: color-mix(in srgb, var(--acento) 70%, var(--text)); font: 400 12px var(--f-mono); }
+.ej-cab h3 { flex: 1 1 auto; min-width: 0; margin: 0; font: 400 18px/1.25 var(--f-titulo); letter-spacing: -.01em; color: var(--text); }
+.ej-paso { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font: 400 13px var(--f-ui); color: color-mix(in srgb, var(--acento) 70%, var(--text)); text-decoration: none; transition: background 200ms ease; }
+.ej-paso svg { width: 15px; height: 15px; }
+.ej-paso:hover { background: color-mix(in srgb, var(--acento) 12%, transparent); }
+.ej-grupo { margin-top: 8px; border: .8px solid var(--border); border-radius: 20px; background: var(--surface); overflow: hidden; }
+.ej-grupo summary { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 18px; cursor: pointer; list-style: none; font: 500 15px var(--f-ui); color: var(--text); }
+.ej-grupo summary::-webkit-details-marker { display: none; }
+.ej-grupo summary::after { content: ''; flex: none; width: 7px; height: 7px; margin: -3px 2px 0; border-right: 1.5px solid var(--text-2); border-bottom: 1.5px solid var(--text-2); transform: rotate(45deg); transition: transform 200ms ease; }
+.ej-grupo[open] summary::after { margin-top: 3px; transform: rotate(-135deg); }
+.ej-grupo summary:hover { background: color-mix(in srgb, var(--text) 3%, transparent); }
+.ej-g { flex: 1 1 auto; min-width: 0; }
+.ej-n { font: 400 13px var(--f-mono); color: var(--text-2); }
+.ej-lista { list-style: none; margin: 0; padding: 6px 8px 8px; border-top: .8px solid var(--linea-suave); }
+.ej-lista a { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 10px; color: var(--text); text-decoration: none; }
+.ej-lista a:hover { background: var(--surface-2); }
+.ej-t { flex: 1 1 auto; min-width: 0; font: 400 14px/1.45 var(--f-texto); }
+.ej-tema { flex: none; max-width: 40%; font: 400 12px var(--f-mono); color: var(--text-2); text-align: right; }
+.ej-ir { flex: none; display: inline-flex; color: var(--text-3); }
+.ej-ir svg { width: 16px; height: 16px; }
+.ej-lista a:hover .ej-ir { color: var(--text); }
+.ej-nada { margin: 4px 0 0; color: var(--text-2); }
+@media (max-width: 640px) {
+  .ej-lista a { flex-wrap: wrap; gap: 4px 10px; }
+  .ej-t { flex-basis: calc(100% - 30px); }
+  .ej-tema { order: 3; max-width: none; text-align: left; }
+  #app .selector .sel svg { display: none; }
+}
+@media (max-width: 600px) {
+  #app .selector .sel { padding: 0 4px; font-size: 13px; }
+  #app .selector .sel .cuenta { display: none; }
+}
