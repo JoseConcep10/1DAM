@@ -485,16 +485,16 @@ window.TUTOR = {
         hint: 'Piensa en el orden: primero lo escribe una persona, luego se traduce y al final se une con las librerías.',
         items: [
           ['Lo escribe el programador', 'Es el texto del programa en el lenguaje elegido.'],
-          ['Todavía no se puede ejecutar', 'Hay que traducirlo antes.'],
+          ['Hay que traducirlo para poder usarlo', 'Todavía no se puede ejecutar: primero pasa por el compilador.'],
           ['Sale de traducir el fuente', 'El compilador lo produce a partir del código fuente.'],
           ['Ya es código máquina, pero falta enlazarlo', 'Le faltan las librerías para poder ejecutarse.'],
           ['Es el objeto unido a las librerías', 'Es lo que hace el enlazador en la última fase.'],
-          ['Normalmente es un binario de ceros y unos', 'Es lo que ejecuta el ordenador.']
+          ['Ya lo puede ejecutar el ordenador', 'Es el objeto enlazado; normalmente, un binario de ceros y unos.']
         ],
         zones: [
-          { id: 'fu', label: 'Código fuente', expect: ['Lo escribe el programador', 'Todavía no se puede ejecutar'] },
+          { id: 'fu', label: 'Código fuente', expect: ['Lo escribe el programador', 'Hay que traducirlo para poder usarlo'] },
           { id: 'ob', label: 'Código objeto', expect: ['Sale de traducir el fuente', 'Ya es código máquina, pero falta enlazarlo'] },
-          { id: 'ej', label: 'Código ejecutable', expect: ['Es el objeto unido a las librerías', 'Normalmente es un binario de ceros y unos'] }
+          { id: 'ej', label: 'Código ejecutable', expect: ['Es el objeto unido a las librerías', 'Ya lo puede ejecutar el ordenador'] }
         ],
         recap: ['Fuente → (traducción) → objeto → (enlazado) → ejecutable.', 'Si el ejecutable no es código máquina y llama a otros sistemas, es un **script**.']
       }

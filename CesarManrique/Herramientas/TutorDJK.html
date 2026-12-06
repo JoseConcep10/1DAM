@@ -666,7 +666,7 @@ window.TUTOR = {
       {
         t: 'Cada revolución', task: 'Elige a qué revolución pertenece cada tecnología.',
         how: '<b>1.0</b>: máquina de vapor y telar mecánico. <b>2.0</b>: electricidad y cadena de montaje. <b>3.0</b>: electrónica, tecnologías de la información, robótica y PLC. <b>4.0</b>: IoT, big data, nube, impresión 3D, simulación, sistemas ciberfísicos, mantenimiento predictivo, ciberseguridad y robots colaborativos.',
-        hint: 'Los robots de la 3.0 son los industriales; los colaborativos son de la 4.0.',
+        hint: 'La robótica llega en la 3.0, pero los robots colaborativos son de la 4.0.',
         tokens: [['Revolución', ['Industria 1.0', 'Industria 2.0', 'Industria 3.0', 'Industria 4.0']]],
         slots: [
           { id: 'a', group: 'Revolución', txt: 'Máquina de vapor', expect: 'Industria 1.0', why: 'La primera revolución.' },
@@ -678,7 +678,7 @@ window.TUTOR = {
             bad: { 'Industria 4.0': 'Los PLC llegan con la electrónica, en la 3.0.' } },
           { id: 'g', group: 'Revolución', txt: 'Sistemas ciberfísicos (CPS)', expect: 'Industria 4.0', why: 'Son la base de las fábricas inteligentes.' },
           { id: 'h', group: 'Revolución', txt: 'Robots colaborativos', expect: 'Industria 4.0', why: 'Los cobots son de la 4.0.',
-            bad: { 'Industria 3.0': 'La robótica industrial es de la 3.0, pero los robots colaborativos son de la 4.0.' } },
+            bad: { 'Industria 3.0': 'La robótica llega en la 3.0, pero los robots colaborativos son de la 4.0.' } },
           { id: 'i', group: 'Revolución', txt: 'Mantenimiento predictivo', expect: 'Industria 4.0', why: 'Necesita sensores y datos: 4.0.' }
         ]
       },
@@ -733,7 +733,7 @@ window.TUTOR = {
         tokens: [['THD', ['Gemelo digital', 'Fabricación aditiva', 'Realidad aumentada', 'Realidad virtual', 'Nube', 'Cobot', 'IIoT', 'Big Data e IA', 'Ciberseguridad']]],
         slots: [
           { id: 'a', group: 'THD', txt: 'Antes de cambiar una línea de montaje, pruebas el cambio en una copia virtual que recibe datos de los sensores.', expect: 'Gemelo digital', why: 'Simula antes de tocar lo real.' },
-          { id: 'b', group: 'THD', txt: 'Imprimes una pieza de recambio a demanda, sin moldes y con poco desperdicio.', expect: 'Fabricación aditiva', why: 'Es la impresión 3D.' },
+          { id: 'b', group: 'THD', txt: 'Imprimes una pieza de recambio a demanda, personalizada y con poco desperdicio.', expect: 'Fabricación aditiva', why: 'Es la impresión 3D.' },
           { id: 'c', group: 'THD', txt: 'El técnico ve el esquema de cableado proyectado sobre la pieza real.', expect: 'Realidad aumentada', why: 'Información digital encima del mundo real.',
             bad: { 'Realidad virtual': 'El técnico sigue viendo la pieza real con información encima: es realidad aumentada. La virtual le aislaría.' } },
           { id: 'd', group: 'THD', txt: 'Un piloto practica en un simulador que le aísla del mundo real.', expect: 'Realidad virtual', why: 'Entorno 100 % digital.',
@@ -1041,7 +1041,7 @@ window.TUTOR = {
         how: 'Lo correcto: <b>avisar</b> al organismo nacional de ciberseguridad, <b>pedir ayuda experta</b>, ampliar plazos y mantener la atención presencial, y <b>recuperar los servicios poco a poco</b> tras comprobar que la amenaza está controlada. <b>Pagar no garantiza</b> recuperar los datos ni que no vuelvan a atacar.',
         hint: 'Hay tres incorrectas. Una es pagar.',
         items: [
-          ['Avisar al organismo nacional de ciberseguridad', 'Es lo primero que hay que hacer.'],
+          ['Avisar al organismo nacional de ciberseguridad', 'Es lo correcto: hay que avisar del ataque.'],
           ['Pedir ayuda experta', 'Lo correcto.'],
           ['Mantener la atención presencial', 'Para que los ciudadanos sigan atendidos.'],
           ['Ampliar los plazos de los trámites', 'Para no perjudicar a nadie mientras no funciona.'],

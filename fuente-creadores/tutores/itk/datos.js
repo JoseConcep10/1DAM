@@ -245,7 +245,7 @@ window.TUTOR = {
           c: { ok: ['Combatir los riesgos en su origen'], que: 'el principio 3' },
           d: { ok: ['Adaptar el trabajo a la persona'], que: 'el principio 4' },
           e: { ok: ['Tener en cuenta la evolución de la técnica'], que: 'el principio 5' },
-          f: { ok: ['Sustituir lo peligroso por lo que lo sea menos'], que: 'el principio 6' },
+          f: { ok: ['Sustituir lo peligroso por lo que tenga poco o ningún peligro'], que: 'el principio 6' },
           g: { ok: ['Planificar la prevención'], que: 'el principio 7' },
           h: { ok: ['Anteponer la protección colectiva a la individual'], que: 'el principio 8' },
           i: { ok: ['Dar instrucciones a los trabajadores'], que: 'el principio 9' }
@@ -313,7 +313,7 @@ window.TUTOR = {
           ['Temperatura y humedad', 'Agente físico.'],
           ['Radiaciones', 'Agente físico, ionizantes o no.'],
           ['Sustancias inflamables o tóxicas', 'Sustancias peligrosas: agente químico.'],
-          ['Polvo y gases', 'Agente químico.'],
+          ['Sustancias cancerígenas', 'También son sustancias peligrosas: agente químico.'],
           ['Agentes con VLA', 'Los contaminantes químicos tienen valor límite ambiental.'],
           ['Hongos', 'Agente biológico.'],
           ['Gusanos (parásitos)', 'Agente biológico.'],
@@ -321,10 +321,10 @@ window.TUTOR = {
         ],
         zones: [
           { id: 'fis', label: 'Físicos', expect: ['Ruido', 'Iluminación', 'Temperatura y humedad', 'Radiaciones'] },
-          { id: 'qui', label: 'Químicos', expect: ['Sustancias inflamables o tóxicas', 'Polvo y gases', 'Agentes con VLA'] },
+          { id: 'qui', label: 'Químicos', expect: ['Sustancias inflamables o tóxicas', 'Sustancias cancerígenas', 'Agentes con VLA'] },
           { id: 'bio', label: 'Biológicos', expect: ['Hongos', 'Gusanos (parásitos)', 'Contagio por la sangre (vía parenteral)'] }
         ],
-        recap: ['Físicos: ruido, vibraciones, radiaciones, temperatura, humedad, iluminación. Químicos: sustancias peligrosas, polvo, gases. Biológicos: virus, bacterias, hongos, parásitos, sangre.']
+        recap: ['Físicos: ruido, vibraciones, radiaciones, temperatura, humedad, iluminación. Químicos: sustancias peligrosas y agentes con VLA. Biológicos: virus, bacterias, hongos, parásitos, sangre.']
       },
       {
         t: 'Radiaciones', task: 'Elige si cada radiación es ionizante o no.',
@@ -431,10 +431,10 @@ window.TUTOR = {
         recap: ['Caída → condiciones de seguridad → seguridad en el trabajo → barandillas y redes → arnés.']
       },
       {
-        t: 'Caso 3: polvo y gases', task: 'Completa la cadena para un taller con polvo y gases en el aire.', lang: 'text', prose: true,
-        how: 'El polvo y los gases son agentes químicos (medioambientales): <b>higiene industrial</b>. Protección colectiva contra los riesgos ambientales: <b>ventiladores y extractores</b>. EPI de las vías respiratorias: <b>mascarilla</b>.',
+        t: 'Caso 3: sustancia tóxica', task: 'Completa la cadena para un taller con una sustancia tóxica en el aire.', lang: 'text', prose: true,
+        how: 'Las sustancias tóxicas son agentes químicos (medioambientales): <b>higiene industrial</b>. Protección colectiva contra los riesgos ambientales: <b>ventiladores y extractores</b>. EPI de las vías respiratorias: <b>mascarilla</b>.',
         hint: 'Lo colectivo saca el aire sucio; el EPI filtra el que respiras.',
-        code: 'Riesgo: polvo y gases en el aire\nTipo de factor: ⟦f⟧\nTécnica de prevención: ⟦t⟧\nProtección colectiva (primero): ⟦c⟧\nEPI (complemento): ⟦e⟧',
+        code: 'Riesgo: una sustancia tóxica en el aire\nTipo de factor: ⟦f⟧\nTécnica de prevención: ⟦t⟧\nProtección colectiva (primero): ⟦c⟧\nEPI (complemento): ⟦e⟧',
         holes: {
           f: { ok: ['Medioambiental (agente químico)'], que: 'el tipo de factor' },
           t: { ok: ['Higiene industrial'], que: 'la técnica' },
@@ -442,7 +442,7 @@ window.TUTOR = {
           e: { ok: ['Mascarilla'], que: 'el EPI', bad: { 'Ventiladores y extractores': 'Protegen a todos: son colectivos.' } }
         },
         extra: [['Medioambiental (agente biológico)', 'Biológicos son virus, bacterias y hongos.'], ['Ergonomía', 'Adapta el puesto a la persona; no mide contaminantes.'], ['Guantes', 'Protegen las manos, no las vías respiratorias.']],
-        recap: ['Polvo y gases → medioambiental químico → higiene industrial → ventiladores y extractores → mascarilla.']
+        recap: ['Sustancia tóxica en el aire → medioambiental químico → higiene industrial → ventiladores y extractores → mascarilla.']
       },
       {
         t: 'Los EPI', task: 'Pon cada obligación en su columna.', layout: 'dos',
@@ -467,7 +467,7 @@ window.TUTOR = {
     final: { repaso: [
       'Prevención: sobre la causa. Protección: sobre el trabajador.',
       'La protección colectiva va antes que la individual; los EPI son un complemento, con marca CE.',
-      'Ruido: insonorización y tapones. Caídas: barandillas y arnés. Polvo y gases: extractores y mascarilla.',
+      'Ruido: insonorización y tapones. Caídas: barandillas y arnés. Sustancia tóxica en el aire: extractores y mascarilla.',
       'Seguridad contra accidentes, higiene contra contaminantes, ergonomía adapta el puesto.'
     ] }
   },
