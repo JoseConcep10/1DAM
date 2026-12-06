@@ -649,7 +649,7 @@ FIN PROGRAMA.`,
   steps: [
     {
       t: 'Lectura adelantada', task: 'Coloca las lecturas, la condición y el arranque del mayor y del menor.', lang: 'pseudo',
-      how: '<b>Patrón del centinela:</b> se lee un número <b>antes</b> del bucle y otro <b>al final</b> de cada vuelta. Así, cuando llega el -1, la condición lo para antes de procesarlo. El mayor y el menor empiezan con el <b>primer número leído</b>: si empezaran en 0, fallarían con datos todos negativos o todos positivos.',
+      how: '<b>Patrón del centinela:</b> se lee un número <b>antes</b> del bucle y otro <b>al final</b> de cada vuelta. Así, cuando llega el -1, la condición lo para antes de procesarlo. El mayor y el menor empiezan con el <b>primer número leído</b>: si empezaran en 0, el mayor fallaría con datos todos negativos y el menor con datos todos positivos.',
       hint: 'Hay dos piezas iguales: «LEER número» va en dos sitios.',
       code: `PROGRAMA ParidadYSigno
 ENTORNO: número, mayor, menor: entero
@@ -780,7 +780,7 @@ FIN PROGRAMA.`,
   steps: [
     {
       t: 'El switch', task: 'Monta el switch que elige la figura.', lang: 'java',
-      how: 'Con un <b>switch</b> sobre el enum, cada <code>case</code> lleva el nombre de la constante <b>sin</b> el nombre del enum (<code>case CUADRADO:</code>) y sin comillas: no es un texto. Cada caso acaba con <code>break</code>.',
+      how: 'Con un <b>switch</b> sobre el enum, cada <code>case</code> lleva solo el nombre de la constante (<code>case CUADRADO:</code>) y <b>sin comillas</b>: no es un texto. Cada caso acaba con <code>break</code>.',
       hint: 'Lo que decide la figura es el parámetro forma, no n.',
       code: `public static void pintarValores(Forma forma, int n) {
     ⟦sw⟧ {
@@ -880,7 +880,7 @@ FIN PROGRAMA.`,
 }`,
     salH: 'pintarValores(Forma.CUADRADO, 4) y pintarValores(Forma.TRIANGULO, 4)',
     sal: '****\n*  *\n*  *\n****\n*\n**\n***\n****',
-    repaso: ['Figuras = dos bucles anidados: filas fuera, columnas dentro. Solo cambia el límite del de dentro y lo que se imprime.', 'print dentro de la fila y println() al acabarla.', 'En el switch de un enum: case CUADRADO, sin comillas ni nombre del enum, y break al final de cada caso.']
+    repaso: ['Figuras = dos bucles anidados: filas fuera, columnas dentro. Solo cambia el límite del de dentro y lo que se imprime.', 'print dentro de la fila y println() al acabarla.', 'En el switch de un enum: case CUADRADO, solo el nombre de la constante y sin comillas, y break al final de cada caso.']
   }
 },
 {
@@ -1093,7 +1093,7 @@ FIN PROGRAMA.`,
       slots: [
         { id: 'p', txt: 'Palabras', group: 'Valor', expect: '4', why: 'anita, lava, la, tina.' },
         { id: 'v', txt: 'Vocales', group: 'Valor', expect: '8', why: 'a-i-a, a-a, a, i-a: 8.', bad: { '7': 'Cuenta otra vez: anita (3), lava (2), la (1), tina (2) = 8.' } },
-        { id: 'a', txt: 'La frase alternando', group: 'Frase', expect: 'aNiTa LaVa La TiNa', why: 'El interruptor solo cambia con las letras: tras cada espacio sigue la alternancia donde iba.', bad: { 'aNiTa lAvA lA tInA': 'Eso sale si cuentas también los espacios (i % 2). Este código solo cambia el interruptor con las letras.', 'AnItA lAvA lA tInA': 'mayuscula empieza en false: la primera letra va en minúscula.' } },
+        { id: 'a', txt: 'La frase alternando', group: 'Frase', expect: 'aNiTa LaVa La TiNa', why: 'El interruptor solo cambia con las letras: tras cada espacio sigue la alternancia donde iba.', bad: { 'aNiTa lAvA lA tInA': 'Eso sale si la alternancia empieza de nuevo en cada palabra. Este código la sigue de una palabra a la siguiente: el interruptor solo cambia con las letras y el espacio no gasta turno.', 'AnItA lAvA lA tInA': 'mayuscula empieza en false: la primera letra va en minúscula.' } },
         { id: 'z', txt: '¿Palíndromo?', group: 'Valor', expect: 'Es palindromo', why: 'Sin espacios queda «anitalavalatina», que se lee igual al revés.', bad: { 'No es palindromo': 'Quitados los espacios, «anitalavalatina» se lee igual en los dos sentidos.' } }
       ]
     }
@@ -1271,7 +1271,7 @@ FIN PROGRAMA.`,
 }`,
     salH: 'Con A, m y 7 (sin los mensajes de pedir)',
     sal: 'Es vocal\nEs consonante\nNo es una letra',
-    repaso: ['Qué hace: pide 3 caracteres y dice si cada uno es vocal minúscula o, si no, «consonante».', 'Error de lógica: números, símbolos y vocales en mayúscula salen «Es consonante». Arreglo: toLowerCase antes del switch e isLetter en el default.', 'Error de uso: no muestra ningún mensaje antes de leer.']
+    repaso: ['Qué hace: pide 3 palabras (con next()), se queda solo con la primera letra de cada una y dice si es vocal minúscula o, si no, «consonante».', 'Error de lógica: números, símbolos y vocales en mayúscula salen «Es consonante». Arreglo: toLowerCase antes del switch e isLetter en el default.', 'Error de uso: no muestra ningún mensaje antes de leer.']
   }
 },
 /* =====================================================================

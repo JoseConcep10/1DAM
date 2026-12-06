@@ -447,7 +447,7 @@ window.TUTOR = {
           ['Copyleft es lo mismo que dominio público', 'En dominio público no hay derechos patrimoniales; el copyleft usa los derechos de autor.'],
           ['Copyleft significa que no se puede vender', 'La GPL y CC BY-SA permiten vender.'],
           ['Freeware es lo mismo que software libre', 'Freeware habla del precio: es gratis, pero normalmente propietario.'],
-          ['Si un programa es gratis, puedes modificarlo', 'Depende de la licencia. Chrome es gratis y no se puede estudiar ni modificar.']
+          ['Si un programa es gratis, puedes modificarlo', 'Gratis no quiere decir que se pueda modificar. Chrome es gratis y no se puede estudiar ni modificar.']
         ],
         zones: [
           { id: 'v', label: 'Verdadero', cls: 'si', expect: ['Libre no es lo mismo que gratis: puede ser de pago', 'La libertad 1 y la 3 necesitan el código fuente', 'Copyleft obliga a que los derivados sigan siendo libres', 'La GPL permite vender el programa', 'Open source se centra en el desarrollo colaborativo y la calidad'] },
@@ -504,7 +504,7 @@ window.TUTOR = {
         slots: [
           { id: 'a', group: 'Tipo', txt: 'Windows o Photoshop.', expect: 'Propietario', why: 'La licencia de usuario final (EULA) restringe lo que puedes hacer.' },
           { id: 'b', group: 'Tipo', txt: 'Google Chrome: gratis, pero no lo puedes estudiar ni modificar.', expect: 'Freeware', why: 'Freeware habla del precio, no de la licencia.',
-            bad: { 'Software libre': 'Gratis no es lo mismo que libre. Chrome es freeware: gratis, pero propietario.' } },
+            bad: { 'Software libre': 'Gratis no es lo mismo que libre. Chrome es freeware: gratis, pero propietario.', 'Propietario': 'Es verdad que su licencia es propietaria, pero la pista es que es gratis. Ese tipo se llama freeware.' } },
           { id: 'c', group: 'Tipo', txt: 'WinRAR: lo pruebas gratis un tiempo y luego se paga.', expect: 'Shareware', why: 'Prueba gratis y después pago.' },
           { id: 'd', group: 'Tipo', txt: 'CC0 o Unlicense.', expect: 'Dominio público', why: 'El autor renuncia a sus derechos patrimoniales.' },
           { id: 'e', group: 'Tipo', txt: 'Linux o Firefox.', expect: 'Software libre', why: 'Respetan las 4 libertades (y son también open source).' }
@@ -777,7 +777,7 @@ window.TUTOR = {
     steps: [
       {
         t: 'Las partes, en orden', task: 'Mira el correo del enunciado y ordena sus partes.', lang: 'text', prose: true,
-        how: '1. <b>Asunto</b> claro, breve y concreto. 2. <b>Saludo</b> según la formalidad. 3. <b>Cuerpo</b>: el motivo al principio y los detalles en párrafos cortos o viñetas (qué pasa, qué impacto tiene, qué propones). 4. <b>Mención del adjunto</b>. 5. <b>Llamada a la acción</b>: qué esperas que haga. 6. <b>Despedida</b>. 7. <b>Firma</b> completa.',
+        how: '1. <b>Asunto</b> claro, breve y concreto. 2. <b>Saludo</b> según la formalidad. 3. <b>Cuerpo</b>: el motivo al principio y los detalles en párrafos cortos o viñetas (qué pasa, qué impacto tiene, qué propones). 4. <b>Mención del adjunto</b> (en el resumen va dentro del cuerpo, pero aquí la separamos). 5. <b>Llamada a la acción</b>: qué esperas que haga. 6. <b>Despedida</b>. 7. <b>Firma</b> completa.',
         hint: 'La llamada a la acción es la pregunta que le haces al cliente.',
         code: '1. ⟦p1⟧ → Incidencia en el acceso a la tienda online – 01/12\n2. ⟦p2⟧ → Estimada Sra. García:\n3. ⟦p3⟧ → Le escribo para informarle… Causa, impacto y propuesta.\n4. ⟦p4⟧ → Le adjunto el informe técnico de la incidencia.\n5. ⟦p5⟧ → ¿Podría confirmarnos antes del viernes…?\n6. ⟦p6⟧ → Atentamente,\n7. ⟦p7⟧ → Nombre, cargo, centro y contacto',
         holes: {
@@ -930,9 +930,10 @@ window.TUTOR = {
           { id: 'b', group: 'Gráfico', txt: 'Comparar cuántas incidencias tiene cada departamento.', expect: 'Barras', why: 'Comparar categorías.' },
           { id: 'c', group: 'Gráfico', txt: 'Qué porcentaje del presupuesto va a cada partida.', expect: 'Circular', why: 'Porcentajes de un total.' },
           { id: 'd', group: 'Gráfico', txt: 'Si hay relación entre horas de estudio y nota.', expect: 'Dispersión', why: 'Relación entre dos valores.' },
-          { id: 'e', group: 'Rol', txt: 'Compartes un documento por enlace para que lo lean, sin tocarlo.', expect: 'Lector', why: '«Cualquier persona con el enlace» y rol Lector.' },
+          { id: 'e', group: 'Rol', txt: 'Compartes un documento por enlace para que lo lean, sin tocarlo.', expect: 'Lector', why: '«Cualquier persona con el enlace» y rol Lector.',
+            bad: { 'Comentarista': 'Comentarista también deja comentar. Si solo tienen que leer, basta Lector.', 'Editor': 'Editor podría cambiar el documento. Si solo tienen que leer, basta Lector.' } },
           { id: 'f', group: 'Rol', txt: 'Quieres que tu profesora lo vea y te deje comentarios.', expect: 'Comentarista', why: 'Ve y comenta, pero no cambia el texto.',
-            bad: { 'Editor': 'Con Editor podría cambiar el texto. Para ver y comentar basta Comentarista.' } }
+            bad: { 'Editor': 'Con Editor podría cambiar el texto. Para ver y comentar basta Comentarista.', 'Lector': 'Lector solo ve. Para que además comente hace falta Comentarista.' } }
         ]
       }
     ],

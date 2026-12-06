@@ -1054,7 +1054,7 @@ const LS = 'concep.repasoExamenes.tema';
 // Siempre se abre en claro; el botón cambia el tema solo mientras la página está abierta
 const leerTema = () => 'light';
 // Versión de esta publicación (la pone build.js): los creadores se piden con ella y la caché sirve hasta la siguiente
-const VERSION = '202612061647';
+const VERSION = '202612062131';
 // Pantalla táctil sin ratón: el carrusel no gira solo
 const tactil = () => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 const guardarTema = t => { try { localStorage.setItem(LS, t); } catch (e) { /* sin almacenamiento: no pasa nada */ } };
@@ -1618,7 +1618,7 @@ function vistaAsignatura(a, secId) {
   const porDefecto = Math.max(0, SECCIONES.findIndex(s => d[s.id].length));
   if (idx < 0) idx = porDefecto;
   const TIPO = { creador: 'Creador de examen', real: 'Examen real', repaso: 'Resumen en PDF', ayuda: 'Ayuda interactiva' };
-  const etiquetas = t => t ? '<ul class="ex-tags">' + t.split(/,\s*/).filter(Boolean).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
+  const etiquetas = t => t ? '<ul class="ex-tags">' + t.split(/,(?!\d)\s*/).filter(Boolean).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
   const tarjeta = (x, s) => {
     const propio = x.tipo === 'real' || x.tipo === 'ayuda';   // tienen título y nota propios
     const pr = x.tipo === 'creador' ? progreso(x.e) : null;

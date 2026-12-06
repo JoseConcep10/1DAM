@@ -489,7 +489,7 @@ window.TUTOR = {
   steps: [
     {
       t: 'Cuántas veces', kind: 'slots', task: 'Di cuántas veces puede aparecer cada elemento según la DTD.',
-      how: 'Detrás de cada hijo puede ir un <b>cuantificador</b>: sin nada, exactamente una vez; <code>?</code>, cero o una; <code>+</code>, una o más; <code>*</code>, cero o más. La <b>coma</b> obliga a que estén todos y en ese orden.',
+      how: 'Detrás de cada hijo puede ir un <b>cuantificador</b>: sin nada, exactamente una vez; <code>?</code>, cero o una; <code>+</code>, una o más; <code>*</code>, cero o más. La <b>coma</b> obliga a ese orden y a que estén todos los que no llevan ? ni *.',
       hint: '? es «a lo mejor», + es «al menos uno» y * es «los que sean, también ninguno».',
       tokens: [['Veces', ['exactamente una', 'cero o una', 'una o más', 'cero o más']]],
       slots: [
@@ -605,7 +605,7 @@ window.TUTOR = {
     repaso: [
       'Cuenta en todo el XML, no solo en el primer elemento: el segundo grupo es el que decide el * y el #IMPLIED.',
       'Siempre uno → nada; a veces falta → ?; varios sin faltar → +; varios o ninguno → *.',
-      '(#PCDATA) con paréntesis para texto; EMPTY sin paréntesis para vacío; CDATA solo en atributos.'
+      '(#PCDATA) con paréntesis para texto; EMPTY sin paréntesis para vacío; en la DTD, CDATA solo es un tipo de atributo.'
     ]
   }
 },
@@ -825,7 +825,7 @@ window.TUTOR = {
   steps: [
     {
       t: 'Una ruta', task: 'Los nombres de todos los pacientes.', lang: 'xpath', run: 'xpath', xml: 'hospital',
-      how: '<code>/</code> al principio empieza en la raíz del documento y va paso a paso: <code>/hospital/pacientes/paciente</code>. <code>//</code> busca a cualquier profundidad: <code>//paciente</code> encuentra todos los paciente estén donde estén.',
+      how: '<code>/</code> al principio empieza en la raíz del documento y va paso a paso: <code>/hospital/pacientes/paciente</code>. <code>//</code> busca a cualquier profundidad: <code>//paciente</code> encuentra todos los elementos paciente, estén donde estén.',
       hint: 'El raíz es hospital, no paciente.',
       code: `${H('r')}/nombre`,
       holes: {
@@ -847,7 +847,7 @@ window.TUTOR = {
     },
     {
       t: 'Una condición', task: 'Los pacientes de más de 40 años.', lang: 'xpath', run: 'xpath', xml: 'hospital',
-      how: 'Una condición va entre <b>corchetes</b> detrás del paso al que se aplica: <code>//paciente[edad&gt;40]</code> son los paciente cuyo hijo edad vale más de 40.',
+      how: 'Una condición va entre <b>corchetes</b> detrás del paso al que se aplica: <code>//paciente[edad&gt;40]</code> son los elementos paciente cuyo hijo edad vale más de 40.',
       hint: '«Más de 40» no incluye el 40.',
       code: `//paciente[${H('c')}]`,
       holes: {
@@ -1054,7 +1054,7 @@ window.TUTOR = {
   t: 'Completa la hoja de pendientes', sub: 'value-of, for-each con filtro, sort numérico y choose',
   enun: [
     'Completa la hoja XSLT para que saque una tabla con los pacientes pendientes, de más edad a menos, con nombre, edad, tipo y prioridad: «Prioridad por edad» si tienen 65 años o más y «Seguimiento» si no. Arriba, el número de pendientes.',
-    'Es el ejercicio 3 del examen: una hoja con cinco huecos (0,4 cada uno). La hoja se ejecuta con hospital.xml y con otro hospital que no ves.'],
+    'Es el ejercicio 3 del examen: una hoja con huecos (en el examen son cinco, de 0,4 cada uno; aquí practicas los más típicos). La hoja se ejecuta con hospital.xml y con otro hospital que no ves.'],
   steps: [
     {
       t: 'Qué se recorre', task: 'Completa el número de pendientes, el for-each y la columna del tipo.', lang: 'xml', run: 'xslt', xml: 'hospital',
@@ -1064,7 +1064,7 @@ window.TUTOR = {
       holes: {
         cnt: { ok: ["count(//paciente[estado='pendiente'])"], que: 'el número de pendientes', why: 'count() con el mismo filtro que la tabla.',
           bad: { 'count(//paciente)': 'Así cuenta todos los pacientes, no solo los pendientes.', "//paciente[estado='pendiente']": 'value-of de una lista de nodos escribe solo el texto del primero, no cuántos hay.' } },
-        sel: { ok: ["//paciente[estado='pendiente']", "/hospital/pacientes/paciente[estado='pendiente']"], que: 'lo que recorre el for-each', why: 'Los paciente cuyo estado es pendiente. estado es un elemento: sin @.',
+        sel: { ok: ["//paciente[estado='pendiente']", "/hospital/pacientes/paciente[estado='pendiente']"], que: 'lo que recorre el for-each', why: 'Los elementos paciente cuyo estado es pendiente. estado es un elemento: sin @.',
           bad: { "//paciente[@estado='pendiente']": 'estado es un elemento, no un atributo: la tabla saldría vacía.', '//paciente': 'Sin filtro salen también los atendidos.' } },
         tipo: { ok: ['@tipo'], que: 'la columna del tipo', why: 'tipo es un atributo de paciente: @tipo.',
           bad: { 'tipo': 'Sin @ busca un elemento hijo tipo, que no existe: la celda sale vacía.' } }
@@ -1073,12 +1073,12 @@ window.TUTOR = {
     },
     {
       t: 'Orden y prioridad', task: 'Completa el orden por edad y la condición de la prioridad.', lang: 'xml', run: 'xslt', xml: 'hospital',
-      how: '<code>xsl:sort</code> va justo después de abrir el for-each. Con números hace falta <code>data-type="number"</code>: si no, se ordenan como texto y «9» va antes que «73». <code>order="descending"</code> es de mayor a menor. En <code>xsl:when test</code>, el &gt; se puede escribir tal cual o como <code>&amp;gt;</code>; el &lt; siempre como <code>&amp;lt;</code>.',
+      how: '<code>xsl:sort</code> va justo después de abrir el for-each. Con números hace falta <code>data-type="number"</code>: si no, se ordenan como texto, letra a letra, y «9» cuenta como mayor que «73». <code>order="descending"</code> es de mayor a menor. En <code>xsl:when test</code>, el &gt; se puede escribir tal cual o como <code>&amp;gt;</code>; el &lt; siempre como <code>&amp;lt;</code>.',
       hint: '«65 años o más» incluye el 65. En el otro hospital hay una paciente pendiente de 65.',
       code: HOJA_PEND("count(//paciente[estado='pendiente'])", "//paciente[estado='pendiente']", H('dt'), H('ord'), '@tipo', H('test')),
       holes: {
         dt: { ok: ['number'], que: 'el tipo de orden', why: 'Las edades son números: data-type="number".',
-          bad: { 'text': 'Como texto, «9» va antes que «67» porque se compara letra a letra.' } },
+          bad: { 'text': 'Como texto se compara letra a letra y «9» cuenta como mayor que «67»: el orden por edad saldría mal.' } },
         ord: { ok: ['descending'], que: 'el sentido del orden', why: 'De más edad a menos: descending.',
           bad: { 'ascending': 'ascending va de menos a más edad.' } },
         test: { ok: ['edad &gt;= 65', 'edad >= 65'], que: 'la condición de la prioridad', why: '65 o más: >=. El > se puede dejar tal cual o escribir &gt;.',

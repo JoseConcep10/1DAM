@@ -578,7 +578,7 @@ function vistaAsignatura(a, secId) {
   const porDefecto = Math.max(0, SECCIONES.findIndex(s => d[s.id].length));
   if (idx < 0) idx = porDefecto;
   const TIPO = { creador: 'Creador de examen', real: 'Examen real', repaso: 'Resumen en PDF', ayuda: 'Ayuda interactiva' };
-  const etiquetas = t => t ? '<ul class="ex-tags">' + t.split(/,\s*/).filter(Boolean).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
+  const etiquetas = t => t ? '<ul class="ex-tags">' + t.split(/,(?!\d)\s*/).filter(Boolean).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
   const tarjeta = (x, s) => {
     const propio = x.tipo === 'real' || x.tipo === 'ayuda';   // tienen título y nota propios
     const pr = x.tipo === 'creador' ? progreso(x.e) : null;

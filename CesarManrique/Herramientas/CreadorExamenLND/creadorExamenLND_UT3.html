@@ -559,7 +559,7 @@ const DATOS = [
         huecos: [
           { ok: ["count(//paciente[estado='pendiente'])"], explicacion: 'count() con el mismo filtro que la tabla, para que el número cuadre con las filas.' },
           { ok: ["//paciente[estado='pendiente']", "/hospital/pacientes/paciente[estado='pendiente']"], explicacion: 'El filtro va en el select del for-each, entre corchetes. estado es un elemento: sin @.' },
-          { ok: ['number'], explicacion: 'Las edades son números: sin data-type="number" se ordenan como texto y «9» sale antes que «73».' },
+          { ok: ['number'], explicacion: 'Las edades son números: sin data-type="number" se ordenan como texto, comparando carácter a carácter, y «9» cuenta como mayor que «73».' },
           { ok: ['@tipo'], explicacion: 'tipo es un atributo: con select="tipo" la celda sale vacía.' },
           { ok: ['edad &gt;= 65', 'edad >= 65'], explicacion: '65 o más es &gt;= 65. El > puede ir tal cual o como &gt;.' }
         ]
@@ -2012,7 +2012,8 @@ window.addEventListener('pagehide', guardarAlSalir);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guardarAlSalir(); });
 vistaInicio();
 
-</script><!-- ProAMP · modo práctica: inicio -->
+</script>
+<!-- ProAMP · modo práctica: inicio -->
 <style>
 /* ProAMP · modo práctica (lo añade inyectar.js) */
 .px-barra .in { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
