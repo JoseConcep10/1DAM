@@ -131,3 +131,28 @@ textarea.copia { border: .8px solid var(--border); border-radius: 14px; }
 .lockup .c-wordmark { order: 1; font-size: 21px !important; line-height: 1; color: var(--text); }
 .lockup svg { width: 11px !important; height: 32px !important; }
 .lockup .app { order: 2; font-family: var(--f-titulo); font-weight: 400; border-left-width: .8px; }
+
+/* ---------- En el visor del menú la portada del creador sale completa (Andrew, 2026-12-06) ----------
+   La versión compacta de José (?embed=1) ocultaba la descripción, las cifras y las reglas y dejaba
+   «Nuevo examen» casi vacía. Aquí solo se queda el título un poco más pequeño. Los creadores de
+   Programación (.home en vez de .page) llevan sus propias reglas más abajo. */
+.embed .page .hero { display: grid; padding: 8px 0 4px; }
+.embed .page .hero .eyebrow { display: inline-block; }
+.embed .page .hero p { display: block; font-size: 15px; line-height: 1.6; -webkit-line-clamp: none; overflow: visible; }
+.embed .page .hero h1 { font-size: clamp(28px, 3.4vw, 38px); margin: 10px 0 12px; max-width: 20ch; }
+.embed .page .hero-stats { display: flex; }
+.embed .page .grid2, .embed .page .hero + .grid2 { margin-top: 22px; }
+.embed .page .card .sub { display: block; }
+.embed .page .card .reglas { display: grid; }
+@media (min-width: 861px) { .embed .page .hero { grid-template-columns: 1fr auto; gap: 24px; align-items: end; } }
+/* Programación: su versión compacta sí tiene contenido, pero cortaba la descripción a una línea y
+   escondía las cifras, la explicación de «Nuevo examen» y las ayudas de los interruptores. */
+.embed .home .hero .c-eyebrow { display: block; }
+.embed .home .hero p { display: block; font-size: 15px; line-height: 1.6; overflow: visible; -webkit-line-clamp: none; line-clamp: none; }
+.embed .home .hero h1 { font-size: clamp(28px, 3.4vw, 38px); margin: 8px 0 10px; }
+.embed .home .hero-stats { display: flex; }
+.embed .home .card--accent > .sub { display: block; }
+.embed .home .modo-hint { display: block; }
+/* La rejilla de dos columnas de la versión compacta montaba «En el ordenador / En papel» encima del
+   número de preguntas: en el visor las opciones van en una sola columna, como fuera de él. */
+.embed .home .card--accent { display: block; }
