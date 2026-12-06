@@ -7,8 +7,9 @@
 //   creador: { ruta, nota }  → se abre dentro del menú; se llama «Creador de examen <unidades>»
 //   repasos: [{ ruta, nota }]    → PDF, se llaman «Resumen del examen <unidades>»; nota = extra opcional
 //   reales:  [{ ruta, titulo, nota }] → exámenes reales resueltos; salen en el apartado «Examen»
-//   ayudas:  [{ ruta, titulo, nota }] → herramientas de apoyo (TutorBD…); salen en el apartado «Ayuda»
-// En la página de cada asignatura hay tres apartados en un deslizador: Examen, Resumen y Ayuda.
+//   ayudas:  [{ ruta, titulo, nota, grupo }] → tutores paso a paso (TutorBD, TutorPRO…); salen en «Ayuda» y en «Ejercicios»
+//            (grupo, opcional: el tutor se abre en esa unidad)
+// En la página de cada asignatura hay cuatro apartados en un deslizador: Examen, Ejercicios, Resumen y Ayuda.
 // Para añadir un examen nuevo basta con añadir un objeto a «examenes» y volver a construir.
 const ASIGNATURAS = [
   {
@@ -33,11 +34,13 @@ const ASIGNATURAS = [
       { id: 'prl-ut1-2', titulo: 'Salud laboral y gestión de la prevención', unidades: 'UT1–UT2',
         descripcion: 'Cultura preventiva, trabajo y salud, riesgos laborales y gestión de la prevención. Examen de 30 preguntas: 28 tipo test y 2 de desarrollo.',
         creador: { ruta: '../CreadorExamenITK/creadorExamenITK_UT1-2.html', nota: '28 test + 2 desarrollo, el fallo resta 0,1' },
-        repasos: [{ ruta: '../../ItinerarioPersonal/UT1-2_PRL/Apuntes/UT1-2_T02_Resumen_y_preguntas_examen.pdf', nota: 'con preguntas de examen' }] },
+        repasos: [{ ruta: '../../ItinerarioPersonal/UT1-2_PRL/Apuntes/UT1-2_T02_Resumen_y_preguntas_examen.pdf', nota: 'con preguntas de examen' }],
+        ayudas: [{ ruta: '../TutorITK.html', titulo: 'TutorITK · aprende paso a paso', nota: 'Conceptos del art. 4, matriz de riesgos del INSHT, gestión de la prevención, delegados, derechos y obligaciones', grupo: 'ut12' }] },
       { id: 'prl-ut3-5', titulo: 'Factores de riesgo y primeros auxilios', unidades: 'UT3–UT5',
         descripcion: 'Riesgos por condiciones de trabajo, fuego y extintores, y primeros auxilios. Examen de 30 preguntas: 28 tipo test y 2 de desarrollo.',
         creador: { ruta: '../CreadorExamenITK/creadorExamenITK_UT3-5.html', nota: '28 test + 2 desarrollo, el fallo resta 0,1' },
-        repasos: [{ ruta: '../../ItinerarioPersonal/UT3-5_PRL/Apuntes/UT3-5_T02_Resumen_y_preguntas_examen.pdf', nota: 'con preguntas de examen' }] }
+        repasos: [{ ruta: '../../ItinerarioPersonal/UT3-5_PRL/Apuntes/UT3-5_T02_Resumen_y_preguntas_examen.pdf', nota: 'con preguntas de examen' }],
+        ayudas: [{ ruta: '../TutorITK.html', titulo: 'TutorITK · aprende paso a paso', nota: 'Factores de riesgo, prevención y protección, EPI, señales y fuego, y primeros auxilios (PAS)', grupo: 'ut35' }] }
     ]
   },
   {
@@ -46,11 +49,13 @@ const ASIGNATURAS = [
       { id: 'ut1-2', titulo: 'Desarrollo de software e IDE', unidades: 'UT1–UT2',
         descripcion: 'Examen tipo test de 10 preguntas sencillas: software, lenguajes, compilación, ciclo de vida, metodologías ágiles e IDE.',
         creador: { ruta: '../CreadorExamen/simulador.html', nota: '84 preguntas, 10 por examen, registro de fallos' },
-        repasos: [{ ruta: '../../EntornosDeDesarrollo/UT1/Apuntes/UT1_T03_Resumen_examen_UT1-UT2.pdf' }] },
+        repasos: [{ ruta: '../../EntornosDeDesarrollo/UT1/Apuntes/UT1_T03_Resumen_examen_UT1-UT2.pdf' }],
+        ayudas: [{ ruta: '../TutorETS.html', titulo: 'TutorETS · aprende paso a paso', nota: 'Compilar e interpretar, fases del compilador, cascada, tipos de software y lenguajes, IDE y cambios de base', grupo: 'ut12' }] },
       { id: 'ut4-5', titulo: 'Depurador, control de versiones y Scrum', unidades: 'UT3–UT4',
         descripcion: 'Examen tipo test de 10 preguntas de caso, como la demo de la profesora: 4 del depurador (breakpoints condicionales, Step Into/Over/Out, pila de llamadas, inspección), 3 de Git y GitHub y 3 de Scrum.',
         creador: { ruta: '../CreadorExamen/creadorExamen_UT4-5.html', nota: '57 casos + 110 de teoría, 10 por examen, registro de fallos' },
-        repasos: [{ ruta: '../../EntornosDeDesarrollo/UT4/Apuntes/UT4_T02_Resumen_examen_UT4-UT5.pdf', nota: 'con la demo resuelta' }] }
+        repasos: [{ ruta: '../../EntornosDeDesarrollo/UT4/Apuntes/UT4_T02_Resumen_examen_UT4-UT5.pdf', nota: 'con la demo resuelta' }],
+        ayudas: [{ ruta: '../TutorETS.html', titulo: 'TutorETS · aprende paso a paso', nota: 'Casos del depurador (breakpoints, pila, Step Into/Over/Out), Git (commits, ramas, remotos, conflictos) y Scrum (roles, sprint, tablero)', grupo: 'ut34' }] }
     ]
   },
   {
@@ -59,11 +64,13 @@ const ASIGNATURAS = [
       { id: 'ut1', titulo: 'Digitalización. Entornos IT y OT', unidades: 'UT1',
         descripcion: 'Qué es la digitalización, historia y tendencias, ventajas, las 8 formas de digitalizarse, tecnologías IT y OT (SCADA, PLC, sensores) y gemelos digitales. Examen de 15 preguntas: 12 tipo test y 3 de desarrollo.',
         creador: { ruta: '../CreadorExamenDJK/creadorExamenDJK_UT1.html', nota: '12 test + 3 desarrollo, el fallo no resta' },
-        repasos: [{ ruta: '../../Digitalización/UT1/Apuntes/UT1_T02_IT_OT_Resumen_y_preguntas_examen.pdf', nota: 'con las preguntas más probables' }] },
+        repasos: [{ ruta: '../../Digitalización/UT1/Apuntes/UT1_T02_IT_OT_Resumen_y_preguntas_examen.pdf', nota: 'con las preguntas más probables' }],
+        ayudas: [{ ruta: '../TutorDJK.html', titulo: 'TutorDJK · aprende paso a paso', nota: 'Qué es digitalizar, historia, ventajas y formas, IT y OT, PLC y SCADA, y gemelo digital', grupo: 'ut1' }] },
       { id: 'ut2', titulo: 'Tecnologías habilitadoras digitales', unidades: 'UT2',
         descripcion: 'THD: revoluciones industriales, las tecnologías principales y sus características, digitalizarse, sectores, medio ambiente e impacto en las empresas, más lo expuesto en clase sobre cada THD (RA y RV, nube, ciberseguridad, blockchain, Big Data e IA, robótica e IIoT, gemelos digitales). Examen de 15 preguntas: 12 tipo test y 3 de desarrollo.',
         creador: { ruta: '../CreadorExamenDJK/creadorExamenDJK_UT2.html', nota: '12 test + 3 desarrollo, el fallo no resta' },
-        repasos: [{ ruta: '../../Digitalización/UT2/Apuntes/UT2_T02_THD_Resumen_y_preguntas_examen.pdf', nota: 'con las preguntas más probables y anexo de los trabajos de clase' }] }
+        repasos: [{ ruta: '../../Digitalización/UT2/Apuntes/UT2_T02_THD_Resumen_y_preguntas_examen.pdf', nota: 'con las preguntas más probables y anexo de los trabajos de clase' }],
+        ayudas: [{ ruta: '../TutorDJK.html', titulo: 'TutorDJK · aprende paso a paso', nota: 'Revoluciones industriales, cada THD, características, impacto, nube, ciberseguridad, blockchain, Big Data e IA, robótica e IIoT', grupo: 'ut2' }] }
     ]
   },
   {
@@ -72,7 +79,8 @@ const ASIGNATURAS = [
       { id: 'ut2', titulo: 'Documentación y aplicaciones de propósito general', unidades: 'UT2',
         descripcion: 'Licencias (libre, copyleft, permisivas, propietario, Creative Commons, OEM y suscripción), software según el entorno (on-premise y SaaS, criterios, no-code), tipos de documentación y cómo hacer un informe, ofimática y Drive, WordPress, Markdown, correo (SMTP/IMAP, Para/CC/CCO), FTP y SFTP, búsqueda y utilidades. Examen de 25 preguntas: test, multiselección, enlazar y desarrollo.',
         creador: { ruta: '../CreadorExamenSSF/creadorExamenSSF_UT2.html', nota: '25 preguntas: 15 test, 4 multiselección, 4 enlazar y 2 desarrollo. El test no resta fallos' },
-        repasos: [{ ruta: '../../SistemasInformáticos/UT2/Apuntes/UT2_Resumen_y_preguntas_examen.pdf', nota: '98 preguntas tipo test y desarrollo resuelto: correo, README.md, manual de usuario…' }] }
+        repasos: [{ ruta: '../../SistemasInformáticos/UT2/Apuntes/UT2_Resumen_y_preguntas_examen.pdf', nota: '98 preguntas tipo test y desarrollo resuelto: correo, README.md, manual de usuario…' }],
+        ayudas: [{ ruta: '../TutorSSF.html', titulo: 'TutorSSF · aprende paso a paso', nota: 'Licencias y copyleft, modalidades de software, Creative Commons, documentación, Markdown, correo, FTP y SFTP, y herramientas' }] }
     ]
   },
   {
@@ -80,16 +88,19 @@ const ASIGNATURAS = [
     examenes: [
       { id: 'ut1', titulo: 'Pseudocódigo y diagramas de flujo', unidades: 'UT1',
         descripcion: 'Algoritmos en pseudocódigo y DFD.',
-        creador: { ruta: '../CrearPrograma/creadorExamenU1_Programación/creadorExamenU1.html' } },
+        creador: { ruta: '../CrearPrograma/creadorExamenU1_Programación/creadorExamenU1.html' },
+        ayudas: [{ ruta: '../TutorPRO.html', titulo: 'TutorPRO · aprende paso a paso', nota: 'El teorema y el GOTO, bucles MIENTRAS, HACER … HASTA QUE y PARA y el centinela, pieza a pieza', grupo: 'teo' }] },
       { id: 'ut2', titulo: 'Java: condicionales, bucles, funciones, texto y arrays', unidades: 'UT2', fecha: '25-11-2026',
         descripcion: 'Escribir código Java sin clases ni objetos. Incluye el examen real resuelto.',
         creador: { ruta: '../CrearPrograma/creadorExamenU2_Programación/creadorExamenU2.html', nota: '104 ejercicios, examen en papel, fallos' },
-        repasos: [{ ruta: '../../../aprendizajeAutonomo/examen-UT2-repaso-v2.pdf', nota: 'con chuleta de Java' }] },
+        repasos: [{ ruta: '../../../aprendizajeAutonomo/examen-UT2-repaso-v2.pdf', nota: 'con chuleta de Java' }],
+        ayudas: [{ ruta: '../TutorPRO.html', titulo: 'TutorPRO · aprende paso a paso', nota: 'Los ejercicios del examen de Java por partes: switch, contadores, recorrer un texto y qué hace un programa', grupo: 'u2' }] },
       { id: 'ut3', titulo: 'Java: funciones con arrays, matrices y texto', unidades: 'UT3',
         descripcion: 'Funciones con arrays y texto, sin objetos. Cada examen lleva una pregunta sencilla de arrays bidimensionales.',
         creador: { ruta: '../CrearPrograma/creadorExamenU3_Programación/creadorExamenU3.html', nota: '71 ejercicios (todo lo de UT3 en EVAGD y matrices), examen en papel, fallos' },
         reales: [{ ruta: '../CrearPrograma/creadorExamenU3_Programación/examen-real.html', titulo: 'Examen real · tercer examen', nota: '5 ejercicios, 10 puntos, tal como se hizo en clase' }],
-        repasos: [{ ruta: '../../../aprendizajeAutonomo/examen-UT3-repaso.pdf', nota: 'preguntas probables, teoría, leer código y chuleta' }] }
+        repasos: [{ ruta: '../../../aprendizajeAutonomo/examen-UT3-repaso.pdf', nota: 'preguntas probables, teoría, leer código y chuleta' }],
+        ayudas: [{ ruta: '../TutorPRO.html', titulo: 'TutorPRO · aprende paso a paso', nota: 'Matriz con la diagonal, burbuja y moda, y cifrado con StringBuilder, pieza a pieza', grupo: 'u3' }] }
     ]
   },
   {
@@ -98,11 +109,13 @@ const ASIGNATURAS = [
       { id: 'ut1-2', titulo: 'XML y DTD', unidades: 'UT1–UT2',
         descripcion: 'Cinco ejercicios de 2 puntos: qué es HTML y XML y en qué se diferencian, 5 fallos en un XML, cuáles de 4 XML validan con una DTD, una DTD con 5 huecos y 3 preguntas cortas.',
         creador: { ruta: '../CreadorExamenLND/creadorExamenLND_UT1-2.html', nota: 'como el examen real, corrección automática y por ideas' },
-        repasos: [{ ruta: '../../LenguajesDeMarcas/UT1/Apuntes/UT1_T02_Resumen_examen_UT1-UT2.pdf', nota: 'chuletas, errores típicos y ejercicios con solución' }] },
+        repasos: [{ ruta: '../../LenguajesDeMarcas/UT1/Apuntes/UT1_T02_Resumen_examen_UT1-UT2.pdf', nota: 'chuletas, errores típicos y ejercicios con solución' }],
+        ayudas: [{ ruta: '../TutorLND.html', titulo: 'TutorLND · aprende paso a paso', nota: 'XML bien formado, los cinco fallos, caracteres especiales y DTD: arrastras las piezas y te explica cada fallo', grupo: 'xml' }] },
       { id: 'ut3', titulo: 'XPath y XSLT', unidades: 'UT3',
         descripcion: 'Examen práctico sobre un XML: escribir y corregir expresiones XPath, completar una hoja XSLT con huecos, escribir otra entera que haga una tabla HTML y 3 preguntas cortas.',
         creador: { ruta: '../CreadorExamenLND/creadorExamenLND_UT3.html', nota: 'las expresiones y las hojas se ejecutan y se corrigen solas' },
-        repasos: [{ ruta: '../../LenguajesDeMarcas/UT3/Apuntes/UT3_T05_Resumen_examen_UT3.pdf', nota: 'chuletas, una hoja XSLT completa y ejercicios con solución' }] }
+        repasos: [{ ruta: '../../LenguajesDeMarcas/UT3/Apuntes/UT3_T05_Resumen_examen_UT3.pdf', nota: 'chuletas, una hoja XSLT completa y ejercicios con solución' }],
+        ayudas: [{ ruta: '../TutorLND.html', titulo: 'TutorLND · aprende paso a paso', nota: 'XPath y XSLT por partes: las expresiones y las hojas se ejecutan con dos XML', grupo: 'xpath' }] }
     ]
   }
 ];

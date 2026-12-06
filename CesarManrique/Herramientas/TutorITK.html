@@ -1,0 +1,1711 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TutorITK</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%238B3A2F%22%2F%3E%3Csvg%20x%3D%228.5%22%20y%3D%221%22%20width%3D%2215%22%20height%3D%2230%22%20viewBox%3D%2216%2026%2068%20194%22%3E%3Cg%20transform%3D%22rotate(180%2050%20110)%22%3E%3Cpath%20fill%3D%22%23F3D3BE%22%20d%3D%22M44%20104%20C40%2084%2050%2066%2047%2044%20C46%2034%2042%2022%2034%206%20C41%2013%2045%2019%2047%2025%20C48%2017%2048%2012%2048%207%20C54%2020%2056%2032%2056%2046%20C57%2066%2061%2086%2057%20104%20Z%22%2F%3E%3Cg%20fill%3D%22%23fff%22%3E%3Cpath%20d%3D%22M40%20108%20C33%20103%2028%2097%2025%2090%20C31%2095%2036%2098%2042%20101%20Z%20M60%20108%20C67%20103%2072%2097%2075%2090%20C69%2095%2064%2098%2058%20101%20Z%22%2F%3E%3Cpath%20d%3D%22M45%20138%20H55%20L56%20145%20L54%20147%20L56%20154%20L54%20156%20L56%20163%20L54%20165%20L55%20172%20H45%20L46%20165%20L44%20163%20L46%20156%20L44%20154%20L46%20147%20L44%20145%20Z%22%2F%3E%3Cpath%20d%3D%22M36%20186%20C38%20177%2044%20172%2050%20172%20C56%20172%2062%20177%2064%20186%20L60%20181%20L58%20187%20L54%20180%20L50%20186%20L46%20180%20L42%20187%20L40%20181%20Z%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%22122%22%20r%3D%2216%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%2F%3E%3Cpath%20fill%3D%22%23F3D3BE%22%20d%3D%22M50%20112%20L55%20122%20L50%20133%20L45%20122%20Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --c-azul: #0052FF; --c-morado: #7A22FF; --c-rosa: #FF007A;
+  --c-gradiente: linear-gradient(135deg, #0052FF 0%, #7A22FF 50%, #FF007A 100%);
+  --c-gradiente-h: linear-gradient(90deg, #0052FF 0%, #7A22FF 50%, #FF007A 100%);
+  --f-titulo: "Poppins", "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-texto: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --bg: #0B0B0C; --surface: #131316; --surface-2: #1B1B20; --surface-3: #24242B;
+  --border: rgba(255,255,255,.08); --border-strong: rgba(255,255,255,.16);
+  --text: #F5F5F7; --text-2: #A6A6B3; --text-3: #6F6F7C;
+  --accent-text: #7DA2FF; --focus: #A274FF;
+  --ok: #34D399; --warn: #FBBF24; --error: #FF2E93;
+  color-scheme: dark;
+}
+/* ---- Tema claro (botón sol/luna o ?tema=light desde el menú de repaso) ---- */
+html[data-tema="claro"] {
+  --bg: #FFFFFF; --surface: #F6F6F9; --surface-2: #EEEEF3; --surface-3: #E4E4EB;
+  --border: #E4E4EB; --border-strong: #CFCFD9;
+  --text: #0B0B0C; --text-2: #4E4E5A; --text-3: #6F6F7C;
+  --accent-text: #0047E0; --focus: #7A22FF;
+  --ok: #0E9F6E; --warn: #C27803; --error: #E0115F;
+  color-scheme: light;
+}
+html[data-tema="claro"] .top { background: rgba(255,255,255,.86); }
+html[data-tema="claro"] .card:hover { background: var(--bg); box-shadow: 0 8px 24px rgba(11,11,12,.08); }
+html[data-tema="claro"] .paso, html[data-tema="claro"] .enun { box-shadow: 0 1px 2px rgba(11,11,12,.05), 0 8px 24px rgba(11,11,12,.05); }
+html[data-tema="claro"] .chip:hover { border-color: rgba(122,34,255,.5); }
+html[data-tema="claro"] .chip.sel { box-shadow: 0 0 0 3px rgba(122,34,255,.22); }
+html[data-tema="claro"] .chip.mal { background: rgba(224,17,95,.07); }
+html[data-tema="claro"] .chip.bien { border-color: rgba(14,159,110,.6); }
+html[data-tema="claro"] .tok.k-Clave, html[data-tema="claro"] .tok.k-PK { color: #8A5300; border-color: rgba(194,120,3,.5); }
+html[data-tema="claro"] .tok.k-FK { color: #0047E0; border-color: rgba(0,71,224,.4); }
+html[data-tema="claro"] .tok.k-Compuesto { color: #5B16C9; border-color: rgba(122,34,255,.4); }
+html[data-tema="claro"] .tok.k-Multivaluado { color: #B0065A; border-color: rgba(224,17,95,.4); }
+html[data-tema="claro"] .badge.k-Clave, html[data-tema="claro"] .badge.k-PK { background: rgba(194,120,3,.14); color: #8A5300; }
+html[data-tema="claro"] .badge.k-FK { background: rgba(0,71,224,.1); color: #0047E0; }
+html[data-tema="claro"] .badge.k-Compuesto { background: rgba(122,34,255,.1); color: #5B16C9; }
+html[data-tema="claro"] .badge.k-Multivaluado { background: rgba(224,17,95,.1); color: #B0065A; }
+html[data-tema="claro"] .pista { background: rgba(194,120,3,.08); border-color: rgba(194,120,3,.35); color: #6B4200; }
+html[data-tema="claro"] .fb.mal { background: rgba(224,17,95,.05); border-color: rgba(224,17,95,.3); }
+html[data-tema="claro"] .fb.mal h3 { color: #B0065A; }
+html[data-tema="claro"] .fb.ok { background: rgba(14,159,110,.06); border-color: rgba(14,159,110,.35); }
+html[data-tema="claro"] .fb.ok h3 { color: #0B7A55; }
+html[data-tema="claro"] .fb.sol { background: rgba(0,71,224,.05); border-color: rgba(0,71,224,.3); }
+html[data-tema="claro"] .fb.sol h3 { color: #0047E0; }
+html[data-tema="claro"] .paso-btn.hecho .n { background: rgba(14,159,110,.14); }
+html[data-tema="claro"] .res-tablas .pk { color: #8A5300; }
+html[data-tema="claro"] .fantasma { box-shadow: 0 14px 34px rgba(11,11,12,.22); }
+html[data-tema="claro"] .pool-wrap { box-shadow: 0 10px 14px -12px rgba(11,11,12,.25); }
+.rombo polygon { fill: var(--surface); }
+.btn.icono { width: 40px; padding: 0; }
+.btn.icono svg { width: 18px; height: 18px; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--f-texto); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; margin: 0 0 .5em; text-wrap: balance; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+b, strong { font-weight: 600; color: var(--text); }
+.mono { font-family: var(--f-mono); font-size: .92em; }
+
+/* Barra superior */
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; padding: calc(10px + env(safe-area-inset-top, 0px)) 20px 10px; background: rgba(11,11,12,.82); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+.lockup { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); cursor: pointer; background: none; border: 0; padding: 0; }
+.lockup svg { width: 30px; height: 30px; }
+.lockup img { height: 15px; width: auto; display: block; }
+.lockup .app { font: 600 15px/1 var(--f-titulo); color: var(--text-2); padding-left: 10px; border-left: 1px solid var(--border-strong); }
+.top .sp { flex: 1; }
+.top .ex-name { color: var(--text-2); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: var(--r-md); border: 1px solid var(--border-strong); background: var(--surface); font: 600 13.5px/1 var(--f-titulo); cursor: pointer; transition: background .2s, transform .14s var(--ease-out), box-shadow .2s; }
+.btn:hover { background: var(--surface-2); }
+.btn:active { transform: scale(.97); }
+.btn.pri { background: var(--c-gradiente); border-color: transparent; color: #fff; box-shadow: 0 6px 24px -10px rgba(122,34,255,.7); }
+.btn.pri:hover { box-shadow: 0 10px 30px -10px rgba(255,0,122,.6); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+.btn.ghost:hover { color: var(--text); background: var(--surface); }
+.btn.ok { background: rgba(52,211,153,.12); border-color: rgba(52,211,153,.4); color: var(--ok); }
+.btn[hidden] { display: none; }
+
+main { max-width: 1320px; margin: 0 auto; padding: 24px 20px 80px; }
+
+/* Inicio */
+.hero { padding: 28px 0 8px; }
+.eyebrow { font: 600 11.5px/1 var(--f-titulo); letter-spacing: .18em; text-transform: uppercase; background: var(--c-gradiente-h); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero h1 { font-size: clamp(28px, 4.4vw, 44px); margin: 12px 0 10px; }
+.hero p { color: var(--text-2); max-width: 70ch; margin: 0; }
+.grupo { margin-top: 34px; }
+.grupo h2 { font-size: 18px; margin-bottom: 4px; }
+.grupo > p { color: var(--text-2); margin: 0 0 14px; font-size: 14px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.card { position: relative; overflow: hidden; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px 18px 16px; cursor: pointer; transition: border-color .2s, transform .2s var(--ease-out), background .2s; display: flex; flex-direction: column; gap: 8px; }
+.card:hover { border-color: var(--border-strong); background: var(--surface-2); transform: translateY(-2px); }
+.card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--c-gradiente-h); opacity: 0; transition: opacity .2s; }
+.card:hover::before, .card.hecho::before { opacity: 1; }
+.card h3 { font-size: 15.5px; margin: 0; }
+.card .sub { color: var(--text-2); font-size: 13px; }
+.card .prog { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 6px; font-size: 12px; color: var(--text-3); }
+.bar { flex: 1; height: 5px; border-radius: 5px; background: var(--surface-3); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--c-gradiente-h); border-radius: 5px; transition: width .4s var(--ease-out); }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 99px; background: var(--surface-3); color: var(--text-2); font-size: 11.5px; font-weight: 500; align-self: flex-start; }
+.tag.top { background: rgba(125,162,255,.18); color: var(--accent-text); font-weight: 600; }
+
+/* Ejercicio */
+.ej { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.enun { position: sticky; top: 72px; max-height: calc(100vh - 92px); overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px; }
+.enun h2 { font-size: 16px; }
+.enun p { color: var(--text-2); font-size: 13.5px; margin: 0 0 10px; }
+.enun details summary { cursor: pointer; font: 600 13px var(--f-titulo); color: var(--text-2); }
+.datos-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-md); margin: 6px 0 12px; }
+table.datos { border-collapse: collapse; font-size: 12px; width: 100%; }
+table.datos th { background: var(--surface-3); text-align: left; padding: 7px 9px; font: 600 11.5px var(--f-mono); white-space: nowrap; }
+table.datos td { padding: 6px 9px; border-top: 1px solid var(--border); color: var(--text-2); white-space: nowrap; }
+.campos-h { margin-bottom: 4px; }
+.campos { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0 0 12px; font-size: 13px; }
+.campos dt { font: 600 12.5px var(--f-mono); color: var(--text); }
+.campos dd { margin: 0; color: var(--text-2); }
+@media (max-width: 520px) { .campos { grid-template-columns: 1fr; gap: 0; } .campos dd { margin-bottom: 6px; } }
+.prev { font-family: var(--f-mono); font-size: 12.5px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; margin: 0 0 12px; color: var(--text); overflow-x: auto; }
+.prev span { display: block; font: 600 11px var(--f-sans, inherit); color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+.prev div { white-space: nowrap; }
+.dfs { font-family: var(--f-mono); font-size: 12.5px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; color: var(--text); white-space: pre-wrap; }
+
+.trabajo { min-width: 0; }
+.pasos { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.paso-btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px 0 6px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--text-3); font: 500 12.5px var(--f-texto); cursor: pointer; }
+.paso-btn .n { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--surface-3); font: 600 11.5px var(--f-titulo); }
+.paso-btn.hecho { color: var(--text-2); }
+.paso-btn.hecho .n { background: rgba(52,211,153,.18); color: var(--ok); }
+.paso-btn.actual { color: var(--text); border-color: var(--border-strong); background: var(--surface-2); }
+.paso-btn.actual .n { background: var(--c-gradiente); color: #fff; }
+.paso-btn:disabled { cursor: not-allowed; opacity: .5; }
+
+.paso { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 20px; }
+.paso > h2 { font-size: 20px; margin-bottom: 6px; }
+.tarea { color: var(--text); margin: 0 0 12px; }
+.como { border-left: 3px solid; border-image: var(--c-gradiente) 1; background: var(--surface-2); padding: 10px 14px; border-radius: 0 var(--r-md) var(--r-md) 0; color: var(--text-2); font-size: 13.5px; margin-bottom: 14px; }
+.como b { color: var(--text); }
+.como ol { margin: 8px 0; padding-left: 20px; }
+.como li { margin: 4px 0; }
+.pista { background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.3); color: #FDE68A; border-radius: var(--r-md); padding: 10px 14px; font-size: 13.5px; margin-bottom: 14px; }
+
+/* Fichas y zonas */
+.pool-wrap { position: relative; background: var(--surface); padding: 8px 0 10px; margin-bottom: 6px; }
+@media (min-width: 901px) and (min-height: 640px) {
+  .pool-wrap { position: sticky; top: 61px; z-index: 5; max-height: 42vh; overflow: auto; box-shadow: 0 10px 14px -12px rgba(0,0,0,.8); }
+}
+.pool-lbl { font: 600 11px/1 var(--f-titulo); letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); margin: 6px 0 8px; }
+.pool { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; padding: 10px; border: 1.5px dashed var(--border-strong); border-radius: var(--r-md); background: var(--bg); }
+.pool.vacio::after { content: "Todas las fichas colocadas. Pulsa «Comprobar»."; color: var(--text-3); font-size: 13px; align-self: center; }
+.tokens { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 4px; }
+.tok-grupo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tok-grupo .pool-lbl { margin: 0 4px 0 0; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font: 500 13px var(--f-mono); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition: border-color .15s, background .15s, box-shadow .15s, transform .15s var(--ease-out); text-align: left; }
+.chip:hover { border-color: rgba(162,116,255,.6); background: var(--surface-3); }
+.chip.txt { font-family: var(--f-texto); font-size: 13px; }
+.chip.fijo { cursor: default; }
+.chip.sel { border-color: var(--focus); box-shadow: 0 0 0 3px rgba(162,116,255,.35); }
+.chip.origen { opacity: .35; }
+.chip.mal { border-color: var(--error); background: rgba(255,46,147,.12); }
+.chip.bien { border-color: rgba(52,211,153,.6); }
+.tok { border-radius: 99px; font-family: var(--f-titulo); font-weight: 600; font-size: 12.5px; background: var(--bg); }
+.tok.k-Clave, .tok.k-PK { color: #FDE68A; border-color: rgba(251,191,36,.45); }
+.tok.k-FK { color: var(--accent-text); border-color: rgba(125,162,255,.45); }
+.tok.k-Compuesto { color: #C4B5FD; border-color: rgba(162,116,255,.45); }
+.tok.k-Multivaluado { color: #F9A8D4; border-color: rgba(255,46,147,.45); }
+.fantasma { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; opacity: .95; box-shadow: 0 14px 40px rgba(0,0,0,.55); transform-origin: center; transition: none; margin: 0; box-sizing: border-box; }
+.badge { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 6px; font: 700 10px/1 var(--f-titulo); letter-spacing: .04em; cursor: pointer; border: 0; }
+.badge.k-Clave, .badge.k-PK { background: rgba(251,191,36,.18); color: #FDE68A; }
+.badge.k-FK { background: rgba(125,162,255,.18); color: var(--accent-text); }
+.badge.k-Compuesto { background: rgba(162,116,255,.2); color: #C4B5FD; }
+.badge.k-Multivaluado { background: rgba(255,46,147,.18); color: #F9A8D4; }
+.badge:hover { outline: 1px solid currentColor; }
+.chip .u { text-decoration: underline; text-underline-offset: 3px; }
+
+.zonas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
+.zonas.dos { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.zona { background: var(--bg); border: 1.5px solid var(--border-strong); border-radius: var(--r-md); padding: 10px; display: flex; flex-direction: column; gap: 8px; transition: border-color .15s, background .15s; min-height: 96px; }
+.zona h4 { margin: 0; font: 600 13.5px var(--f-titulo); display: flex; align-items: center; gap: 8px; }
+.zona .desc { font-size: 12px; color: var(--text-3); margin-top: -4px; }
+.zona .dentro { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; align-content: flex-start; min-height: 40px; border-radius: 8px; }
+.zona.entidad h4::before { content: ""; width: 14px; height: 10px; border: 1.5px solid var(--text-2); border-radius: 2px; }
+.zona.tabla h4 { font-family: var(--f-mono); }
+.zona.tabla .dentro { flex-direction: column; align-items: stretch; }
+.zona.tabla .dentro .chip { justify-content: space-between; }
+.zona.si { border-color: rgba(52,211,153,.35); }
+.zona.no { border-color: rgba(255,46,147,.3); }
+.hover-dz { border-color: var(--focus) !important; background: rgba(122,34,255,.08) !important; }
+.zona.mal-z { border-color: var(--error); }
+
+/* Huecos de una sola ficha */
+.slot { display: inline-flex; align-items: center; justify-content: center; min-width: 74px; min-height: 36px; padding: 2px 6px; border: 1.5px dashed var(--border-strong); border-radius: 10px; color: var(--text-3); font-size: 12px; background: var(--bg); transition: border-color .15s, background .15s; }
+.slot.lleno { border-style: solid; color: var(--text); padding: 2px; }
+.slot.lleno .chip { min-height: 30px; }
+.slot.mal { border-color: var(--error); }
+.slot.bien { border-color: rgba(52,211,153,.6); }
+.slot.ancho { min-width: 130px; }
+
+/* Relaciones */
+.rels { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
+.rel { background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--r-md); padding: 14px; }
+.rel-fila { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.rel-lado { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rel-lado .rol { font-size: 11px; color: var(--text-3); }
+.linea { flex: 1 1 10px; max-width: 40px; min-width: 6px; height: 2px; background: var(--border-strong); }
+.rombo { position: relative; display: grid; place-items: center; width: 124px; height: 62px; flex: none; }
+.rombo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rombo span { position: relative; font: 600 12px var(--f-mono); }
+.rel-extra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; margin-top: 10px; font-size: 12.5px; color: var(--text-3); }
+.rel-extra .zona { min-height: 0; flex-direction: row; align-items: center; padding: 6px 8px; }
+.rel-extra .zona .dentro { min-height: 32px; min-width: 120px; }
+.rel .pista-rel { font-size: 12px; color: var(--text-3); text-align: center; margin-top: 8px; font-style: italic; }
+.conv { font-size: 12.5px; color: var(--text-2); background: var(--surface-2); border-radius: var(--r-md); padding: 10px 12px; margin-bottom: 12px; }
+
+/* Escenarios (anomalías, forma normal) */
+.escenarios { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.esc { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--r-md); padding: 12px 14px; font-size: 13.5px; color: var(--text-2); }
+
+/* Comprobación */
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; align-items: center; }
+.acciones .sp { flex: 1; }
+.fb { margin-top: 14px; border-radius: var(--r-md); padding: 14px 16px; font-size: 13.5px; }
+.fb h3 { font-size: 14.5px; margin: 0 0 8px; }
+.fb ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.fb li { color: var(--text-2); }
+.fb.mal { background: rgba(255,46,147,.07); border: 1px solid rgba(255,46,147,.3); }
+.fb.mal h3 { color: #F9A8D4; }
+.fb.ok { background: rgba(52,211,153,.07); border: 1px solid rgba(52,211,153,.3); }
+.fb.ok h3 { color: var(--ok); }
+.fb.sol { background: rgba(125,162,255,.07); border: 1px solid rgba(125,162,255,.3); }
+.fb.sol h3 { color: var(--accent-text); }
+
+.final { text-align: center; padding: 26px 16px 10px; }
+.final h2 { font-size: 24px; }
+.final .grad { background: var(--c-gradiente-h); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.res-tablas { text-align: left; display: grid; gap: 8px; margin: 16px auto; max-width: 760px; }
+.res-tablas div { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; font: 13px var(--f-mono); color: var(--text-2); }
+.res-tablas b { color: var(--text); }
+.res-tablas .pk { text-decoration: underline; text-underline-offset: 3px; color: #FDE68A; }
+.res-tablas .fk { color: var(--accent-text); }
+.ej.fin { grid-template-columns: minmax(0, 1fr); }
+.ej.fin .enun { display: none; }
+.erd-hint { display: none; }
+@media (max-width: 700px) { .erd-hint { display: block; font-size: 12.5px; } }
+.fin-h { font-size: 17px; margin: 26px 0 4px; text-align: left; }
+.fin-p { color: var(--text-2); margin: 0 0 12px; font-size: 13.5px; text-align: left; }
+.erd-wrap { overflow-x: auto; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 10px; text-align: center; }
+.erd { max-width: none; height: auto; font-family: var(--f-mono); display: block; margin: 0 auto; }
+.erd .ln { stroke: var(--text-3); stroke-width: 1.5; fill: none; }
+.erd .dash { stroke: var(--text-3); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.erd .sep { stroke: var(--border-strong); }
+.erd .ent { fill: var(--surface); stroke: var(--text-2); stroke-width: 1.5; }
+.erd .enth { fill: var(--surface-3); stroke: none; }
+.erd .rel { fill: var(--surface-2); stroke: var(--accent-text); stroke-width: 1.6; }
+.erd .ratr { fill: var(--surface-2); stroke: var(--border-strong); stroke-dasharray: 4 3; }
+.erd text { font-size: 12px; fill: var(--text-2); }
+.erd .en { font: 700 13px var(--f-titulo); fill: var(--text); }
+.erd .rn { font-weight: 600; fill: var(--text); }
+.erd .rt { font-size: 11px; font-weight: 700; fill: var(--accent-text); }
+.erd .key { text-decoration: underline; fill: var(--text); font-weight: 600; }
+.erd .crd { font-size: 11.5px; font-weight: 700; fill: #F59E0B; }
+html[data-tema="claro"] .erd .crd { fill: #B45309; }
+.erd .thin { stroke-width: 1.1; }
+.erd .atr { fill: var(--surface); stroke: var(--text-2); stroke-width: 1.2; }
+.erd .tb { fill: var(--surface); stroke: var(--text-2); stroke-width: 1.3; }
+.erd .tbh { fill: #D5EDCF; stroke: var(--text-2); stroke-width: 1.3; }
+html:not([data-tema="claro"]) .erd .tbh { fill: #24432C; }
+.erd .tn { font: 700 13px var(--f-titulo); fill: var(--text); }
+.erd .tbsep { stroke: var(--border-strong); stroke-width: 1; }
+.erd .col { fill: var(--text); font-size: 12.5px; }
+.erd .col.pk { font-weight: 700; }
+.erd .kpk { fill: #D9A400; }
+.erd .kfk { fill: #8C939D; }
+.erd .hole { fill: var(--surface); }
+.erd .dot { fill: var(--text-3); }
+.tbls { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; text-align: left; margin: 6px 0 18px; }
+.tbl { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-md); overflow: hidden; font: 12.5px var(--f-mono); }
+.tbl-h { background: var(--surface-3); padding: 8px 12px; font: 700 13px var(--f-titulo); color: var(--text); }
+.tbl-c { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-top: 1px solid var(--border); color: var(--text-2); }
+.tbl-c span:first-child { margin-right: auto; }
+.tbl-c.pk span:first-child { text-decoration: underline; text-underline-offset: 3px; color: var(--text); font-weight: 600; }
+.tbl .badge { cursor: default; }
+.tbl .badge:hover { outline: none; }
+
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--surface-3); border: 1px solid var(--border-strong); padding: 10px 16px; border-radius: var(--r-md); font-size: 13.5px; transition: opacity .2s, transform .25s var(--ease-out); z-index: 200; pointer-events: none; max-width: calc(100vw - 32px); }
+.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+.ayuda-dnd { font-size: 12.5px; color: var(--text-3); margin: 0 0 8px; }
+
+@media (max-width: 900px) {
+  .ej { grid-template-columns: minmax(0, 1fr); }
+  .enun { position: static; max-height: none; overflow: visible; min-width: 0; }
+}
+@media (max-width: 520px) {
+  main { padding: 16px 16px 70px; }
+  .top { padding-left: 16px; padding-right: 16px; gap: 10px; }
+  .top .ex-name, .lockup .app { display: none; }
+  .paso { padding: 14px; }
+  .paso-btn .t { display: none; }
+  .paso-btn { padding-right: 6px; }
+  .esc { grid-template-columns: 1fr; }
+  .rel { padding: 10px 6px; } .rel .slot.ancho { min-width: 88px; } .rombo { width: 98px; height: 52px; } .rombo span { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<link rel="stylesheet" href="proamp-creadores.css?v=13">
+<style>
+/* ---- Piezas que añaden los tutores de código a la hoja de TutorBD ---- */
+:root { --hl-kw: #A34A2B; --hl-str: #1E7A4C; --hl-com: #6F757A; --hl-tag: #A34A2B; --code-bg: #FAFAF9; --u: 1ch; }
+html[data-tema="oscuro"] { --hl-kw: #E5A27A; --hl-str: #8FD3A8; --hl-com: #8A9096; --hl-tag: #E5A27A; --code-bg: #0B0B0B; }
+.pool.vacio::after { content: attr(data-vacio); }
+.chip, .codigo, .consola, .expr { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.chip { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chip span { pointer-events: none; }
+.chip.tok { white-space: pre; }
+
+/* Código: una línea por fila; si no cabe, sigue debajo con sangría */
+.codigo { font: 13px/1.5 var(--f-mono); background: var(--code-bg); border: .8px solid var(--border); border-radius: 14px; padding: 12px 14px; margin: 12px 0 4px; color: var(--text); overflow-x: auto; }
+.codigo .ln { padding-left: calc(var(--ind) * var(--u) + 2ch); text-indent: -2ch; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.5em; }
+.codigo .ln > * { text-indent: 0; }
+/* Líneas numeradas (como en el examen), en un margen a la izquierda */
+.codigo.con-num, .enun .codigo.con-num { counter-reset: ln; padding-left: 44px; }
+.codigo.con-num .ln { position: relative; counter-increment: ln; }
+.codigo.con-num .ln::before { content: counter(ln); position: absolute; left: -38px; width: 26px; text-align: right; text-indent: 0; color: var(--text-3); font-size: 11.5px; }
+.hl-kw { color: var(--hl-kw); font-weight: 500; }
+.hl-str { color: var(--hl-str); }
+.hl-com { color: var(--hl-com); font-style: italic; }
+.hl-tag { color: var(--hl-tag); }
+.codigo .slot.hueco { display: inline-flex; vertical-align: middle; min-width: 64px; min-height: 32px; margin: 2px 0; padding: 1px 4px; border-radius: 10px; font-size: 12px; }
+.codigo .slot.hueco.lleno { padding: 1px; }
+.codigo .slot.hueco .chip { min-height: 28px; padding: 2px 10px; font-size: 12.5px; }
+.enun .codigo { font-size: 12px; padding: 10px 12px; }
+.antes { color: var(--text-2); font-size: 13.5px; margin: 12px 0 0; }
+.nota-enun { color: var(--text-2); font-size: 13px; }
+.xml-det { margin: 8px 0 12px; }
+.xml-det summary { cursor: pointer; font: 500 13px var(--f-mono); color: var(--text); }
+
+/* Lo que devuelve la expresión o la hoja */
+.salida { margin-top: 12px; border: .8px solid var(--border); border-radius: 14px; padding: 12px 14px; background: var(--surface); font-size: 13.5px; }
+.salida.vacia p { color: var(--text-3); margin: 4px 0 0; }
+.salida-h { display: block; font: 400 12.5px var(--f-mono); color: var(--text-2); margin-bottom: 6px; }
+.salida p { margin: 6px 0; }
+.salida-err { color: var(--err-txt, var(--error)); }
+.expr { font-size: 13px; background: var(--code-bg); border: .8px solid var(--border); border-radius: 10px; padding: 6px 10px; overflow-wrap: anywhere; }
+.nodos { margin: 4px 0 0; padding-left: 18px; color: var(--text-2); font-size: 12.5px; }
+.nodos li { overflow-wrap: anywhere; }
+.html-out { overflow-x: auto; color: var(--text); }
+.html-out h1 { font: 400 19px var(--f-titulo); margin: 4px 0 8px; }
+.html-out h2 { font: 400 16px var(--f-titulo); margin: 4px 0 6px; }
+.html-out table { border-collapse: collapse; margin: 6px 0; font-size: 13px; }
+.html-out td, .html-out th { border: .8px solid var(--border-strong); padding: 4px 10px; text-align: left; }
+.html-out th { background: var(--surface-2); font-weight: 500; }
+.html-out ul { margin: 4px 0; padding-left: 20px; }
+
+/* Pantalla final */
+.consola { font: 13px/1.5 var(--f-mono); background: #1F1F1F; color: #E8EAED; border-radius: 14px; padding: 12px 14px; margin: 6px 0 0; text-align: left; white-space: pre; overflow-x: auto; }
+html[data-tema="oscuro"] .consola { background: #111111; border: .8px solid var(--border); }
+.final .codigo, .final .salida { text-align: left; }
+.fin-l { text-align: left; color: var(--text-2); font-size: 13.5px; padding-left: 20px; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.xp-res { display: grid; gap: 10px; text-align: left; }
+.xp-res > div { border: .8px solid var(--border); border-radius: 14px; padding: 10px 12px; background: var(--surface); }
+.xp-res p { margin: 0 0 6px; font-size: 13.5px; color: var(--text-2); }
+.xp-res .xp-r { margin: 6px 0 0; font-size: 12.5px; overflow-wrap: anywhere; }
+
+@media (max-width: 520px) {
+  :root { --u: .6ch; }
+  .codigo { font-size: 12px; padding: 10px 8px; }
+  .codigo .slot.hueco { min-width: 52px; }
+  .codigo .slot.hueco .chip { font-size: 12px; padding: 2px 8px; }
+  .esc { gap: 8px; }
+}
+
+/* ?grupo=<id>: el grupo al que llega el menú se marca un momento con una raya de cobre junto al título */
+.grupo { position: relative; }
+.grupo::before { content: ''; position: absolute; left: -12px; top: 3px; width: 3px; height: 20px; border-radius: 2px; background: var(--cobre, var(--accent-text)); opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+.grupo.marcado::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .grupo::before { transition: none; } }
+/* La ficha «Examen real» lleva las clases «tag top» y .top es también la barra fija de arriba: sin esto, al bajar se quedaba pegada encima de la barra */
+.card .tag.top { position: static; z-index: auto; }
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="lockup" id="home-btn" aria-label="Volver al inicio">
+    <svg viewBox="16 26 68 194" aria-hidden="true"><g transform="rotate(180 50 110)"><path class="chispa" fill="#D98C5F" d="M44 104 C40 84 50 66 47 44 C46 34 42 22 34 6 C41 13 45 19 47 25 C48 17 48 12 48 7 C54 20 56 32 56 46 C57 66 61 86 57 104 Z"/><path d="M51 100 V78 L48 72 V50" fill="none" stroke-width="2.6" stroke-linecap="round" style="stroke:var(--bg,#fff)"/><g fill="currentColor"><path d="M40 108 C33 103 28 97 25 90 C31 95 36 98 42 101 Z M60 108 C67 103 72 97 75 90 C69 95 64 98 58 101 Z"/><path d="M33 122 L27 118 L28 126 Z M67 122 L73 118 L72 126 Z"/><path d="M45 138 H55 L56 145 L54 147 L56 154 L54 156 L56 163 L54 165 L55 172 H45 L46 165 L44 163 L46 156 L44 154 L46 147 L44 145 Z"/><path d="M36 186 C38 177 44 172 50 172 C56 172 62 177 64 186 L60 181 L58 187 L54 180 L50 186 L46 180 L42 187 L40 181 Z"/></g><circle cx="50" cy="122" r="16" fill="none" stroke="currentColor" stroke-width="5"/><path class="chispa" fill="#D98C5F" d="M50 112 L55 122 L50 133 L45 122 Z"/></g></svg>
+    <span class="c-wordmark">Pro<b>AMP</b></span>
+    <span class="app">TutorITK</span>
+  </button>
+  <span class="sp"></span>
+  <span class="ex-name" id="ex-name"></span>
+  <button class="btn ghost icono" id="tema-btn" type="button" title="Cambiar tema" aria-label="Cambiar tema claro u oscuro"></button>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* TutorITK · Itinerario personal para la empleabilidad I, prevención de riesgos laborales.
+   Datos para comun/tutor.js (formato explicado al principio de ese archivo).
+   Fuente: resúmenes de PRL UT1-UT2 y UT3-UT5 (apuntes del Dpto. FOL). */
+window.TUTOR = {
+  store: 'tutoritk.v1', temaKey: 'tutoritk.tema',
+  eyebrow: 'Itinerario personal para la empleabilidad I · Prevención de riesgos',
+  intro: 'Son los temas de los exámenes de prevención de riesgos, partidos en pasos cortos: evaluar un riesgo, organizar la prevención, elegir la medida y el EPI, apagar cada fuego y actuar en un accidente. Arrastra cada ficha a su sitio (o tócala y luego toca el sitio), pulsa «Comprobar» y te explico lo que esté mal para que lo corrijas y sigas.',
+  grupos: [
+    ['ut12', 'UT1 y UT2 · Salud laboral y gestión de la prevención', 'Conceptos de la LPRL, la matriz del INSHT, las modalidades de prevención, los delegados y los derechos y obligaciones.'],
+    ['ut35', 'UT3, UT4 y UT5 · Factores de riesgo y primeros auxilios', 'Factores de riesgo y daños, prevención y protección con los EPI, señales, fuego, emergencias y el protocolo PAS.']
+  ],
+  ejercicios: [
+  /* ====================== UT1 y UT2 ====================== */
+  {
+    id: 'conceptos', grupo: 'ut12', tag: 'UT1 · Conceptos', t: 'Conceptos básicos de la prevención', sub: 'Definiciones del art. 4 de la LPRL, la salud y las normas',
+    enun: ['Las definiciones del artículo 4 de la Ley de Prevención de Riesgos Laborales (LPRL) caen casi seguro. Aquí las relacionas con su nombre, junto con los tres aspectos de la salud y las normas básicas.'],
+    steps: [
+      {
+        t: 'Cada concepto', task: 'Elige el concepto de cada definición.',
+        how: 'Fíjate en la palabra clave: <b>riesgo</b> es una posibilidad; <b>daño</b> es lo que ya ha pasado; <b>grave e inminente</b> es probable en un futuro inmediato; <b>equipo de trabajo</b> es cualquier máquina o instalación; <b>condición de trabajo</b> es cualquier característica del trabajo que influya en los riesgos; el <b>EPI</b> lo lleva o sujeta el trabajador.',
+        hint: 'Riesgo es lo que puede pasar; daño, lo que ya ha pasado.',
+        tokens: [['Concepto', ['Prevención', 'Riesgo laboral', 'Daños derivados del trabajo', 'Riesgo grave e inminente', 'Equipo de trabajo', 'Condición de trabajo', 'EPI']]],
+        slots: [
+          { id: 'a', group: 'Concepto', txt: 'Actividades o medidas en todas las fases de la actividad de la empresa para evitar o disminuir los riesgos.', expect: 'Prevención', why: 'Es la definición de prevención.' },
+          { id: 'b', group: 'Concepto', txt: 'Posibilidad de que un trabajador sufra un daño derivado del trabajo.', expect: 'Riesgo laboral', why: 'Su gravedad se valora con la probabilidad del daño y su severidad.',
+            bad: { 'Daños derivados del trabajo': 'El daño es lo que ya ha pasado. Aquí habla de una posibilidad: es el riesgo laboral.' } },
+          { id: 'c', group: 'Concepto', txt: 'Enfermedades, patologías o lesiones sufridas con motivo u ocasión del trabajo.', expect: 'Daños derivados del trabajo', why: 'Es lo que ya ha ocurrido.' },
+          { id: 'd', group: 'Concepto', txt: 'Es racionalmente probable que pase en un futuro inmediato y puede causar un daño grave.', expect: 'Riesgo grave e inminente', why: 'Con agentes peligrosos cuenta aunque el daño no se vea enseguida.' },
+          { id: 'e', group: 'Concepto', txt: 'Cualquier máquina, aparato, instrumento o instalación usada en el trabajo.', expect: 'Equipo de trabajo', why: 'Es la definición de equipo de trabajo.' },
+          { id: 'f', group: 'Concepto', txt: 'Cualquier característica del trabajo que pueda influir de forma significativa en la generación de riesgos.', expect: 'Condición de trabajo', why: 'Incluye locales, agentes del ambiente, procedimientos, organización y carga de trabajo.' },
+          { id: 'g', group: 'Concepto', txt: 'Equipo que el trabajador lleva o sujeta para protegerse de uno o varios riesgos.', expect: 'EPI', why: 'Equipo de protección individual, con sus complementos y accesorios.' }
+        ]
+      },
+      {
+        t: 'La salud y las normas', task: 'Elige el aspecto de la salud o la norma de cada frase.',
+        how: 'Para la OMS, la salud es un estado completo de bienestar <b>físico, mental y social</b>, no solo la ausencia de enfermedad. Las normas básicas: la <b>Constitución</b> (1978, art. 40.2), la <b>Directiva 89/391/CEE</b> (1989) y la <b>Ley 31/1995</b>, de 8 de noviembre, de Prevención de Riesgos Laborales.',
+        hint: 'La ley española es de 1995.',
+        tokens: [['Salud', ['Física', 'Psíquica o mental', 'Social']], ['Norma', ['Constitución, art. 40.2', 'Directiva 89/391/CEE', 'Ley 31/1995 (LPRL)']]],
+        slots: [
+          { id: 'a', group: 'Salud', txt: 'La integridad corporal.', expect: 'Física', why: 'La salud física es el cuerpo.' },
+          { id: 'b', group: 'Salud', txt: 'El equilibrio emocional.', expect: 'Psíquica o mental', why: 'La salud psíquica o mental.' },
+          { id: 'c', group: 'Salud', txt: 'El bienestar en las relaciones con los demás.', expect: 'Social', why: 'La salud social.' },
+          { id: 'd', group: 'Norma', txt: '1978: los poderes públicos deben velar por la seguridad e higiene en el trabajo.', expect: 'Constitución, art. 40.2', why: 'Es la Constitución, artículo 40.2.' },
+          { id: 'e', group: 'Norma', txt: '1989: obliga a España a actualizar su legislación de prevención.', expect: 'Directiva 89/391/CEE', why: 'Es una directiva europea.' },
+          { id: 'f', group: 'Norma', txt: '1995: la base de la seguridad y salud laboral en España.', expect: 'Ley 31/1995 (LPRL)', why: 'Ley 31/1995, de 8 de noviembre, de Prevención de Riesgos Laborales.' }
+        ]
+      }
+    ],
+    final: { repaso: [
+      'Riesgo: posibilidad de daño; se valora por probabilidad y severidad. Daño: lo que ya ha pasado.',
+      'Salud (OMS): bienestar físico, mental y social.',
+      'Constitución art. 40.2 (1978), Directiva 89/391/CEE (1989) y Ley 31/1995 (LPRL).'
+    ] }
+  },
+  {
+    id: 'matriz', grupo: 'ut12', tag: 'UT2 · Evaluación', t: 'Evaluar un riesgo con la matriz del INSHT', sub: 'Análisis, valoración y qué hacer según el nivel',
+    enun: ['La evaluación de riesgos detecta y mide los riesgos que no se han podido eliminar. Tiene dos fases, y en la segunda se usa la **matriz del INSHT**, que cruza la probabilidad con las consecuencias. Es una pregunta de desarrollo muy probable.'],
+    steps: [
+      {
+        t: 'Las dos fases', task: 'Pon cada tarea en su fase de la evaluación.', layout: 'dos',
+        how: '<b>1. Análisis</b>: identificar el peligro y estimar el riesgo según la probabilidad (baja, media o alta), la severidad (ligeramente dañino, dañino o extremadamente dañino) y las personas y el tiempo de exposición. <b>2. Valoración</b>: decidir si el riesgo es tolerable, en 5 niveles: trivial, tolerable, moderado, importante e intolerable.',
+        hint: 'Primero se mide; después se decide.',
+        items: [
+          ['Identificar el peligro', 'Es lo primero del análisis.'],
+          ['Estimar la probabilidad: baja, media o alta', 'Se estima en el análisis.'],
+          ['Estimar la severidad: LD, D o ED', 'Ligeramente dañino, dañino o extremadamente dañino.'],
+          ['Ver las personas expuestas y el tiempo de exposición', 'También forma parte del análisis.'],
+          ['Decidir si el riesgo es tolerable o no', 'Es la valoración.'],
+          ['Darle uno de los 5 niveles con la matriz', 'Trivial, tolerable, moderado, importante o intolerable.']
+        ],
+        zones: [
+          { id: 'an', label: '1. Análisis del riesgo', expect: ['Identificar el peligro', 'Estimar la probabilidad: baja, media o alta', 'Estimar la severidad: LD, D o ED', 'Ver las personas expuestas y el tiempo de exposición'] },
+          { id: 'va', label: '2. Valoración del riesgo', expect: ['Decidir si el riesgo es tolerable o no', 'Darle uno de los 5 niveles con la matriz'] }
+        ],
+        recap: ['Análisis: peligro, probabilidad, severidad, personas y tiempo. Valoración: nivel del riesgo con la matriz.']
+      },
+      {
+        t: 'Rellena la matriz', task: 'Completa el nivel de riesgo de cada combinación.', lang: 'text', prose: true,
+        how: 'El truco: el nivel <b>sube un escalón</b> cada vez que sube la probabilidad o la gravedad. Los niveles, de menos a más: trivial, tolerable, moderado, importante e intolerable. La diagonal del medio es moderado; las esquinas son trivial (baja + ligeramente dañino) e intolerable (alta + extremadamente dañino).',
+        hint: 'Empieza por las esquinas y la diagonal de moderados.',
+        code: 'Baja + Ligeramente dañino → ⟦a⟧\nMedia + Ligeramente dañino → ⟦b⟧\nAlta + Ligeramente dañino → ⟦c⟧\nBaja + Dañino → ⟦d⟧\nMedia + Dañino → ⟦e⟧\nAlta + Dañino → ⟦f⟧\nBaja + Extremadamente dañino → ⟦g⟧\nMedia + Extremadamente dañino → ⟦h⟧\nAlta + Extremadamente dañino → ⟦i⟧',
+        holes: {
+          a: { ok: ['Trivial'], que: 'baja + ligeramente dañino' },
+          b: { ok: ['Tolerable'], que: 'media + ligeramente dañino' },
+          c: { ok: ['Moderado'], que: 'alta + ligeramente dañino' },
+          d: { ok: ['Tolerable'], que: 'baja + dañino' },
+          e: { ok: ['Moderado'], que: 'media + dañino', bad: { 'Importante': 'Media y dañino está en el centro de la matriz: es moderado.' } },
+          f: { ok: ['Importante'], que: 'alta + dañino' },
+          g: { ok: ['Moderado'], que: 'baja + extremadamente dañino', bad: { 'Intolerable': 'Intolerable es solo con probabilidad alta. Con probabilidad baja, el extremadamente dañino se queda en moderado.', 'Importante': 'Con probabilidad baja se queda en moderado.' } },
+          h: { ok: ['Importante'], que: 'media + extremadamente dañino' },
+          i: { ok: ['Intolerable'], que: 'alta + extremadamente dañino' }
+        },
+        recap: ['Ligeramente dañino: trivial, tolerable, moderado. Dañino: tolerable, moderado, importante. Extremadamente dañino: moderado, importante, intolerable.', 'Preguntas típicas: media + dañino = **moderado**; alta + extremadamente dañino = **intolerable**; baja + extremadamente dañino = **moderado**.']
+      },
+      {
+        t: 'Qué hacer según el nivel', task: 'Elige la actuación de cada nivel de riesgo.',
+        how: 'Según el nivel se planifica la actuación. Cuanto más alto, antes hay que actuar: con un riesgo <b>importante</b> no se empieza el trabajo, y con uno <b>intolerable</b> tampoco se sigue; si no se puede reducir, se prohíbe.',
+        hint: 'Importante: no se empieza. Intolerable: ni se empieza ni se sigue.',
+        tokens: [['Actuación', ['Ninguna acción específica', 'Mejoras baratas y comprobaciones', 'Reducirlo en un plazo', 'No empezar hasta reducirlo', 'No empezar ni seguir']]],
+        slots: [
+          { id: 't', group: 'Actuación', txt: 'Trivial', expect: 'Ninguna acción específica', why: 'No hace falta hacer nada.' },
+          { id: 'to', group: 'Actuación', txt: 'Tolerable', expect: 'Mejoras baratas y comprobaciones', why: 'No hace falta mejorar la prevención, pero conviene buscar mejoras baratas y comprobar de vez en cuando.' },
+          { id: 'mo', group: 'Actuación', txt: 'Moderado', expect: 'Reducirlo en un plazo', why: 'Hay que reducirlo, con las inversiones necesarias y en un plazo determinado.' },
+          { id: 'i', group: 'Actuación', txt: 'Importante', expect: 'No empezar hasta reducirlo', why: 'Si ya se está haciendo, se arregla antes que los moderados.',
+            bad: { 'No empezar ni seguir': 'Eso es el intolerable. Con uno importante no se empieza hasta reducirlo, y si ya se está haciendo se arregla antes que los moderados.' } },
+          { id: 'in', group: 'Actuación', txt: 'Intolerable', expect: 'No empezar ni seguir', why: 'Si no se puede reducir ni con recursos ilimitados, se prohíbe el trabajo.' }
+        ]
+      }
+    ],
+    final: { repaso: [
+      'Dos fases: análisis (peligro, probabilidad, severidad, personas y tiempo) y valoración (5 niveles).',
+      'El nivel sube un escalón con cada subida de probabilidad o gravedad.',
+      'Trivial: nada. Tolerable: mejoras baratas. Moderado: reducir en un plazo. Importante: no empezar. Intolerable: ni empezar ni seguir; si no se reduce, se prohíbe.'
+    ] }
+  },
+  {
+    id: 'gestion', grupo: 'ut12', tag: 'UT2 · Gestión', t: 'Organizar la prevención', sub: 'Los 6 elementos, las 5 modalidades, delegados y Comité',
+    enun: ['Toda empresa tiene que organizar la prevención y tener un plan de prevención. Aquí repasas cómo se monta el sistema, qué modalidad toca en cada empresa y cuántos delegados le corresponden.'],
+    steps: [
+      {
+        t: 'Los 6 elementos', task: 'Ordena los elementos del sistema de gestión de la prevención.', lang: 'text', prose: true,
+        how: 'Se empieza por la <b>política</b> (directrices y objetivos), se <b>organiza</b> (modalidad y representación de los trabajadores), se <b>evalúan</b> los riesgos que no se han podido eliminar, se <b>planifica</b> la actividad preventiva, se <b>ejecuta</b> y coordina, y al final se hace la <b>auditoría</b>: el sistema tiene que estar documentado y auditado.',
+        hint: 'No puedes planificar sin haber evaluado antes.',
+        code: '1. ⟦a⟧\n2. ⟦b⟧\n3. ⟦c⟧\n4. ⟦d⟧\n5. ⟦e⟧\n6. ⟦f⟧',
+        holes: {
+          a: { ok: ['Política de prevención'], que: 'el elemento 1' },
+          b: { ok: ['Organización de la prevención'], que: 'el elemento 2' },
+          c: { ok: ['Evaluación de los riesgos'], que: 'el elemento 3' },
+          d: { ok: ['Planificación de la actividad preventiva'], que: 'el elemento 4', bad: { 'Evaluación de los riesgos': 'La planificación se hace a partir de la evaluación inicial, así que la evaluación va antes.' } },
+          e: { ok: ['Ejecución y coordinación'], que: 'el elemento 5' },
+          f: { ok: ['Auditoría'], que: 'el elemento 6' }
+        },
+        recap: ['Política → organización → evaluación → planificación → ejecución → auditoría.']
+      },
+      {
+        t: '¿Qué modalidad?', task: 'Elige la modalidad de organización de cada caso.',
+        how: '<b>El propio empresario</b>: solo con hasta 25 trabajadores, actividad no peligrosa, trabajando habitualmente en el centro y con capacidad; nunca la vigilancia de la salud. <b>Trabajadores designados</b>: la empresa nombra a uno o varios. <b>Servicio propio</b>: obligatorio con más de 500, o de 250 a 500 con actividad peligrosa. <b>Servicio ajeno</b>: entidades externas acreditadas por la autoridad laboral. <b>Mancomunado</b>: varias empresas del mismo centro.',
+        hint: 'Mira el número de trabajadores y si la actividad es peligrosa.',
+        tokens: [['Modalidad', ['El propio empresario', 'Trabajadores designados', 'Servicio propio', 'Servicio ajeno', 'Servicio mancomunado']]],
+        slots: [
+          { id: 'a', group: 'Modalidad', txt: 'Una tienda de 12 trabajadores, sin actividad peligrosa. La dueña trabaja allí y tiene la capacidad necesaria.', expect: 'El propio empresario', why: 'Cumple los cuatro requisitos. Aun así, la vigilancia de la salud la tiene que cubrir una entidad externa.' },
+          { id: 'b', group: 'Modalidad', txt: 'Una empresa de 600 trabajadores.', expect: 'Servicio propio', why: 'Con más de 500 trabajadores es obligatorio.' },
+          { id: 'c', group: 'Modalidad', txt: 'Una empresa de 300 trabajadores con actividad peligrosa.', expect: 'Servicio propio', why: 'De 250 a 500 trabajadores con actividad peligrosa también es obligatorio.',
+            bad: { 'El propio empresario': 'El empresario solo puede con hasta 25 trabajadores y sin actividad peligrosa.' } },
+          { id: 'd', group: 'Modalidad', txt: 'Varias empresas del mismo centro comercial se juntan para la prevención.', expect: 'Servicio mancomunado', why: 'Cuenta como servicio propio de cada una.' },
+          { id: 'e', group: 'Modalidad', txt: 'La empresa contrata a una entidad especializada externa acreditada por la autoridad laboral.', expect: 'Servicio ajeno', why: 'Se acude a ella cuando el empresario no lo asume y los designados no bastan.' },
+          { id: 'f', group: 'Modalidad', txt: 'La empresa nombra a dos empleados con capacidad, tiempo, medios y acceso a la información.', expect: 'Trabajadores designados', why: 'Tienen que ser suficientes en número.' }
+        ]
+      },
+      {
+        t: 'Delegados y Comité', task: 'Elige cuántos delegados de prevención corresponden y si hace falta Comité.',
+        how: 'Delegados según la plantilla: <b>1</b> (1 a 49), <b>2</b> (50 a 100), <b>3</b> (101 a 500), <b>4</b> (501 a 1.000), <b>5</b> (1.001 a 2.000), <b>6</b> (2.001 a 3.000), <b>7</b> (3.001 a 4.000) y <b>8</b> (4.001 o más). El <b>Comité de Seguridad y Salud</b> es obligatorio con 50 o más trabajadores; es paritario (tantos delegados como representantes de la empresa) y colegiado (actúan juntos).',
+        hint: 'Los cortes son 50, 100, 500, 1.000, 2.000, 3.000 y 4.000.',
+        tokens: [['Delegados', ['1', '2', '3', '4', '5', '6', '7', '8']], ['Comité', ['Sí', 'No']]],
+        slots: [
+          { id: 'a', group: 'Delegados', txt: '30 trabajadores', expect: '1', why: 'De 1 a 49 trabajadores, 1 delegado.' },
+          { id: 'b', group: 'Delegados', txt: '80 trabajadores', expect: '2', why: 'De 50 a 100, 2 delegados.' },
+          { id: 'c', group: 'Delegados', txt: '250 trabajadores', expect: '3', why: 'De 101 a 500, 3 delegados.' },
+          { id: 'd', group: 'Delegados', txt: '900 trabajadores', expect: '4', why: 'De 501 a 1.000, 4 delegados.' },
+          { id: 'e', group: 'Delegados', txt: '1.500 trabajadores', expect: '5', why: 'De 1.001 a 2.000, 5 delegados.' },
+          { id: 'f', group: 'Delegados', txt: '5.000 trabajadores', expect: '8', why: 'Con 4.001 o más, 8 delegados.' },
+          { id: 'g', group: 'Comité', txt: '¿Comité de Seguridad y Salud con 40 trabajadores?', expect: 'No', why: 'Es obligatorio desde 50.' },
+          { id: 'h', group: 'Comité', txt: '¿Comité de Seguridad y Salud con 80 trabajadores?', expect: 'Sí', why: 'Con 50 o más es obligatorio.' }
+        ]
+      },
+      {
+        t: 'Verdadero o falso', task: 'Separa las frases ciertas de las falsas.', layout: 'dos',
+        how: 'El <b>plan de prevención</b> es obligatorio para todas las empresas y se guarda a disposición de la Autoridad Laboral, las autoridades sanitarias y los representantes de los trabajadores. Sus dos instrumentos son la evaluación de riesgos y la planificación de la acción preventiva.',
+        hint: 'Hay cuatro falsas.',
+        items: [
+          ['El plan de prevención es obligatorio para todas las empresas', 'Lo dicen los apuntes.'],
+          ['El empresario nunca puede asumir la vigilancia de la salud', 'Lo cubre una entidad externa.'],
+          ['El servicio propio tiene al menos 2 especialidades', 'De entre seguridad, higiene, ergonomía y psicosociología, y medicina del trabajo.'],
+          ['El servicio mancomunado cuenta como propio de cada empresa', 'Así lo tratan los apuntes.'],
+          ['Los delegados se eligen por y entre los representantes del personal', 'Es como se eligen.'],
+          ['El plan de prevención solo es obligatorio con 50 trabajadores o más', 'Es obligatorio para todas.'],
+          ['El Comité de Seguridad y Salud es obligatorio desde 25 trabajadores', 'Es desde 50.'],
+          ['Los servicios ajenos los acredita el empresario', 'Los acredita la autoridad laboral.'],
+          ['Paritario significa que lo forman solo trabajadores', 'Paritario es mismo número de delegados que de representantes de la empresa.']
+        ],
+        zones: [
+          { id: 'v', label: 'Verdadero', cls: 'si', expect: ['El plan de prevención es obligatorio para todas las empresas', 'El empresario nunca puede asumir la vigilancia de la salud', 'El servicio propio tiene al menos 2 especialidades', 'El servicio mancomunado cuenta como propio de cada empresa', 'Los delegados se eligen por y entre los representantes del personal'] },
+          { id: 'f', label: 'Falso', cls: 'no', expect: ['El plan de prevención solo es obligatorio con 50 trabajadores o más', 'El Comité de Seguridad y Salud es obligatorio desde 25 trabajadores', 'Los servicios ajenos los acredita el empresario', 'Paritario significa que lo forman solo trabajadores'] }
+        ],
+        recap: ['Plan de prevención: obligatorio para todas. Comité: desde 50, paritario y colegiado.', 'El empresario no puede asumir nunca la vigilancia de la salud.']
+      }
+    ],
+    final: { repaso: [
+      'Seis elementos: política, organización, evaluación, planificación, ejecución y auditoría.',
+      'Empresario: hasta 25 y sin actividad peligrosa. Servicio propio: más de 500, o 250-500 con actividad peligrosa.',
+      'Delegados: 1 (1-49), 2 (50-100), 3 (101-500)… hasta 8 (4.001 o más). Comité desde 50.'
+    ] }
+  },
+  {
+    id: 'derechos', grupo: 'ut12', tag: 'UT2 · Derechos', t: 'Derechos, obligaciones y responsabilidades', sub: 'Quién hace qué, la vigilancia de la salud y los 9 principios',
+    enun: ['Quién tiene que hacer cada cosa en prevención: la empresa, el trabajador como derecho o el trabajador como obligación. También la vigilancia de la salud (art. 22 LPRL), los principios del art. 15 y las responsabilidades de la empresa.'],
+    steps: [
+      {
+        t: '¿De quién es?', task: 'Pon cada frase en su columna.', layout: 'tres',
+        how: 'La <b>empresa</b> garantiza la seguridad y salud, integra la prevención y paga las medidas. El <b>trabajador</b> tiene derecho a información, formación, paralizar la actividad ante un riesgo grave e inminente, vigilancia de la salud y consulta y participación. Y está obligado a respetar las normas, usar bien los equipos, avisar de los riesgos, velar por su seguridad y la de los demás y cooperar.',
+        hint: 'Si es algo que el trabajador recibe, es un derecho; si es algo que tiene que hacer, una obligación.',
+        items: [
+          ['Pagar las medidas de seguridad', 'Las paga siempre la empresa, nunca el trabajador.'],
+          ['Hacer el plan de prevención y guardar la documentación', 'Es una obligación de la empresa.'],
+          ['Dar los equipos de protección', 'Es una obligación de la empresa.'],
+          ['Coordinarse con contratas y subcontratas', 'La empresa se coordina con las otras del mismo centro.'],
+          ['Recibir información y formación', 'Es un derecho del trabajador.'],
+          ['Parar ante un riesgo grave e inminente', 'Es un derecho del trabajador.'],
+          ['Ser consultado y participar', 'Es un derecho del trabajador.'],
+          ['Respetar las normas de prevención', 'Es una obligación del trabajador.'],
+          ['Usar bien máquinas, herramientas y EPI', 'Es una obligación del trabajador.'],
+          ['Avisar enseguida de cualquier riesgo', 'Al superior, y es una obligación del trabajador.'],
+          ['Cooperar con el empresario', 'Es una obligación del trabajador.']
+        ],
+        zones: [
+          { id: 'emp', label: 'Obligación de la empresa', expect: ['Pagar las medidas de seguridad', 'Hacer el plan de prevención y guardar la documentación', 'Dar los equipos de protección', 'Coordinarse con contratas y subcontratas'] },
+          { id: 'der', label: 'Derecho del trabajador', expect: ['Recibir información y formación', 'Parar ante un riesgo grave e inminente', 'Ser consultado y participar'] },
+          { id: 'obl', label: 'Obligación del trabajador', expect: ['Respetar las normas de prevención', 'Usar bien máquinas, herramientas y EPI', 'Avisar enseguida de cualquier riesgo', 'Cooperar con el empresario'] }
+        ],
+        recap: ['La empresa paga, planifica y da los equipos. El trabajador tiene derecho a información, formación, parar ante un riesgo grave, vigilancia de la salud y participar; y debe cumplir las normas, usar bien los equipos, avisar y cooperar.']
+      },
+      {
+        t: 'Vigilancia de la salud', task: 'Elige la respuesta de cada frase.',
+        how: 'La vigilancia de la salud (art. 22) es <b>voluntaria</b>: necesita el consentimiento del trabajador. Es obligatoria, con informe previo de los representantes, si es imprescindible para evaluar los efectos del trabajo, si la salud del trabajador puede ser un peligro para él o para otros, o si lo dice una ley. La información médica solo la ven el personal médico y las autoridades sanitarias; la empresa solo recibe si es <b>apto o no apto</b>.',
+        hint: 'Por defecto hace falta el consentimiento.',
+        tokens: [['Tipo', ['Voluntaria', 'Obligatoria']], ['Quién', ['Solo apto o no apto', 'Todo el informe médico', 'El personal médico', 'El propio empresario']]],
+        slots: [
+          { id: 'a', group: 'Tipo', txt: 'En general, la vigilancia de la salud es…', expect: 'Voluntaria', why: 'Necesita el consentimiento del trabajador.' },
+          { id: 'b', group: 'Tipo', txt: 'Cuando la salud del trabajador puede ser un peligro para otros', expect: 'Obligatoria', why: 'Es una de las excepciones.' },
+          { id: 'c', group: 'Tipo', txt: 'Cuando es imprescindible para evaluar los efectos del trabajo en la salud', expect: 'Obligatoria', why: 'Es otra de las excepciones.' },
+          { id: 'd', group: 'Quién', txt: 'Qué recibe la empresa', expect: 'Solo apto o no apto', why: 'Las conclusiones sobre la aptitud para el puesto y las medidas que haya que mejorar.',
+            bad: { 'Todo el informe médico': 'Se respeta la confidencialidad: la empresa no ve el informe médico.' } },
+          { id: 'e', group: 'Quién', txt: 'Quién ve la información médica', expect: 'El personal médico', why: 'El personal médico y las autoridades sanitarias.',
+            bad: { 'El propio empresario': 'El empresario nunca puede asumir la vigilancia de la salud ni ver la información médica.' } }
+        ]
+      },
+      {
+        t: 'Los 9 principios', task: 'Ordena los principios de la acción preventiva (art. 15 LPRL).', lang: 'text', prose: true,
+        how: 'Van de lo más eficaz a lo que complementa: primero <b>evitar</b> el riesgo; lo que no se pueda evitar, se <b>evalúa</b> y se combate en su origen. Luego se adapta el trabajo a la persona, se sigue la técnica, se sustituye lo peligroso, se planifica, se antepone lo colectivo a lo individual y, al final, se dan instrucciones.',
+        hint: 'El primero es evitar los riesgos y el último, dar instrucciones.',
+        code: '1. ⟦a⟧\n2. ⟦b⟧\n3. ⟦c⟧\n4. ⟦d⟧\n5. ⟦e⟧\n6. ⟦f⟧\n7. ⟦g⟧\n8. ⟦h⟧\n9. ⟦i⟧',
+        holes: {
+          a: { ok: ['Evitar los riesgos'], que: 'el principio 1' },
+          b: { ok: ['Evaluar los que no se pueden evitar'], que: 'el principio 2', bad: { 'Evitar los riesgos': 'Evitar es el primero. Solo lo que no se puede evitar se evalúa.' } },
+          c: { ok: ['Combatir los riesgos en su origen'], que: 'el principio 3' },
+          d: { ok: ['Adaptar el trabajo a la persona'], que: 'el principio 4' },
+          e: { ok: ['Tener en cuenta la evolución de la técnica'], que: 'el principio 5' },
+          f: { ok: ['Sustituir lo peligroso por lo que lo sea menos'], que: 'el principio 6' },
+          g: { ok: ['Planificar la prevención'], que: 'el principio 7' },
+          h: { ok: ['Anteponer la protección colectiva a la individual'], que: 'el principio 8' },
+          i: { ok: ['Dar instrucciones a los trabajadores'], que: 'el principio 9' }
+        },
+        recap: ['Evitar, evaluar, combatir en el origen, adaptar a la persona, técnica, sustituir, planificar, colectiva antes que individual e instrucciones.']
+      },
+      {
+        t: 'Responsabilidades de la empresa', task: 'Elige la responsabilidad de cada caso.',
+        how: '<b>Administrativa</b>: por incumplir la normativa; multa, suspensión, paralización o cierre. <b>Recargo de prestaciones</b>: accidente por falta de medidas; la empresa paga un 30 % a 50 % más. <b>Civil</b>: daño por culpa o negligencia; indemnización. <b>Penal</b>: poner en peligro grave la vida o la salud; prisión, multa o inhabilitación.',
+        hint: 'La penal es la más grave: puede haber prisión.',
+        tokens: [['Responsabilidad', ['Administrativa', 'Recargo de prestaciones', 'Civil', 'Penal']]],
+        slots: [
+          { id: 'a', group: 'Responsabilidad', txt: 'La inspección ve que no se cumple la normativa y multa a la empresa.', expect: 'Administrativa', why: 'Por incumplir la normativa de PRL.' },
+          { id: 'b', group: 'Responsabilidad', txt: 'Hay un accidente por falta de medidas y la prestación del trabajador sube entre un 30 % y un 50 %, que paga la empresa.', expect: 'Recargo de prestaciones', why: 'Ese recargo lo paga el empresario.' },
+          { id: 'c', group: 'Responsabilidad', txt: 'La empresa tiene que indemnizar por los daños causados por su negligencia.', expect: 'Civil', why: 'Indemnización por daños y perjuicios.' },
+          { id: 'd', group: 'Responsabilidad', txt: 'Se pone en peligro grave la vida de los trabajadores y hay condena de prisión.', expect: 'Penal', why: 'Prisión, multa o inhabilitación.' }
+        ]
+      }
+    ],
+    final: { repaso: [
+      'Las medidas las paga la empresa, nunca el trabajador.',
+      'Derechos: información, formación, parar ante riesgo grave e inminente, vigilancia de la salud, consulta y participación.',
+      'Vigilancia de la salud: voluntaria salvo excepciones; la empresa solo sabe si eres apto o no.',
+      'Art. 15: el primero es evitar los riesgos; la protección colectiva va antes que la individual.'
+    ] }
+  },
+  /* ====================== UT3, UT4 y UT5 ====================== */
+  {
+    id: 'factores', grupo: 'ut35', tag: 'UT3 · Riesgos', t: 'Factores de riesgo y daños', sub: 'Los 4 grupos de factores, los agentes y qué daño es cada caso',
+    enun: ['Hay 4 grandes grupos de factores de riesgo. Saber a cuál pertenece un riesgo te dice qué daño provoca y qué técnica de prevención lo combate.'],
+    steps: [
+      {
+        t: 'Los 4 grupos', task: 'Pon cada riesgo o rasgo en su grupo.', layout: 'dos',
+        how: '<b>Condiciones de seguridad</b>: riesgos mecánicos (caídas, golpes, cortes, aplastamientos) y eléctricos; provocan accidentes. <b>Medioambientales</b>: agentes físicos, químicos o biológicos; provocan enfermedades profesionales. <b>Ergonómicos</b>: la carga de trabajo, física y mental. <b>Psicosociales</b>: el puesto, la organización del trabajo y lo individual.',
+        hint: 'Los ergonómicos son la carga de trabajo; los psicosociales, la organización y el clima.',
+        items: [
+          ['Caída al mismo nivel', 'Riesgo mecánico: condiciones de seguridad.'],
+          ['Corte con una herramienta', 'Riesgo mecánico: condiciones de seguridad.'],
+          ['Riesgo eléctrico', 'También es de condiciones de seguridad.'],
+          ['Provocan accidentes de trabajo', 'Es lo propio de las condiciones de seguridad.'],
+          ['Ruido y vibraciones', 'Agentes físicos: medioambientales.'],
+          ['Virus y bacterias', 'Agentes biológicos: medioambientales.'],
+          ['Provocan enfermedades profesionales', 'Es lo propio de los medioambientales.'],
+          ['Manipulación de cargas y posturas', 'Carga física: ergonómicos.'],
+          ['Tareas intelectuales (carga mental)', 'Carga mental: ergonómicos.'],
+          ['Pueden causar fatiga y envejecimiento prematuro', 'Es lo que produce la carga de trabajo.'],
+          ['La organización del trabajo', 'Es un factor psicosocial.'],
+          ['Pueden causar insatisfacción, mobbing o burnout', 'Son los daños de los factores psicosociales.']
+        ],
+        zones: [
+          { id: 'seg', label: 'Condiciones de seguridad', expect: ['Caída al mismo nivel', 'Corte con una herramienta', 'Riesgo eléctrico', 'Provocan accidentes de trabajo'] },
+          { id: 'med', label: 'Medioambientales', expect: ['Ruido y vibraciones', 'Virus y bacterias', 'Provocan enfermedades profesionales'] },
+          { id: 'erg', label: 'Ergonómicos', expect: ['Manipulación de cargas y posturas', 'Tareas intelectuales (carga mental)', 'Pueden causar fatiga y envejecimiento prematuro'] },
+          { id: 'psi', label: 'Psicosociales', expect: ['La organización del trabajo', 'Pueden causar insatisfacción, mobbing o burnout'] }
+        ],
+        recap: ['Seguridad → accidentes. Medioambientales → enfermedades profesionales. Ergonómicos → fatiga. Psicosociales → insatisfacción, mobbing, burnout.']
+      },
+      {
+        t: 'Físicos, químicos o biológicos', task: 'Clasifica cada agente medioambiental.', layout: 'tres',
+        how: 'El daño de un agente medioambiental depende de la <b>concentración</b> y del <b>tiempo de exposición</b>. El <b>VLA</b> (Valor Límite Ambiental) marca la concentración máxima de un contaminante para que no dañe la salud.',
+        hint: 'Los físicos son energía (sonido, luz, calor, radiación).',
+        items: [
+          ['Ruido', 'Agente físico.'],
+          ['Iluminación', 'Agente físico.'],
+          ['Temperatura y humedad', 'Agente físico.'],
+          ['Radiaciones', 'Agente físico, ionizantes o no.'],
+          ['Sustancias inflamables o tóxicas', 'Sustancias peligrosas: agente químico.'],
+          ['Polvo y gases', 'Agente químico.'],
+          ['Agentes con VLA', 'Los contaminantes químicos tienen valor límite ambiental.'],
+          ['Hongos', 'Agente biológico.'],
+          ['Gusanos (parásitos)', 'Agente biológico.'],
+          ['Contagio por la sangre (vía parenteral)', 'Agente biológico.']
+        ],
+        zones: [
+          { id: 'fis', label: 'Físicos', expect: ['Ruido', 'Iluminación', 'Temperatura y humedad', 'Radiaciones'] },
+          { id: 'qui', label: 'Químicos', expect: ['Sustancias inflamables o tóxicas', 'Polvo y gases', 'Agentes con VLA'] },
+          { id: 'bio', label: 'Biológicos', expect: ['Hongos', 'Gusanos (parásitos)', 'Contagio por la sangre (vía parenteral)'] }
+        ],
+        recap: ['Físicos: ruido, vibraciones, radiaciones, temperatura, humedad, iluminación. Químicos: sustancias peligrosas, polvo, gases. Biológicos: virus, bacterias, hongos, parásitos, sangre.']
+      },
+      {
+        t: 'Radiaciones', task: 'Elige si cada radiación es ionizante o no.',
+        how: 'Las <b>ionizantes</b> tienen más energía y frecuencia: solo los <b>rayos X</b> y los <b>rayos gamma</b>. Las demás son no ionizantes: líneas de alta tensión, radio y TV, microondas, infrarrojos, luz visible, ultravioleta y telefonía móvil.',
+        hint: 'Solo hay dos ionizantes.',
+        tokens: [['Tipo', ['Ionizante', 'No ionizante']]],
+        slots: [
+          { id: 'a', group: 'Tipo', txt: 'Rayos X', expect: 'Ionizante', why: 'Es una de las dos ionizantes.' },
+          { id: 'b', group: 'Tipo', txt: 'Microondas', expect: 'No ionizante', why: 'Tiene menos energía.' },
+          { id: 'c', group: 'Tipo', txt: 'Ultravioleta (UV)', expect: 'No ionizante', why: 'Está entre las no ionizantes: tiene menos energía.' },
+          { id: 'd', group: 'Tipo', txt: 'Rayos gamma', expect: 'Ionizante', why: 'Es la otra ionizante.' },
+          { id: 'e', group: 'Tipo', txt: 'Telefonía móvil', expect: 'No ionizante', why: 'Tiene menos energía.' }
+        ]
+      },
+      {
+        t: '¿Qué daño es?', task: 'Elige el tipo de daño o la causa de cada caso.',
+        how: '<b>Accidente de trabajo</b>: lesión corporal, por cuenta ajena (hoy también propia) y con relación de causalidad. También cuentan el accidente <b>in itinere</b> (ir o volver del trabajo), los de tareas distintas a tu categoría y los de actos de salvamento. <b>Enfermedad profesional</b>: la que está en el cuadro del RD 1299/2006 (6 grupos; el 3 es el de agentes biológicos). <b>Mobbing</b>: presión al menos una vez por semana durante más de 6 meses. <b>Burnout</b>: desgaste en quien trata con clientes, usuarios o pacientes.',
+        hint: 'Un accidente al ir o volver del trabajo también es accidente de trabajo.',
+        tokens: [['Daño', ['Accidente de trabajo', 'Enfermedad profesional', 'Mobbing', 'Burnout', 'Estrés']], ['Causa', ['Técnica', 'Humana', 'Mixta']]],
+        slots: [
+          { id: 'a', group: 'Daño', txt: 'Te caes y te rompes un brazo de camino al trabajo.', expect: 'Accidente de trabajo', why: 'Es un accidente in itinere.' },
+          { id: 'b', group: 'Daño', txt: 'Te haces daño ayudando a rescatar a un compañero.', expect: 'Accidente de trabajo', why: 'Los actos de salvamento cuentan como accidente de trabajo.' },
+          { id: 'c', group: 'Daño', txt: 'Una sordera por años de ruido en la fábrica, recogida en el cuadro del RD 1299/2006.', expect: 'Enfermedad profesional', why: 'Está causada por las condiciones del trabajo y recogida en el cuadro.',
+            bad: { 'Accidente de trabajo': 'Un accidente es una lesión puntual. Un daño que aparece con años de exposición y está en el cuadro es enfermedad profesional.' } },
+          { id: 'd', group: 'Daño', txt: 'Un compañero te presiona y te humilla cada semana desde hace ocho meses.', expect: 'Mobbing', why: 'Presión psicológica sistemática, al menos una vez por semana durante más de 6 meses.' },
+          { id: 'e', group: 'Daño', txt: 'Una enfermera acaba agotada emocionalmente y trata a los pacientes con frialdad.', expect: 'Burnout', why: 'Desgaste emocional y despersonalización en quien trata con pacientes.',
+            bad: { 'Mobbing': 'En el mobbing alguien te acosa. Aquí nadie la presiona: el desgaste viene de tratar con pacientes. Es burnout.' } },
+          { id: 'f', group: 'Daño', txt: 'Las exigencias del trabajo superan lo que puedes afrontar.', expect: 'Estrés', why: 'Las demandas del entorno superan tu capacidad.' },
+          { id: 'g', group: 'Causa', txt: 'Una máquina sin resguardo de seguridad.', expect: 'Técnica', why: 'Es una condición insegura.' },
+          { id: 'h', group: 'Causa', txt: 'Un trabajador sin formación se salta un paso por descuido.', expect: 'Humana', why: 'Es un acto inseguro.' },
+          { id: 'i', group: 'Causa', txt: 'Una escalera rota y alguien que sube por ella con prisa y sin mirar.', expect: 'Mixta', why: 'Se dan las dos causas a la vez.' }
+        ]
+      }
+    ],
+    final: { repaso: [
+      'Cuatro grupos: seguridad, medioambientales, ergonómicos y psicosociales.',
+      'El daño de un contaminante depende de la concentración y del tiempo de exposición.',
+      'Ionizantes: solo rayos X y gamma.',
+      'In itinere también es accidente de trabajo. Enfermedad profesional: cuadro del RD 1299/2006.'
+    ] }
+  },
+  {
+    id: 'medidas', grupo: 'ut35', tag: 'UT4 · Medidas', t: 'Del riesgo al EPI', sub: 'Prevención o protección, técnica, protección colectiva y EPI',
+    enun: ['Ante un riesgo se sigue siempre la misma cadena: qué tipo de factor es, qué técnica lo previene, qué protección colectiva se pone primero y, como complemento, qué EPI se lleva.'],
+    steps: [
+      {
+        t: 'Prevención o protección', task: 'Separa lo que es prevención de lo que es protección.', layout: 'dos',
+        how: 'La <b>prevención</b> evita o reduce el riesgo y actúa sobre la <b>causa</b>. La <b>protección</b> no evita el riesgo: reduce sus consecuencias y actúa sobre el <b>trabajador</b>. Primero se intenta prevenir; lo que no se puede eliminar, se protege.',
+        hint: '¿Quita el riesgo o solo te protege de él?',
+        items: [
+          ['Evita o reduce el riesgo', 'Es prevención.'],
+          ['Actúa sobre la causa del riesgo', 'Es prevención.'],
+          ['Detectar, evaluar y eliminar riesgos', 'Es el ejemplo de prevención.'],
+          ['No evita el riesgo: reduce sus consecuencias', 'Es protección.'],
+          ['Actúa sobre el trabajador', 'Es protección.'],
+          ['Barandillas', 'Protección colectiva.'],
+          ['Casco', 'Protección individual (EPI).']
+        ],
+        zones: [
+          { id: 'pre', label: 'Prevención', expect: ['Evita o reduce el riesgo', 'Actúa sobre la causa del riesgo', 'Detectar, evaluar y eliminar riesgos'] },
+          { id: 'pro', label: 'Protección', expect: ['No evita el riesgo: reduce sus consecuencias', 'Actúa sobre el trabajador', 'Barandillas', 'Casco'] }
+        ],
+        recap: ['Prevención: sobre la causa. Protección: sobre el trabajador, primero la colectiva y después los EPI.']
+      },
+      {
+        t: 'Técnicas de prevención', task: 'Elige la técnica de cada frase.',
+        how: '<b>Seguridad en el trabajo</b>: contra los accidentes (locales, maquinaria, herramientas). <b>Higiene industrial</b>: contra los contaminantes ambientales; mide y compara con los VLA. <b>Ergonomía</b>: adapta el trabajo a la persona. <b>Psicología laboral</b>: riesgos psicosociales. <b>Medicina laboral</b>: vigilancia de la salud y rehabilitación.',
+        hint: 'Medir contaminantes es higiene; adaptar el puesto, ergonomía.',
+        tokens: [['Técnica', ['Seguridad en el trabajo', 'Higiene industrial', 'Ergonomía', 'Psicología laboral', 'Medicina laboral']]],
+        slots: [
+          { id: 'a', group: 'Técnica', txt: 'Lucha contra los accidentes de trabajo revisando locales, maquinaria y herramientas.', expect: 'Seguridad en el trabajo', why: 'Es la técnica contra los accidentes.' },
+          { id: 'b', group: 'Técnica', txt: 'Mide un contaminante en el aire y lo compara con su VLA.', expect: 'Higiene industrial', why: 'Previene las enfermedades profesionales.' },
+          { id: 'c', group: 'Técnica', txt: 'Pone un reposamuñecas y adapta el puesto a la persona.', expect: 'Ergonomía', why: 'Evita la fatiga física o mental.' },
+          { id: 'd', group: 'Técnica', txt: 'Cuida la selección de personal, la orientación profesional y el clima laboral.', expect: 'Psicología laboral', why: 'Previene los daños psicológicos.' },
+          { id: 'e', group: 'Técnica', txt: 'Hace la vigilancia de la salud y la rehabilitación.', expect: 'Medicina laboral', why: 'Mantiene la salud del trabajador.' }
+        ]
+      },
+      {
+        t: 'Caso 1: ruido', task: 'Completa la cadena para el ruido de las máquinas de un taller.', lang: 'text', prose: true,
+        how: 'El ruido es un agente físico (factor medioambiental), así que lo combate la <b>higiene industrial</b>. La protección colectiva va primero: <b>insonorización y aislamiento</b>. El EPI del oído, como complemento: <b>tapones u orejeras</b>.',
+        hint: 'Primero lo que protege a todos; después lo que lleva cada uno.',
+        code: 'Riesgo: ruido de las máquinas de un taller\nTipo de factor: ⟦f⟧\nTécnica de prevención: ⟦t⟧\nProtección colectiva (primero): ⟦c⟧\nEPI (complemento): ⟦e⟧',
+        holes: {
+          f: { ok: ['Medioambiental (agente físico)'], que: 'el tipo de factor' },
+          t: { ok: ['Higiene industrial'], que: 'la técnica', bad: { 'Seguridad en el trabajo': 'Seguridad en el trabajo lucha contra los accidentes. Contra un agente del ambiente, como el ruido, actúa la higiene industrial.' } },
+          c: { ok: ['Insonorización y aislamiento'], que: 'la protección colectiva' },
+          e: { ok: ['Tapones u orejeras'], que: 'el EPI', bad: { 'Insonorización y aislamiento': 'Eso protege a todos: es colectiva. El EPI lo lleva cada trabajador.' } }
+        },
+        extra: [['Seguridad en el trabajo', 'Es contra los accidentes, no contra los agentes del ambiente.'], ['Barandillas y redes', 'Son contra las caídas.'], ['Gafas', 'Protegen los ojos, no el oído.']],
+        recap: ['Ruido → medioambiental físico → higiene industrial → insonorización → tapones u orejeras.']
+      },
+      {
+        t: 'Caso 2: andamio', task: 'Completa la cadena para un trabajo en un andamio alto.', lang: 'text', prose: true,
+        how: 'Una caída a distinto nivel es un riesgo mecánico: <b>condiciones de seguridad</b>. Lo combate la <b>seguridad en el trabajo</b>. Protección colectiva: <b>barandillas y redes</b>. EPI de todo el cuerpo: <b>arnés</b>.',
+        hint: 'Las caídas provocan accidentes, no enfermedades.',
+        code: 'Riesgo: caída desde un andamio\nTipo de factor: ⟦f⟧\nTécnica de prevención: ⟦t⟧\nProtección colectiva (primero): ⟦c⟧\nEPI (complemento): ⟦e⟧',
+        holes: {
+          f: { ok: ['Condiciones de seguridad'], que: 'el tipo de factor', bad: { 'Medioambiental (agente físico)': 'Una caída no es un agente del ambiente: es un riesgo mecánico de las condiciones de seguridad.' } },
+          t: { ok: ['Seguridad en el trabajo'], que: 'la técnica' },
+          c: { ok: ['Barandillas y redes'], que: 'la protección colectiva' },
+          e: { ok: ['Arnés'], que: 'el EPI', bad: { 'Barandillas y redes': 'Protegen a todos: son colectivas.' } }
+        },
+        extra: [['Medioambiental (agente físico)', 'Una caída es un riesgo mecánico, no un agente del ambiente.'], ['Higiene industrial', 'Es contra los contaminantes, no contra las caídas.'], ['Tapones u orejeras', 'Son para el ruido.']],
+        recap: ['Caída → condiciones de seguridad → seguridad en el trabajo → barandillas y redes → arnés.']
+      },
+      {
+        t: 'Caso 3: polvo y gases', task: 'Completa la cadena para un taller con polvo y gases en el aire.', lang: 'text', prose: true,
+        how: 'El polvo y los gases son agentes químicos (medioambientales): <b>higiene industrial</b>. Protección colectiva contra los riesgos ambientales: <b>ventiladores y extractores</b>. EPI de las vías respiratorias: <b>mascarilla</b>.',
+        hint: 'Lo colectivo saca el aire sucio; el EPI filtra el que respiras.',
+        code: 'Riesgo: polvo y gases en el aire\nTipo de factor: ⟦f⟧\nTécnica de prevención: ⟦t⟧\nProtección colectiva (primero): ⟦c⟧\nEPI (complemento): ⟦e⟧',
+        holes: {
+          f: { ok: ['Medioambiental (agente químico)'], que: 'el tipo de factor' },
+          t: { ok: ['Higiene industrial'], que: 'la técnica' },
+          c: { ok: ['Ventiladores y extractores'], que: 'la protección colectiva' },
+          e: { ok: ['Mascarilla'], que: 'el EPI', bad: { 'Ventiladores y extractores': 'Protegen a todos: son colectivos.' } }
+        },
+        extra: [['Medioambiental (agente biológico)', 'Biológicos son virus, bacterias y hongos.'], ['Ergonomía', 'Adapta el puesto a la persona; no mide contaminantes.'], ['Guantes', 'Protegen las manos, no las vías respiratorias.']],
+        recap: ['Polvo y gases → medioambiental químico → higiene industrial → ventiladores y extractores → mascarilla.']
+      },
+      {
+        t: 'Los EPI', task: 'Pon cada obligación en su columna.', layout: 'dos',
+        how: 'Los EPI son un <b>complemento</b> de la protección colectiva y tienen que llevar la marca <b>CE</b>. El empresario los da gratis, vigila que se usen, informa y enseña a usarlos. El trabajador los usa y cuida, los guarda y avisa de cualquier defecto.',
+        hint: 'Quien paga y enseña, y quien usa y cuida.',
+        items: [
+          ['Darlos gratis', 'Los paga siempre el empresario.'],
+          ['Vigilar que se usen', 'Es del empresario.'],
+          ['Informar de qué riesgos protegen y cuándo usarlos', 'Es del empresario, antes de usarlos.'],
+          ['Enseñar a usarlos y dar instrucciones de mantenimiento', 'Es del empresario.'],
+          ['Usarlos y cuidarlos bien', 'Es del trabajador.'],
+          ['Guardarlos en su sitio después de usarlos', 'Es del trabajador.'],
+          ['Avisar enseguida de cualquier defecto o daño', 'Al superior; es del trabajador.']
+        ],
+        zones: [
+          { id: 'emp', label: 'Empresario', expect: ['Darlos gratis', 'Vigilar que se usen', 'Informar de qué riesgos protegen y cuándo usarlos', 'Enseñar a usarlos y dar instrucciones de mantenimiento'] },
+          { id: 'tra', label: 'Trabajador', expect: ['Usarlos y cuidarlos bien', 'Guardarlos en su sitio después de usarlos', 'Avisar enseguida de cualquier defecto o daño'] }
+        ],
+        recap: ['Empresario: gratis, vigilar, informar y enseñar. Trabajador: usar, cuidar, guardar y avisar.']
+      }
+    ],
+    final: { repaso: [
+      'Prevención: sobre la causa. Protección: sobre el trabajador.',
+      'La protección colectiva va antes que la individual; los EPI son un complemento, con marca CE.',
+      'Ruido: insonorización y tapones. Caídas: barandillas y arnés. Polvo y gases: extractores y mascarilla.',
+      'Seguridad contra accidentes, higiene contra contaminantes, ergonomía adapta el puesto.'
+    ] }
+  },
+  {
+    id: 'fuego', grupo: 'ut35', tag: 'UT4 y UT5 · Emergencias', t: 'Señales, fuego y emergencias', sub: 'Colores, clases de fuego, extintores y equipos de emergencia',
+    enun: ['La señalización complementa las demás medidas, no las sustituye. Aquí repasas los colores, cómo se apaga cada clase de fuego y quién actúa en cada tipo de emergencia.'],
+    steps: [
+      {
+        t: 'Colores de las señales', task: 'Elige el color de cada significado.',
+        how: '<b>Rojo</b>: prohibición, comportamientos peligrosos y material contra incendios. <b>Amarillo</b>: advertencia. <b>Azul</b>: obligación, por ejemplo usar un EPI. <b>Verde</b>: salvamento o auxilio (puertas, salidas, material y puestos de socorro).',
+        hint: 'El extintor está señalado en rojo; la salida de emergencia, en verde.',
+        tokens: [['Color', ['Rojo', 'Amarillo', 'Azul', 'Verde']]],
+        slots: [
+          { id: 'a', group: 'Color', txt: 'Prohibido fumar', expect: 'Rojo', why: 'Prohibición.' },
+          { id: 'b', group: 'Color', txt: 'Dónde está el extintor', expect: 'Rojo', why: 'El material contra incendios también va en rojo.',
+            bad: { 'Verde': 'Verde es salvamento y socorro. El material contra incendios va en rojo.' } },
+          { id: 'c', group: 'Color', txt: 'Atención: riesgo eléctrico', expect: 'Amarillo', why: 'Advertencia.' },
+          { id: 'd', group: 'Color', txt: 'Uso obligatorio del casco', expect: 'Azul', why: 'Obligación.' },
+          { id: 'e', group: 'Color', txt: 'Salida de emergencia', expect: 'Verde', why: 'Salvamento o auxilio.' }
+        ]
+      },
+      {
+        t: 'Clases de fuego', task: 'Elige la clase de cada fuego y el mejor agente extintor.',
+        how: '<b>A</b>: sólidos; agua pulverizada (excelente). <b>B</b>: líquidos; polvo BC (excelente), nunca agua a chorro. <b>C</b>: gases; polvo BC o ABC y cerrar la válvula siempre que se pueda. <b>D</b>: metales; polvos químicos especiales. El polvo <b>ABC</b> es polivalente: vale para A, B y C.',
+        hint: 'A de los sólidos, B de los líquidos, C de los gases y D de los metales.',
+        tokens: [['Clase', ['A', 'B', 'C', 'D']], ['Agente', ['Agua pulverizada', 'Polvo BC', 'Agua a chorro', 'Polvos especiales', 'Polvo ABC']]],
+        slots: [
+          { id: 'a', group: 'Clase', txt: 'Madera, plástico o tela', expect: 'A', why: 'Sólidos.' },
+          { id: 'b', group: 'Clase', txt: 'Gasolina, pinturas o disolventes', expect: 'B', why: 'Líquidos y sólidos que se licuan.' },
+          { id: 'c', group: 'Clase', txt: 'Butano o propano', expect: 'C', why: 'Gases. Además, cierra la válvula siempre que se pueda.' },
+          { id: 'd', group: 'Clase', txt: 'Magnesio o aluminio en polvo', expect: 'D', why: 'Metales.' },
+          { id: 'e', group: 'Agente', txt: 'El mejor para un fuego de clase A', expect: 'Agua pulverizada', why: 'Es excelente para sólidos.' },
+          { id: 'f', group: 'Agente', txt: 'El mejor para un fuego de gasolina', expect: 'Polvo BC', why: 'Es excelente para la clase B.',
+            bad: { 'Agua a chorro': 'Los fuegos de líquidos no se apagan con agua a chorro.' } },
+          { id: 'g', group: 'Agente', txt: 'Para un fuego de metales', expect: 'Polvos especiales', why: 'Polvos químicos especiales.' },
+          { id: 'h', group: 'Agente', txt: 'Uno solo que valga para A, B y C', expect: 'Polvo ABC', why: 'Es el polivalente.' }
+        ]
+      },
+      {
+        t: 'Triángulo y tetraedro', task: 'Completa los elementos del fuego.', lang: 'text', prose: true,
+        how: 'El <b>triángulo del fuego</b> tiene 3 elementos; si quitas uno, el fuego se apaga. El <b>tetraedro</b> añade un cuarto.',
+        hint: 'El comburente es el oxígeno.',
+        code: 'Triángulo: ⟦a⟧ + ⟦b⟧ + ⟦c⟧\nTetraedro: los tres + ⟦d⟧',
+        holes: {
+          a: { ok: ['Combustible'], que: 'un elemento del triángulo', set: 't' },
+          b: { ok: ['Comburente (oxígeno)'], que: 'un elemento del triángulo', set: 't' },
+          c: { ok: ['Calor'], que: 'un elemento del triángulo', set: 't' },
+          d: { ok: ['Reacción en cadena'], que: 'lo que añade el tetraedro', why: 'Es el cuarto elemento.' }
+        },
+        extra: [['Agua', 'Es un agente extintor, no un elemento del fuego.']],
+        recap: ['Triángulo: combustible, comburente (oxígeno) y calor. Tetraedro: además, la reacción en cadena.']
+      },
+      {
+        t: 'Emergencias', task: 'Elige el tipo de emergencia o el equipo de cada caso.',
+        how: '<b>Conato</b>: se controla fácil con el personal y los medios del centro. <b>Parcial</b>: hacen falta los equipos de intervención formados. <b>General</b>: peligro grave, ayuda externa y quizá evacuación. Equipos: el <b>jefe de emergencias</b> coordina y habla con los servicios externos; <b>primera intervención</b> usa los extintores de su zona; <b>alarma y evacuación</b> da la alarma y evacúa su zona.',
+        hint: 'Si tú solo lo apagas con el extintor de la zona, es un conato.',
+        tokens: [['Tipo', ['Conato de emergencia', 'Emergencia parcial', 'Emergencia general']], ['Equipo', ['Jefe de emergencias', 'Jefe de intervención', 'Alarma y evacuación', 'Primeros auxilios', 'Primera intervención', 'Segunda intervención']]],
+        slots: [
+          { id: 'a', group: 'Tipo', txt: 'Arde una papelera y la apagas con el extintor de la zona.', expect: 'Conato de emergencia', why: 'Se controla fácil y rápido con los medios del centro.' },
+          { id: 'b', group: 'Tipo', txt: 'Un fuego controlable que necesita a los equipos de intervención con formación especial.', expect: 'Emergencia parcial', why: 'Es controlable, pero no basta con cualquiera.' },
+          { id: 'c', group: 'Tipo', txt: 'Peligro grave: hace falta ayuda externa y puede que evacuar.', expect: 'Emergencia general', why: 'Medios propios y ayuda externa.' },
+          { id: 'd', group: 'Equipo', txt: 'Coordina todos los equipos y habla con los servicios externos.', expect: 'Jefe de emergencias', why: 'También da la alarma.' },
+          { id: 'e', group: 'Equipo', txt: 'Controla la emergencia con los extintores de su zona.', expect: 'Primera intervención', why: 'Usa los medios de su zona.',
+            bad: { 'Segunda intervención': 'La segunda ayuda cuando la primera no puede, con medios de zonas de al lado.' } },
+          { id: 'f', group: 'Equipo', txt: 'Da la alarma en su zona y dirige la evacuación.', expect: 'Alarma y evacuación', why: 'Es su función.' },
+          { id: 'g', group: 'Equipo', txt: 'Atiende a los heridos.', expect: 'Primeros auxilios', why: 'Es su función.' }
+        ]
+      }
+    ],
+    final: { repaso: [
+      'Rojo prohibición y contra incendios; amarillo advertencia; azul obligación; verde salvamento.',
+      'A sólidos (agua pulverizada), B líquidos (polvo BC, nunca agua a chorro), C gases (cerrar la válvula), D metales (polvos especiales). ABC polivalente.',
+      'Triángulo: combustible, comburente y calor; tetraedro: más la reacción en cadena.',
+      'Conato, parcial y general. Primera intervención usa los extintores de su zona.'
+    ] }
+  },
+  {
+    id: 'auxilios', grupo: 'ut35', tag: 'UT5 · Primeros auxilios', t: 'Primeros auxilios', sub: 'El protocolo PAS, quemaduras, fracturas y el botiquín',
+    enun: ['Los primeros auxilios son las pautas mínimas para preservar la vida, aliviar el sufrimiento y evitar secuelas. Explicar el protocolo PAS es una pregunta de escribir muy probable.'],
+    steps: [
+      {
+        t: 'El protocolo PAS', task: 'Ordena lo que haces ante un accidente.', lang: 'text', prose: true,
+        how: '<b>P · Proteger</b>: tú primero, con calma, buscando los riesgos y asegurando la zona y al herido. <b>A · Avisar</b>: al 112, diciendo qué ha pasado, dónde y cuántos heridos hay. <b>S · Socorrer</b>, solo si sabes: valoración primaria (consciencia y respiración); si no respira, RCP y desfibrilador; después, valoración secundaria.',
+        hint: 'Si tú te haces daño, ya hay dos heridos.',
+        code: 'P · Proteger\n1. ⟦a⟧\nA · Avisar\n2. ⟦b⟧\nS · Socorrer (solo si sabes)\n3. ⟦c⟧\n4. ⟦d⟧\n5. ⟦e⟧',
+        holes: {
+          a: { ok: ['Protegerte tú y asegurar la zona'], que: 'el paso 1' },
+          b: { ok: ['Llamar al 112'], que: 'el paso 2' },
+          c: { ok: ['Comprobar consciencia y respiración'], que: 'el paso 3', bad: { 'Si no respira, RCP y desfibrilador': 'Primero hay que saber si respira: la valoración primaria va antes que la RCP.' } },
+          d: { ok: ['Si no respira, RCP y desfibrilador'], que: 'el paso 4' },
+          e: { ok: ['Buscar fracturas, quemaduras y hemorragias'], que: 'el paso 5', bad: { 'Comprobar consciencia y respiración': 'Consciencia y respiración es la valoración primaria, que va antes. La secundaria busca fracturas, quemaduras y hemorragias.' } }
+        },
+        recap: ['Proteger → avisar al 112 → valoración primaria (consciencia y respiración) → RCP y DESA si no respira → valoración secundaria (fracturas, quemaduras y hemorragias).']
+      },
+      {
+        t: 'Quemaduras y fracturas', task: 'Elige el tipo de cada caso.',
+        how: 'Quemaduras según la profundidad: <b>1.er grado</b>, solo la epidermis (enrojecimiento y dolor, sin ampollas); <b>2.º grado</b>, epidermis y dermis (ampollas y mucho dolor); <b>3.er grado</b>, todas las capas (piel negra o blanquecina; no duele porque destruye los nervios). Fractura <b>cerrada</b>: la piel está entera. <b>Abierta</b>: el hueso rompe la piel.',
+        hint: 'La de 3.er grado no duele.',
+        tokens: [['Quemadura', ['1.er grado', '2.º grado', '3.er grado']], ['Fractura', ['Cerrada', 'Abierta']]],
+        slots: [
+          { id: 'a', group: 'Quemadura', txt: 'Piel roja y dolor, sin ampollas, como una quemadura del sol.', expect: '1.er grado', why: 'Solo afecta a la epidermis.' },
+          { id: 'b', group: 'Quemadura', txt: 'Ampollas y mucho dolor.', expect: '2.º grado', why: 'Afecta a la epidermis y a la dermis.' },
+          { id: 'c', group: 'Quemadura', txt: 'Piel negra o blanquecina, y no duele.', expect: '3.er grado', why: 'Afecta a todas las capas y destruye los nervios.',
+            bad: { '1.er grado': 'Que no duela no la hace leve: es la más grave, porque destruye los nervios.' } },
+          { id: 'd', group: 'Fractura', txt: 'Dolor, hinchazón y deformidad, pero no se ve el hueso.', expect: 'Cerrada', why: 'La piel está entera.' },
+          { id: 'e', group: 'Fractura', txt: 'El hueso ha roto la piel y está sangrando.', expect: 'Abierta', why: 'Hay herida y riesgo de infección: se tapa con gasa estéril.' }
+        ]
+      },
+      {
+        t: 'Qué hacer y qué no', task: 'Separa lo que se hace de lo que no se hace.', layout: 'dos',
+        how: '<b>Quemadura</b>: enfriar con agua unos minutos y cubrir con gasa estéril; no romper las ampollas, no quitar la ropa pegada y no echar pomadas. <b>Fractura</b>: no mover al herido ni recolocar el hueso; inmovilizar la zona tal como está y llamar al 112. El <b>botiquín</b> es obligatorio y no debe contener medicamentos.',
+        hint: 'Hay cinco que no se hacen.',
+        items: [
+          ['Enfriar la quemadura con agua unos minutos', 'Es lo primero con una quemadura.'],
+          ['Cubrir la quemadura con gasa estéril', 'Así se protege de infecciones.'],
+          ['Inmovilizar la fractura tal como está', 'Sin mover ni recolocar nada.'],
+          ['Tapar una fractura abierta con gasa estéril', 'Hay herida y riesgo de infección.'],
+          ['Romper las ampollas', 'No se rompen.'],
+          ['Quitar la ropa pegada a la quemadura', 'No se quita.'],
+          ['Echar pomada en la quemadura', 'No se echan pomadas.'],
+          ['Recolocar el hueso', 'Nunca: se inmoviliza tal como está.'],
+          ['Tener medicamentos en el botiquín', 'El botiquín no debe contener medicamentos.']
+        ],
+        zones: [
+          { id: 'si', label: 'Se hace', cls: 'si', expect: ['Enfriar la quemadura con agua unos minutos', 'Cubrir la quemadura con gasa estéril', 'Inmovilizar la fractura tal como está', 'Tapar una fractura abierta con gasa estéril'] },
+          { id: 'no', label: 'No se hace', cls: 'no', expect: ['Romper las ampollas', 'Quitar la ropa pegada a la quemadura', 'Echar pomada en la quemadura', 'Recolocar el hueso', 'Tener medicamentos en el botiquín'] }
+        ],
+        recap: ['Quemadura: agua y gasa estéril; ni ampollas, ni ropa pegada, ni pomadas.', 'Fractura: inmovilizar tal como está y llamar al 112. Botiquín sin medicamentos.']
+      }
+    ],
+    final: { repaso: [
+      'PAS: Proteger, Avisar (112) y Socorrer, en ese orden.',
+      'Valoración primaria: consciencia y respiración. Si no respira, RCP y DESA. Secundaria: fracturas, quemaduras y hemorragias.',
+      'Quemaduras de 1.er, 2.º y 3.er grado; la de 3.er grado no duele.',
+      'El botiquín no lleva medicamentos.'
+    ] }
+  }
+  ]
+};
+</script>
+<script>
+/* =====================================================================
+   Motor común de los tutores paso a paso (TutorPRO y TutorLND).
+   Sale de TutorBD: mismas fichas, mismos huecos, mismo arrastrar y soltar
+   y la misma forma de corregir. Añade un tipo de paso nuevo, «code»: un
+   trozo de código con huecos que se rellenan con piezas. Si el paso es de
+   XPath o de XSLT, la respuesta se ejecuta de verdad (con el motor de
+   lnd_ut3) y vale cualquier versión que dé el mismo resultado.
+
+   Se monta con `node fuente-creadores/tutores/montar.js <asig>`, que junta
+   la cabecera de TutorBD, comun/extra.css, <asig>/datos.js, los scripts
+   extra de <asig>/montar.json (opcional) y este archivo.
+
+   FORMATO DE window.TUTOR (lo define <asig>/datos.js)
+   {
+     store: 'tutorpro.v1',            // clave de localStorage del progreso
+     temaKey: 'tutorpro.tema',        // clave del tema (light | dark)
+     eyebrow: 'Programación · …',     // etiqueta sobre el título de la portada
+     intro: 'texto de la portada',
+     grupos: [['id', 'Título del grupo', 'Descripción'], …],   // Tutor.html?grupo=id abre la portada en ese grupo
+     xml: { clave: { archivo: 'hospital.xml', xml: '…', xml2: '…' } },  // solo si hay pasos con run
+     ejercicios: [{
+       id, grupo, t: 'título', sub: 'subtítulo', tag: 'etiqueta', top: 1 (examen real, opcional),
+       enun: ['párrafo', …],          // admiten **negrita**, «mono» y `código`
+       dado: ['Te dan:', 'java', 'código'],   // opcional, se ve bajo el enunciado (dadoNum: 1 numera sus líneas)
+       xmlKey: 'clave', xmlOpen: 1,   // opcional: enseña el XML de T.xml
+       nota: 'texto',                 // opcional, al final del enunciado
+       steps: [paso, …],
+       final: { h: 'título', p: 'texto', lang, code,      // pantalla final
+                sal: 'salida por pantalla', salH: 'título de la salida',
+                xslt: 'clave' (ejecuta code como hoja con ese XML),
+                xpaths: [['pregunta', 'expresión'], …], xml: 'clave',
+                repaso: ['idea que llevarse', …] }
+     }]
+   }
+   Cada paso: { t: 'título corto', task: 'qué hay que hacer', how: 'HTML con la teoría', hint: 'pista' } y además:
+   - Clasificar (zones): items: [['ficha', 'por qué va donde va'], …],
+       zones: [{ id, label, desc, cls: 'si' | 'no', expect: ['ficha', …] }], layout: 'dos' | 'tres',
+       prose: false (fichas en letra de código), recap: ['…'] (opcional, lo que se enseña al acertar).
+   - Elegir (slots): tokens: [['Grupo', ['valor', …]], …],
+       slots: [{ id, txt: 'frase', group: 'Grupo', expect: 'valor' | ['valor', 'equivalente'],
+                 why: 'explicación', bad: { 'valor malo': 'por qué no' } }].
+   - Código con huecos (code): lang: 'java' | 'pseudo' | 'xml' | 'xpath' | 'text',
+       code: 'texto con huecos ⟦id⟧', antes: 'frase sobre el código' (opcional), prose: true (piezas en letra normal),
+       num: true (numera las líneas; también vale en final),
+       holes: { id: { ok: ['pieza buena', 'equivalente aceptada', …], que: 'qué es este hueco',
+                      why: 'por qué va esa pieza', bad: { 'pieza': 'por qué no vale aquí' },
+                      set: 'g' (huecos intercambiables: vale cualquier orden dentro del grupo) } },
+       extra: [['pieza falsa', 'por qué no vale'], …],
+       run: 'xpath' | 'xslt', xml: 'clave'  // se ejecuta: vale lo que dé el mismo resultado que la solución
+                                           // con xml y xml2 (necesita el motor de lnd_ut3 en montar.json).
+   ===================================================================== */
+(() => {
+'use strict';
+const T = window.TUTOR;
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/«([^»]+)»/g, '«<span class="mono">$1</span>»').replace(/`([^`]+)`/g, '<code class="mono">$1</code>');
+const lista = arr => arr.length <= 1 ? arr.join('') : arr.slice(0, -1).join(', ') + ' y ' + arr[arr.length - 1];
+const plano = s => String(s).split('**').join('');
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
+
+/* Barajado estable (mismo orden cada vez para el mismo paso) */
+function shuffle(arr, seed) {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+/* ---------- progreso guardado ---------- */
+const STORE = T.store;
+let DB = {};
+try { DB = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { DB = {}; }
+if (!DB || typeof DB !== 'object' || Array.isArray(DB)) DB = {};
+Object.keys(DB).forEach(k => { const v = DB[k]; if (!v || typeof v !== 'object' || !Array.isArray(v.solved) || !v.st || typeof v.st !== 'object') delete DB[k]; });
+function save() { try { localStorage.setItem(STORE, JSON.stringify(DB)); } catch (e) { /* sin almacenamiento: se sigue sin guardar */ } }
+
+/* ---------- preparación de los pasos ---------- */
+const HOLE = /⟦(\w+)⟧/g;
+const EXS = T.ejercicios;
+EXS.forEach(ex => ex.steps.forEach((s, k) => {
+  s.kind = s.kind || (s.code != null ? 'code' : s.slots ? 'slots' : 'zones');
+  if (s.kind === 'code') {
+    s.holeIds = [...s.code.matchAll(HOLE)].map(m => m[1]);
+    s.holeIds.forEach(h => { if (!s.holes[h]) throw new Error(ex.id + ' paso ' + (k + 1) + ': falta el hueco ' + h); });
+    const labels = s.holeIds.map(h => ({ label: s.holes[h].ok[0] }));
+    (s.extra || []).forEach(([label, why]) => labels.push({ label, why, extra: 1 }));
+    s.chips = shuffle(labels, ex.id + '|' + k).map((c, i) => ({ ...c, id: 'p' + i, cls: s.prose ? 'txt' : '' }));
+  } else if (s.kind === 'zones') {
+    s.chips = shuffle(s.items.map(([label, why]) => ({ label, why })), ex.id + '|' + k).map((c, i) => ({ ...c, id: 'c' + i, cls: s.prose === false ? '' : 'txt' }));
+  }
+}));
+function exState(id) {
+  /* Si cambian los pasos de un ejercicio, el progreso viejo ya no vale: se empieza de cero */
+  const ex = EXS.find(e => e.id === id), sig = ex ? ex.steps.map(s => s.t + ':' + (s.holeIds || []).join(',')).join('|') : '';
+  let E = DB[id];
+  if (!E || E.sig !== sig) E = DB[id] = { i: 0, st: {}, solved: [] };
+  E.sig = sig;
+  return E;
+}
+let cur = null;      // { ex, steps, i }
+function stState() {
+  const E = exState(cur.ex.id);
+  const s = E.st[cur.i] || (E.st[cur.i] = { place: {}, slots: {}, tries: 0 });
+  s.place = s.place || {}; s.slots = s.slots || {};
+  return s;
+}
+let res = null;      // resultado de la última comprobación (no se guarda)
+let selected = null; // ficha o etiqueta seleccionada con un toque
+
+/* ---------- XML de los ejercicios de LND (XPath y XSLT) ---------- */
+const DOCS = {};
+function doc(key, n) {
+  const k = key + '|' + n;
+  if (!DOCS[k]) DOCS[k] = new DOMParser().parseFromString(T.xml[key][n === 2 ? 'xml2' : 'xml'], 'application/xml');
+  return DOCS[k];
+}
+
+/* =====================================================================
+   PINTADO
+   ===================================================================== */
+function home(grupo) {
+  cur = null; res = null; selected = null;
+  $('#ex-name').textContent = '';
+  $('#app').innerHTML = `
+    <section class="hero">
+      <span class="eyebrow">${esc(T.eyebrow)}</span>
+      <h1>Aprende a hacer los ejercicios, paso a paso</h1>
+      <p>${esc(T.intro)}</p>
+    </section>
+    ${T.grupos.map(([g, t, d]) => `<section class="grupo" data-grupo="${esc(g)}"><h2>${esc(t)}</h2><p>${esc(d)}</p><div class="cards">${EXS.filter(e => e.grupo === g).map(cardHTML).join('')}</div></section>`).join('')}
+    <p class="ayuda-dnd" style="margin-top:36px">Tu progreso se guarda en este navegador. <button class="btn ghost" id="reset-all">Borrar todo el progreso</button></p>`;
+  document.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => openEx(c.dataset.id)));
+  const ra = $('#reset-all');
+  ra.addEventListener('click', () => {
+    if (ra.dataset.ok) { DB = {}; save(); home(); toast('Progreso borrado.'); }
+    else { ra.dataset.ok = 1; ra.textContent = 'Pulsa otra vez para confirmar'; }
+  });
+  window.scrollTo(0, 0);
+  if (grupo) irAGrupo(grupo);
+}
+/* ?grupo=<id> (lo pasa el menú de repaso): sube ese grupo arriba y lo marca un momento con una raya de cobre.
+   Con window.scrollTo y no scrollIntoView, para no mover la página que tenga el tutor dentro (embed=1). */
+function irAGrupo(id) {
+  const sec = [...document.querySelectorAll('.grupo[data-grupo]')].find(s => s.dataset.grupo === id);
+  if (!sec) return;
+  const quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Se mide cuando ya han cargado la página y las fuentes: antes, la portada aún cambia de alto y el grupo no quedaría arriba */
+  const cargada = document.readyState === 'complete' ? Promise.resolve() : new Promise(r => window.addEventListener('load', r, { once: true }));
+  cargada.then(() => document.fonts && document.fonts.ready).catch(() => {}).then(() => requestAnimationFrame(() => {
+    if (!sec.isConnected) return; // ya se ha abierto un ejercicio
+    const barra = $('.top') ? $('.top').offsetHeight : 0;
+    window.scrollTo({ top: Math.max(0, sec.getBoundingClientRect().top + window.scrollY - barra - 16), behavior: quieto ? 'auto' : 'smooth' });
+    sec.classList.add('marcado');
+    setTimeout(() => sec.classList.remove('marcado'), 2600);
+  }));
+}
+function cardHTML(e) {
+  const n = e.steps.length, d = exState(e.id).solved.length;
+  return `<button class="card ${d >= n ? 'hecho' : ''}" data-id="${e.id}">
+    <span class="tag">${esc(e.tag)}</span>${e.top ? '<span class="tag top">Examen real</span>' : ''}<h3>${esc(e.t)}</h3><span class="sub">${esc(e.sub)}</span>
+    <span class="prog"><span class="bar"><i style="width:${Math.round(100 * d / n)}%"></i></span>${d >= n ? 'Completado' : d + ' de ' + n + ' pasos'}</span></button>`;
+}
+
+function openEx(id) {
+  const ex = EXS.find(e => e.id === id);
+  const E = exState(id);
+  cur = { ex, steps: ex.steps, i: Math.min(E.i, ex.steps.length) };
+  res = null; selected = null;
+  $('#ex-name').textContent = ex.t;
+  $('#app').innerHTML = `<div class="ej"><aside class="enun" id="enun"></aside><section class="trabajo"><nav class="pasos" id="pasos" aria-label="Pasos"></nav><div id="paso"></div></section></div>`;
+  $('#enun').innerHTML = enunHTML(ex);
+  render();
+  window.scrollTo(0, 0);
+}
+
+function enunHTML(ex) {
+  let h = `<h2>Enunciado</h2>${ex.enun.map(p => `<p>${md(p)}</p>`).join('')}`;
+  if (ex.dado) h += `<p class="campos-h">${esc(ex.dado[0])}</p>${codeView(ex.dado[2], ex.dado[1], ex.dadoNum)}`;
+  if (ex.xmlKey) {
+    const x = T.xml[ex.xmlKey];
+    h += `<details class="xml-det" ${ex.xmlOpen ? 'open' : ''}><summary>${esc(x.archivo)}</summary>${codeView(x.xml, 'xml')}</details>`;
+  }
+  if (ex.nota) h += `<p class="nota-enun">${md(ex.nota)}</p>`;
+  return h;
+}
+
+function render() {
+  const { steps, i } = cur, E = exState(cur.ex.id);
+  $('#pasos').innerHTML = steps.map((s, j) => {
+    const done = E.solved.includes(j), can = j <= i || done || E.solved.includes(j - 1);
+    return `<button class="paso-btn ${done ? 'hecho' : ''} ${j === i ? 'actual' : ''}" data-j="${j}" ${can ? '' : 'disabled'}><span class="n">${done ? '✓' : j + 1}</span><span class="t">${esc(s.t)}</span></button>`;
+  }).join('') + `<button class="paso-btn ${i === steps.length ? 'actual' : ''}" data-j="${steps.length}" ${E.solved.length >= steps.length ? '' : 'disabled'}><span class="n">★</span><span class="t">Resultado</span></button>`;
+  document.querySelectorAll('.paso-btn').forEach(b => b.addEventListener('click', () => { cur.i = +b.dataset.j; E.i = cur.i; save(); res = null; selected = null; render(); }));
+  if (i >= steps.length) return renderFinal();
+  $('.ej').classList.remove('fin');
+  const s = steps[i], st = stState();
+  const solved = E.solved.includes(i);
+  let body = '';
+  if (s.kind === 'slots') body = `<div class="pool-wrap">${tokensHTML(s)}</div>` + slotsHTML(s, st);
+  else if (s.kind === 'code') body = `<div class="pool-wrap">${poolHTML(s, st)}</div>${s.antes ? `<p class="antes">${md(s.antes)}</p>` : ''}${codeHTML(s, st)}${runHTML(s, st)}`;
+  else body = `<div class="pool-wrap">${poolHTML(s, st)}</div>` + zonesHTML(s, st);
+  $('#paso').innerHTML = `<article class="paso">
+    <span class="eyebrow">Paso ${i + 1} de ${steps.length}</span>
+    <h2>${esc(s.t)}</h2>
+    <p class="tarea">${md(s.task)}</p>
+    <div class="como">${s.how}</div>
+    ${st.hint ? `<div class="pista"><b>Pista:</b> ${md(s.hint)}</div>` : ''}
+    <p class="ayuda-dnd">Arrastra con el ratón o el dedo. También puedes tocar una ficha y después tocar dónde va. Toca una ficha ya colocada para devolverla.</p>
+    ${body}
+    <div class="acciones">
+      <button class="btn pri" id="b-check">Comprobar</button>
+      ${st.hint ? '' : '<button class="btn" id="b-hint">Pista</button>'}
+      ${st.tries > 0 && !solved ? '<button class="btn ghost" id="b-sol">Ver solución</button>' : ''}
+      <span class="sp"></span>
+      <button class="btn ghost" id="b-reset">Empezar el paso de nuevo</button>
+      ${solved ? `<button class="btn pri" id="b-next">${i + 1 < steps.length ? 'Siguiente paso →' : 'Ver resultado →'}</button>` : ''}
+    </div>
+    <div id="fb">${fbHTML(s)}</div>
+  </article>`;
+  $('#b-check').onclick = () => check(true);
+  const bh = $('#b-hint'); if (bh) bh.onclick = () => { st.hint = 1; save(); render(); };
+  const bs = $('#b-sol'); if (bs) bs.onclick = () => showSolution();
+  $('#b-reset').onclick = () => { E.st[i] = { place: {}, slots: {}, tries: st.tries, hint: st.hint }; save(); res = null; selected = null; render(); };
+  const bn = $('#b-next'); if (bn) bn.onclick = () => { cur.i = i + 1; E.i = cur.i; save(); res = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+}
+
+function chipHTML(c, st, opts = {}) {
+  const bad = res && res.bad.has(c.id), good = res && res.ok && !opts.noGood;
+  return `<button type="button" class="chip ${c.cls || ''} ${bad ? 'mal' : ''} ${good ? 'bien' : ''} ${selected === 'c|' + c.id ? 'sel' : ''}" data-drag="c|${esc(c.id)}" data-chip="${esc(c.id)}"><span>${esc(c.label)}</span></button>`;
+}
+function tokHTML(group, v) {
+  const key = 't|' + group + '|' + v;
+  return `<button type="button" class="chip tok ${selected === key ? 'sel' : ''}" data-drag="${esc(key)}">${esc(v)}</button>`;
+}
+function tokensHTML(s) {
+  return `<div class="tokens">${s.tokens.map(([g, vals]) => `<div class="tok-grupo"><span class="pool-lbl">${esc(g)}</span>${vals.map(v => tokHTML(g, v)).join('')}</div>`).join('')}</div>`;
+}
+function poolHTML(s, st) {
+  const inPool = s.chips.filter(c => !st.place[c.id]);
+  const vacio = s.kind === 'code' ? 'Todas las piezas colocadas. Pulsa «Comprobar».' : 'Todas las fichas colocadas. Pulsa «Comprobar».';
+  return `<div class="pool-lbl">${s.kind === 'code' ? 'Piezas' : 'Fichas'}</div><div tabindex="0" role="button" aria-label="Devolver al montón" class="pool dz ${inPool.length ? '' : 'vacio'}" data-vacio="${esc(vacio)}" data-zone="pool">${inPool.map(c => chipHTML(c, st, { noGood: 1 })).join('')}</div>`;
+}
+function zonesHTML(s, st) {
+  return `<div class="zonas ${s.layout || ''}">${s.zones.map(z => {
+    const inside = s.chips.filter(c => st.place[c.id] === z.id);
+    return `<div tabindex="0" role="button" aria-label="Soltar en ${esc(z.label)}" class="zona dz ${z.cls || ''} ${res && res.badZones.has(z.id) ? 'mal-z' : ''}" data-zone="${esc(z.id)}">
+      <h4 class="${z.mono ? 'mono' : ''}">${esc(z.label)}</h4>${z.desc ? `<div class="desc">${esc(z.desc)}</div>` : ''}
+      <div class="dentro">${inside.map(c => chipHTML(c, st)).join('')}</div></div>`;
+  }).join('')}</div>`;
+}
+function slotHTML(id, st, group, ph, cls = '') {
+  const v = st.slots[id];
+  const bad = res && res.bad.has(id), good = res && res.ok;
+  return `<span tabindex="0" role="button" aria-label="Hueco" class="slot dz ${v ? 'lleno' : ''} ${bad ? 'mal' : ''} ${good ? 'bien' : ''} ${cls}" data-zone="${esc(id)}" data-group="${esc(group)}">${v ? `<button type="button" class="chip tok" data-clear="${esc(id)}" title="Quitar">${esc(v)}</button>` : esc(ph)}</span>`;
+}
+function slotsHTML(s, st) {
+  return `<div class="escenarios">${s.slots.map(sl => `<div class="esc"><span>${md(sl.txt)}</span>${slotHTML(sl.id, st, sl.group, 'Suelta aquí', 'ancho')}</div>`).join('')}</div>`;
+}
+
+/* ---------- código con huecos ---------- */
+const KW = {
+  java: /\b(?:public|private|static|void|int|long|double|boolean|char|String|if|else|for|while|do|switch|case|break|default|return|new|true|false|null|enum)\b/,
+  pseudo: /\b(?:PROGRAMA|ENTORNO|INICIO|FIN|MIENTRAS|HACER|HASTA|QUE|SI|NO|ENTONCES|MOSTRAR|LEER|PARA|DESDE|INCREMENTANDO|DECREMENTANDO|EN|MOD|Y|O|VERDADERO|FALSO|entero|real|cadena|logico)\b/
+};
+function hl(t, lang) {
+  if (!t) return '';
+  if (lang === 'xml') {
+    return t.split(/(<!--[\s\S]*?-->|"[^"\n]*"|'[^'\n]*'|<\/?[\w:.!?-]+|\/?>|\?>)/).map((p, k) => {
+      if (k % 2 === 0 || !p) return esc(p);
+      if (p.startsWith('<!--')) return `<span class="hl-com">${esc(p)}</span>`;
+      if (p[0] === '"' || p[0] === "'") return `<span class="hl-str">${esc(p)}</span>`;
+      return `<span class="hl-tag">${esc(p)}</span>`;
+    }).join('');
+  }
+  if (lang === 'java' || lang === 'pseudo') {
+    const re = new RegExp('(//.*$|"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|' + KW[lang].source + ')', 'g');
+    return t.split(re).filter(p => p !== undefined).map((p, k, a) => {
+      if (!p) return '';
+      if (p.startsWith('//')) return `<span class="hl-com">${esc(p)}</span>`;
+      if (p[0] === '"' || p[0] === "'") return `<span class="hl-str">${esc(p)}</span>`;
+      if (new RegExp('^' + KW[lang].source + '$').test(p)) return `<span class="hl-kw">${esc(p)}</span>`;
+      return esc(p);
+    }).join('');
+  }
+  return esc(t);
+}
+function codeLines(code, lang, hole) {
+  return code.split('\n').map(line => {
+    const ind = line.match(/^ */)[0].length;
+    const body = line.slice(ind).split(/(⟦\w+⟧)/).map(part => {
+      const m = part.match(/^⟦(\w+)⟧$/);
+      return m && hole ? hole(m[1]) : hl(part, lang);
+    }).join('');
+    return `<div class="ln" style="--ind:${ind}">${body || '&#8203;'}</div>`;
+  }).join('');
+}
+function codeView(code, lang, num) { return `<div class="codigo lang-${lang} ${num ? 'con-num' : ''}">${codeLines(code, lang)}</div>`; }
+function codeHTML(s, st) {
+  const hole = h => {
+    const c = s.chips.find(c => st.place[c.id] === 'h:' + h);
+    const bad = res && res.badZones.has('h:' + h), good = res && res.ok;
+    return `<span tabindex="0" role="button" aria-label="Hueco" class="slot hueco dz ${c ? 'lleno' : ''} ${bad ? 'mal' : ''} ${good ? 'bien' : ''}" data-zone="h:${h}">${c ? chipHTML(c, st, { noGood: 1 }) : '&nbsp;'}</span>`;
+  };
+  return `<div class="codigo lang-${s.lang} ${s.num ? 'con-num' : ''}">${codeLines(s.code, s.lang, hole)}</div>`;
+}
+/* Texto del código con lo que haya en cada hueco (o lo correcto, si sol) */
+function filled(s, st, sol) {
+  return s.code.replace(HOLE, (m, h) => {
+    if (sol) return s.holes[h].ok[0];
+    const c = s.chips.find(c => st.place[c.id] === 'h:' + h);
+    return c ? c.label : '';
+  });
+}
+const allFilled = (s, st) => s.holeIds.every(h => s.chips.some(c => st.place[c.id] === 'h:' + h));
+
+/* Ejecución de XPath y XSLT (motor de lnd_ut3) */
+function nodoTxt(n) {
+  if (n.nodeType === 2) return n.name + '="' + n.value + '"';
+  if (n.nodeType === 3 || n.nodeType === 4) return '«' + n.nodeValue.trim() + '»';
+  if (n.nodeType === 9) return 'el documento entero';
+  const at = [...n.attributes].map(a => ' ' + a.name + '="' + a.value + '"').join('');
+  const hijos = [...n.childNodes].some(x => x.nodeType === 1);
+  return hijos ? '<' + n.nodeName + at + '>…' : '<' + n.nodeName + at + '>' + n.textContent.trim() + '</' + n.nodeName + '>';
+}
+function xpRes(expr, key, n) { return probarXPath(expr, doc(key, n)); }
+function resTxt(r) {
+  if (r.error) return { err: r.error };
+  if (r.tipo === 'nodos') return { n: r.nodos.length, items: r.nodos.slice(0, 10).map(nodoTxt), mas: r.nodos.length > 10 ? r.nodos.length - 10 : 0 };
+  return { val: r.tipo === 'num' ? String(r.v).replace('.', ',') : r.tipo === 'bool' ? (r.v ? 'verdadero (true)' : 'falso (false)') : '«' + r.v + '»' };
+}
+function xsltRun(sheet, key, n) {
+  try { return { caja: transformar(doc(key, n), sheet) }; }
+  catch (e) { return { err: e instanceof ErrorHoja ? e.message : 'La hoja da un error: ' + e.message }; }
+}
+function runHTML(s, st) {
+  if (!s.run) return '';
+  if (!allFilled(s, st)) return `<div class="salida vacia"><span class="salida-h">${s.run === 'xpath' ? 'Resultado de tu expresión' : 'Lo que sale con tu hoja'}</span><p>Cuando rellenes todos los huecos, aquí verás lo que devuelve con ${esc(T.xml[s.xml].archivo)}.</p></div>`;
+  const txt = filled(s, st);
+  if (s.run === 'xpath') {
+    const r = resTxt(xpRes(txt, s.xml, 1));
+    return `<div class="salida"><span class="salida-h">Resultado de tu expresión con ${esc(T.xml[s.xml].archivo)}</span><div class="expr mono">${esc(txt)}</div>${r.err ? `<p class="salida-err">${esc(r.err)}</p>` : r.val != null ? `<p>Devuelve ${esc(r.val)}.</p>` : `<p>${r.n === 0 ? 'No devuelve ningún nodo.' : 'Devuelve ' + r.n + (r.n === 1 ? ' nodo:' : ' nodos:')}</p>${r.n ? `<ul class="nodos">${r.items.map(t => `<li class="mono">${esc(t)}</li>`).join('')}${r.mas ? `<li>… y ${r.mas} más</li>` : ''}</ul>` : ''}`}</div>`;
+  }
+  const r = xsltRun(txt, s.xml, 1);
+  return `<div class="salida"><span class="salida-h">Lo que sale con tu hoja (${esc(T.xml[s.xml].archivo)})</span>${r.err ? `<p class="salida-err">${esc(r.err)}</p>` : `<div class="html-out">${r.caja.innerHTML}</div>`}</div>`;
+}
+
+function fbHTML(s) {
+  if (!res) {
+    const E = exState(cur.ex.id);
+    if (E.solved.includes(cur.i)) return `<div class="fb ok"><h3>Paso superado</h3><p style="margin:0;color:var(--text-2)">Puedes repasarlo o seguir con el siguiente.</p></div>`;
+    return '';
+  }
+  if (res.sol) return `<div class="fb sol"><h3>Solución de este paso</h3><ul>${res.items.map(t => `<li>${md(t)}</li>`).join('')}</ul></div>`;
+  if (res.ok) return `<div class="fb ok"><h3>¡Correcto!</h3><ul>${res.items.map(t => `<li>${md(t)}</li>`).join('')}</ul></div>`;
+  return `<div class="fb mal"><h3>${res.items.length === 1 ? 'Hay una cosa que corregir' : 'Hay ' + res.items.length + ' cosas que corregir'}</h3><ul>${res.items.map(t => `<li>${md(t)}</li>`).join('')}</ul></div>`;
+}
+
+function renderFinal() {
+  const ex = cur.ex, f = ex.final;
+  const idx = EXS.indexOf(ex), next = EXS[idx + 1];
+  $('.ej').classList.add('fin');
+  let salida = '';
+  if (f.sal) salida = `<h3 class="fin-h">${esc(f.salH || 'Lo que muestra por pantalla')}</h3><pre class="consola">${esc(f.sal)}</pre>`;
+  if (f.xslt) { const r = xsltRun(f.code, f.xslt, 1); salida = `<h3 class="fin-h">Lo que sale con ${esc(T.xml[f.xslt].archivo)}</h3><div class="salida"><div class="html-out">${r.err ? esc(r.err) : r.caja.innerHTML}</div></div>`; }
+  if (f.xpaths) salida = `<h3 class="fin-h">Las expresiones del ejercicio</h3><div class="xp-res">${f.xpaths.map(([q, e]) => { const r = resTxt(xpRes(e, f.xml, 1)); return `<div><p>${md(q)}</p><div class="expr mono">${esc(e)}</div><p class="xp-r">${r.err ? esc(r.err) : r.val != null ? 'Devuelve ' + esc(r.val) : r.n === 0 ? 'Ningún nodo' : esc(r.items.join(' · ')) + (r.mas ? ' … y ' + r.mas + ' más' : '')}</p></div>`; }).join('')}</div>`;
+  $('#paso').innerHTML = `<article class="paso final">
+    <span class="eyebrow">Ejercicio completado</span>
+    <h2>Has resuelto <span class="grad">${esc(ex.t)}</span></h2>
+    ${f.code && !f.xpaths ? `<h3 class="fin-h">${esc(f.h)}</h3>${f.p ? `<p class="fin-p">${md(f.p)}</p>` : ''}${codeView(f.code, f.lang, f.num)}` : ''}
+    ${salida}
+    ${f.repaso ? `<h3 class="fin-h">Lo que tienes que llevarte</h3><ul class="fin-l">${f.repaso.map(t => `<li>${md(t)}</li>`).join('')}</ul>` : ''}
+    <div class="acciones" style="justify-content:center">
+      <button class="btn" id="f-home">Volver al inicio</button>
+      <button class="btn ghost" id="f-again">Repetir este ejercicio</button>
+      ${next ? `<button class="btn pri" id="f-next">Siguiente: ${esc(next.t)} →</button>` : ''}
+    </div></article>`;
+  $('#f-home').onclick = home;
+  $('#f-again').onclick = () => { delete DB[ex.id]; exState(ex.id); save(); openEx(ex.id); };
+  if (next) $('#f-next').onclick = () => openEx(next.id);
+}
+
+/* =====================================================================
+   COMPROBACIÓN
+   ===================================================================== */
+function evaluate(s, st) {
+  return s.kind === 'slots' ? checkSlots(s, st) : s.kind === 'code' ? checkCode(s, st) : checkZones(s, st);
+}
+function check(user) {
+  const s = cur.steps[cur.i], st = stState();
+  const r = evaluate(s, st);
+  res = r;
+  const E = exState(cur.ex.id);
+  if (r.ok) {
+    if (!E.solved.includes(cur.i)) E.solved.push(cur.i);
+    if (!r.items.length) r.items = ['Todo en su sitio.'];
+  } else if (user) st.tries++;
+  save(); render();
+  const fb = $('#fb'); if (fb && user) fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function checkZones(s, st) {
+  const items = [], bad = new Set(), badZones = new Set();
+  s.zones.forEach(z => {
+    const inside = s.chips.filter(c => st.place[c.id] === z.id);
+    const need = z.expect.slice();
+    inside.forEach(c => {
+      const k = need.indexOf(c.label);
+      if (k >= 0) need.splice(k, 1);
+      else { bad.add(c.id); badZones.add(z.id); items.push('**' + c.label + '** no va en «' + z.label + '». ' + (c.why || '')); }
+    });
+  });
+  const pool = s.chips.filter(c => !st.place[c.id]);
+  if (pool.length) items.push('Te quedan ' + pool.length + ' ficha' + (pool.length > 1 ? 's' : '') + ' sin colocar' + (pool.length <= 6 ? ': ' + pool.map(c => '«' + c.label + '»').join(', ') : '') + '.');
+  const ok = !items.length;
+  if (ok) items.push(...(s.recap || s.chips.filter(c => c.why).map(c => '**' + c.label + '**: ' + c.why)));
+  return { ok, items, bad, badZones };
+}
+
+function slotOk(sl, v) { return Array.isArray(sl.expect) ? sl.expect.includes(v) : v === sl.expect; }
+function checkSlots(s, st) {
+  const items = [], bad = new Set();
+  s.slots.forEach(sl => {
+    const v = st.slots[sl.id];
+    if (!v) { bad.add(sl.id); items.push('Falta poner una ficha en: «' + plano(sl.txt) + '»'); }
+    else if (!slotOk(sl, v)) { bad.add(sl.id); items.push((sl.bad && sl.bad[v]) || ('«' + plano(sl.txt) + '»: no es **' + v + '**. ' + (sl.why || ''))); }
+  });
+  const ok = !items.length;
+  if (ok) s.slots.forEach(sl => items.push('**' + st.slots[sl.id] + '**: ' + (sl.why || plano(sl.txt))));
+  return { ok, items, bad, badZones: new Set() };
+}
+
+/* Huecos de código. Si el paso se ejecuta (XPath o XSLT), lo que manda es el resultado. */
+function holeVerdicts(s, st) {
+  const out = {};
+  const sets = {};
+  s.holeIds.forEach(h => {
+    const c = s.chips.find(c => st.place[c.id] === 'h:' + h);
+    const H = s.holes[h];
+    if (!c) { out[h] = { empty: true }; return; }
+    if (H.set) { (sets[H.set] = sets[H.set] || []).push([h, c]); return; }
+    out[h] = { c, ok: H.ok.includes(c.label) };
+  });
+  /* Huecos intercambiables: vale cualquier orden de las piezas del grupo */
+  Object.values(sets).forEach(arr => {
+    const need = arr.map(([h]) => s.holes[h].ok[0]);
+    arr.forEach(([h, c]) => { const k = need.indexOf(c.label); if (k >= 0) { need.splice(k, 1); out[h] = { c, ok: true }; } else out[h] = { c, ok: false }; });
+  });
+  return out;
+}
+function holeMsg(s, h, c) {
+  const H = s.holes[h];
+  const where = s.holeIds.find(o => o !== h && (s.holes[o].ok.includes(c.label)));
+  let why = (H.bad && H.bad[c.label]) || '';
+  if (!why && where) why = 'Esta pieza es buena, pero va en ' + s.holes[where].que + '.';
+  /* Pieza falsa pensada para otro hueco: su explicación no sirve aquí */
+  const otro = !why && s.holeIds.find(o => o !== h && s.holes[o].bad && s.holes[o].bad[c.label]);
+  if (otro) why = 'Esta pieza no es para este hueco: aquí va ' + H.que + '.';
+  if (!why) why = c.why || 'No encaja en este hueco.';
+  return '**' + cap(H.que) + '**: «' + c.label + '» no vale. ' + why;
+}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function checkCode(s, st) {
+  const items = [], bad = new Set(), badZones = new Set();
+  const V = holeVerdicts(s, st);
+  const empty = s.holeIds.filter(h => V[h].empty);
+  let ok;
+  if (s.run && !empty.length) {
+    /* Se ejecuta con el XML de pantalla y con otro oculto: tiene que dar lo mismo que la solución con los dos */
+    const mine = filled(s, st), sol = filled(s, st, true);
+    let same = true, err = '';
+    for (const n of [1, 2]) {
+      if (s.run === 'xpath') {
+        const a = xpRes(mine, s.xml, n), b = xpRes(sol, s.xml, n);
+        if (a.error) { same = false; err = a.error; break; }
+        if (!mismoResultado(a, b)) { same = false; break; }
+      } else {
+        const a = xsltRun(mine, s.xml, n), b = xsltRun(sol, s.xml, n);
+        if (a.err) { same = false; err = a.err; break; }
+        if (canon(a.caja) !== canon(b.caja)) { same = false; break; }
+      }
+    }
+    ok = same;
+    if (!ok) {
+      if (err) items.push(s.run === 'xpath' ? 'Tu expresión no se puede ejecutar: ' + err : 'Tu hoja no se puede ejecutar: ' + err);
+      s.holeIds.forEach(h => { if (!V[h].ok) { badZones.add('h:' + h); bad.add(V[h].c.id); items.push(holeMsg(s, h, V[h].c)); } });
+      if (!err && items.length === 0) items.push(s.run === 'xpath' ? 'Tu expresión no devuelve lo que se pide. Compara el resultado de abajo con la pregunta.' : 'Tu hoja no saca lo mismo que la solución. Compara la tabla de abajo con lo que pide el enunciado.');
+    } else if (s.holeIds.some(h => !V[h].ok)) {
+      items.push('Tu versión no es igual que la de la solución, pero da el mismo resultado con los dos XML de prueba: vale.');
+    }
+  } else {
+    if (empty.length) { empty.forEach(h => badZones.add('h:' + h)); items.push(empty.length === 1 ? 'Te queda un hueco vacío: ' + s.holes[empty[0]].que + '.' : 'Te quedan ' + empty.length + ' huecos vacíos.'); }
+    s.holeIds.forEach(h => { if (!V[h].empty && !V[h].ok) { badZones.add('h:' + h); bad.add(V[h].c.id); items.push(holeMsg(s, h, V[h].c)); } });
+    ok = !items.length;
+  }
+  if (ok) items.push(...codeRecap(s));
+  return { ok, items, bad, badZones };
+}
+function codeRecap(s) {
+  if (s.recap) return s.recap;
+  const seen = new Set(), out = [];
+  s.holeIds.forEach(h => {
+    const H = s.holes[h], k = H.set || h;
+    if (!H.why || seen.has(k)) return;
+    seen.add(k);
+    out.push('**' + cap(H.que) + '** → «' + H.ok[0] + '». ' + H.why);
+  });
+  return out;
+}
+
+/* Solución: coloca todo bien y explica */
+function showSolution() {
+  const s = cur.steps[cur.i], st = stState();
+  st.place = {}; st.slots = {};
+  if (s.kind === 'slots') s.slots.forEach(sl => (st.slots[sl.id] = Array.isArray(sl.expect) ? sl.expect[0] : sl.expect));
+  else if (s.kind === 'code') {
+    const used = new Set();
+    s.holeIds.forEach(h => { const c = s.chips.find(c => c.label === s.holes[h].ok[0] && !used.has(c.id)); used.add(c.id); st.place[c.id] = 'h:' + h; });
+  } else {
+    const used = new Set();
+    s.zones.forEach(z => z.expect.forEach(l => { const c = s.chips.find(c => c.label === l && !used.has(c.id)); if (c) { used.add(c.id); st.place[c.id] = z.id; } }));
+  }
+  const r = evaluate(s, st);
+  const E = exState(cur.ex.id);
+  if (!E.solved.includes(cur.i)) E.solved.push(cur.i);
+  res = { ...r, sol: true, ok: true };
+  save(); render();
+  toast('Solución puesta. Léela con calma y sigue cuando quieras.');
+}
+
+/* =====================================================================
+   ARRASTRAR Y SOLTAR (puntero, táctil, clic y teclado), como en TutorBD
+   ===================================================================== */
+let drag = null, ghost = null, justDragged = false, hoverEl = null;
+
+document.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || !cur) return;
+  if (e.target.closest('[data-clear]')) return;
+  const d = e.target.closest('[data-drag]');
+  if (!d) return;
+  drag = { el: d, x: e.clientX, y: e.clientY, moved: false, payload: d.dataset.drag };
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.moved) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    drag.moved = true;
+    const o = drag.el.getBoundingClientRect();
+    drag.ox = drag.x - o.left; drag.oy = drag.y - o.top;
+    ghost = drag.el.cloneNode(true);
+    ghost.classList.add('fantasma'); ghost.classList.remove('sel');
+    ghost.style.width = o.width + 'px';
+    ghost.style.transform = `translate(${o.left}px, ${o.top}px)`;
+    document.body.append(ghost);
+    if (!drag.payload.startsWith('t|')) drag.el.classList.add('origen');
+    document.body.style.cursor = 'grabbing';
+  }
+  e.preventDefault();
+  drag.vy = e.clientY < 90 ? -14 : e.clientY > innerHeight - 70 ? 14 : 0;
+  if (drag.vy && !drag.auto) drag.auto = setInterval(() => { if (drag && drag.vy) scrollBy(0, drag.vy); }, 16);
+  ghost.style.transform = `translate(${e.clientX - drag.ox}px, ${e.clientY - drag.oy}px)`;
+  const t = targetAt(e.clientX, e.clientY);
+  const el = t ? t.zoneEl : null;
+  if (hoverEl !== el) { if (hoverEl) hoverEl.classList.remove('hover-dz'); hoverEl = el; if (el) el.classList.add('hover-dz'); }
+}, { passive: false });
+document.addEventListener('pointerup', e => {
+  if (!drag) return;
+  clearInterval(drag.auto);
+  if (drag.moved) {
+    const t = targetAt(e.clientX, e.clientY);
+    ghost.remove(); ghost = null; document.body.style.cursor = '';
+    if (hoverEl) hoverEl.classList.remove('hover-dz'); hoverEl = null;
+    drag.el.classList.remove('origen');
+    justDragged = true; setTimeout(() => (justDragged = false), 50);
+    const p = drag.payload; drag = null;
+    if (t) doDrop(p, t); else render();
+  } else drag = null;
+});
+document.addEventListener('pointercancel', () => { if (drag) clearInterval(drag.auto); if (ghost) ghost.remove(); ghost = null; if (drag) drag.el.classList.remove('origen'); drag = null; document.body.style.cursor = ''; if (hoverEl) hoverEl.classList.remove('hover-dz'); hoverEl = null; });
+
+function targetAt(x, y) {
+  const el = document.elementFromPoint(x, y);
+  if (!el) return null;
+  const chipEl = el.closest('[data-chip]');
+  const zoneEl = el.closest('[data-zone]');
+  if (!zoneEl) return null;
+  return { chipEl, zoneEl, chip: chipEl && chipEl.dataset.chip, zone: zoneEl.dataset.zone, group: zoneEl.dataset.group };
+}
+
+/* Teclado: las zonas y huecos se enfocan con Tab; Enter o Espacio sueltan ahí lo seleccionado */
+document.addEventListener('keydown', e => {
+  if (!cur || (e.key !== 'Enter' && e.key !== ' ')) return;
+  const z = e.target.closest && e.target.closest('[data-zone]');
+  if (!z || e.target !== z) return;
+  e.preventDefault();
+  if (selected) doDrop(selected, { zone: z.dataset.zone, group: z.dataset.group });
+  else toast('Primero elige una ficha (Tab hasta ella y Enter).');
+});
+
+document.addEventListener('click', e => {
+  if (!cur || justDragged) return;
+  const cl = e.target.closest('[data-clear]');
+  if (cl) {
+    if (selected && selected.startsWith('t|')) { const z = cl.closest('[data-zone]'); doDrop(selected, { zone: z.dataset.zone, group: z.dataset.group }); return; }
+    const st = stState(); delete st.slots[cl.dataset.clear]; changed(); return;
+  }
+  const d = e.target.closest('[data-drag]');
+  const chipEl = e.target.closest('[data-chip]');
+  const zoneEl = e.target.closest('[data-zone]');
+  if (d && d.dataset.drag.startsWith('t|')) { selected = selected === d.dataset.drag ? null : d.dataset.drag; render(); if (selected) toast('Ahora toca el hueco donde va.'); return; }
+  if (chipEl) {
+    const id = chipEl.dataset.chip, st = stState();
+    if (selected && selected !== 'c|' + id && zoneEl && zoneEl.dataset.zone !== 'pool') { doDrop(selected, { zone: zoneEl.dataset.zone }); return; }
+    if (st.place[id]) { delete st.place[id]; selected = null; changed(); return; }
+    selected = selected === 'c|' + id ? null : 'c|' + id; render();
+    if (selected) toast(cur.steps[cur.i].kind === 'code' ? 'Ahora toca el hueco donde va.' : 'Ahora toca el recuadro donde va.');
+    return;
+  }
+  if (zoneEl && selected) doDrop(selected, { zone: zoneEl.dataset.zone, group: zoneEl.dataset.group });
+});
+
+function doDrop(payload, t) {
+  const s = cur.steps[cur.i], st = stState();
+  selected = null;
+  if (payload.startsWith('c|')) {
+    const id = payload.slice(2), zone = t.zone;
+    if (!zone) return render();
+    if (zone === 'pool') { delete st.place[id]; return changed(); }
+    if (zone.startsWith('h:')) {
+      if (s.kind !== 'code') return render();
+      /* Un hueco guarda una sola pieza: la que hubiera vuelve al montón (o al hueco de donde venía la nueva) */
+      const prev = s.chips.find(c => st.place[c.id] === zone && c.id !== id);
+      const from = st.place[id];
+      if (prev) { if (from && from.startsWith('h:')) st.place[prev.id] = from; else delete st.place[prev.id]; }
+      st.place[id] = zone;
+      return changed();
+    }
+    if (!(s.zones || []).some(z => z.id === zone)) { toast('Esa ficha va dentro de un recuadro.'); return render(); }
+    st.place[id] = zone;
+    return changed();
+  }
+  /* t|grupo|valor: el valor puede llevar | (como «(telefono | email)»), así que se corta solo en las dos primeras */
+  const [, group, ...resto] = payload.split('|'), v = resto.join('|');
+  if (t.zone && t.group) {
+    if (t.group !== group) { toast('Ahí va una ficha de «' + t.group + '».'); return render(); }
+    st.slots[t.zone] = v;
+    return changed();
+  }
+  toast('Suelta la ficha en un hueco.');
+  render();
+}
+function changed() { res = null; save(); render(); }
+
+/* =====================================================================
+   ARRANQUE
+   ===================================================================== */
+/* Tema: ?tema=light|dark (lo pasa el menú de repaso) > elección guardada > claro */
+const IC_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const IC_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+let tema = (() => {
+  const q = new URLSearchParams(location.search).get('tema');
+  if (q === 'light' || q === 'dark') return q;
+  try { const s = localStorage.getItem(T.temaKey); if (s === 'light' || s === 'dark') return s; } catch (e) { /* sin almacenamiento */ }
+  return 'light';
+})();
+function aplicarTema() {
+  document.documentElement.dataset.tema = tema === 'light' ? 'claro' : 'oscuro';
+  const b = $('#tema-btn');
+  b.innerHTML = tema === 'light' ? IC_MOON : IC_SUN;
+  b.title = tema === 'light' ? 'Pasar a tema oscuro' : 'Pasar a tema claro';
+}
+$('#tema-btn').addEventListener('click', () => {
+  tema = tema === 'light' ? 'dark' : 'light';
+  try { localStorage.setItem(T.temaKey, tema); } catch (e) { /* sin almacenamiento */ }
+  aplicarTema();
+});
+aplicarTema();
+
+$('#home-btn').addEventListener('click', () => home());
+/* Para las pruebas automáticas: lo justo para recorrer los pasos sin tocar el estado por dentro */
+window.__tutor = { EXS, filled, xpRes, xsltRun, evaluate, holeVerdicts };
+/* ?grupo=<id>: si existe ese grupo, la portada se abre en él. Otros parámetros (v, embed…) no cambian nada. */
+const grupoURL = new URLSearchParams(location.search).get('grupo');
+home(T.grupos.some(([g]) => g === grupoURL) ? grupoURL : null);
+})();
+</script>
+</body>
+</html>

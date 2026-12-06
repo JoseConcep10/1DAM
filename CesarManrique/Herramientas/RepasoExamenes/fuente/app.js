@@ -322,7 +322,7 @@ function vistaInicio() {
   const puntos = ASIGNATURAS.map((a, k) => '<button class="punto" type="button" data-ir="' + k + '" ' + varsColor(a) + ' aria-label="Ir a ' + esc(a.nombre) + '"><span class="dot"></span>' + a.id + '</button>').join('');
   mount(topBar('<div class="modulo"><b>Repaso de exámenes</b><span>1.º DAM · CIFP César Manrique</span></div>', '<button class="secreto" type="button" tabindex="-1" aria-hidden="true" data-secreto></button>') +
     '<main class="page fade-in"><section class="hero"><div class="halo" aria-hidden="true"></div><div><span class="eyebrow">ProAMP · 1.º DAM · 2026-2027</span>' +
-    '<h1>Repaso de exámenes</h1><p>Gira el carrusel y elige asignatura. Dentro tienes tres apartados: <b>Examen</b> para practicar, <b>Resumen</b> para repasar y <b>Ayuda</b> para aprender paso a paso.</p></div>' +
+    '<h1>Repaso de exámenes</h1><p>Gira el carrusel y elige asignatura. Dentro tienes cuatro apartados: <b>Examen</b> para practicar, <b>Ejercicios</b> para hacerlos de uno en uno, <b>Resumen</b> para repasar y <b>Ayuda</b> para aprender paso a paso.</p></div>' +
     '<div class="hero-stats">' + SECCIONES.map(s => '<div class="stat"><div class="v">' + tot[s.id] + '</div><div class="l">' + s.ico + s.titulo + '</div></div>').join('') + '</div></section>' + bloquePend +
     '<section class="carrusel" aria-roledescription="carrusel" aria-labelledby="h-asigs">' +
       '<div class="carr-cab"><h2 id="h-asigs">Asignaturas <span class="pos" aria-live="polite"></span></h2>' +
@@ -353,7 +353,7 @@ function iniciarCarrusel() {
   const docs = ASIGNATURAS.map(documentos);
   // Pasa el color de la asignatura k a otro elemento (solo las variables, no la posición de la tarjeta)
   const colorDe = (el, k) => { const a = ASIGNATURAS[k]; el.style.setProperty('--c0', a.color); el.style.setProperty('--t0', tinta(a.color)); el.toggleAttribute('data-oscuro', oscuro(a.color)); };
-  // Ficha de la asignatura de delante: accesos directos a sus tres apartados
+  // Ficha de la asignatura de delante: accesos directos a sus cuatro apartados
   const pintarFicha = k => {
     const a = ASIGNATURAS[k], d = docs[k];
     colorDe(ficha, k);
@@ -736,7 +736,7 @@ function vistaVisor(a, e, tipo, j, fallos) {
      embed=1 les dice que van dentro del visor, para que encojan su portada */
   const html = tipo === 'creador' || tipo === 'ejercicio' || /\.html$/i.test(doc.ruta);
   // modo=fallos: el creador arranca directamente el examen con lo que fallaste
-  const src = ruta(doc.ruta) + (html ? '?tema=' + tema + '&v=' + VERSION + (fallos && tipo === 'creador' ? '&modo=fallos' : '') + (ej ? '&ejercicio=' + encodeURIComponent(ej.id) + '&asig=' + a.id : '') : '');
+  const src = ruta(doc.ruta) + (html ? '?tema=' + tema + '&v=' + VERSION + (fallos && tipo === 'creador' ? '&modo=fallos' : '') + (ej ? '&ejercicio=' + encodeURIComponent(ej.id) + '&asig=' + a.id : '') + (doc.grupo ? '&grupo=' + encodeURIComponent(doc.grupo) : '') : '');
   const srcVisor = html ? src + '&embed=1' : src;
   const nombre = ej ? 'Ejercicio · ' + ej.nombre : doc.titulo || nombreDoc(e, tipo);
   const sec = seccionDe(tipo);
