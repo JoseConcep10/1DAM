@@ -323,8 +323,12 @@ code { font-family: var(--f-mono); font-size: .9em; background: var(--surface-3)
 .xmlsrc { max-height: 46vh; overflow: auto; }
 .cl { display: flex; min-width: max-content; padding-right: 12px; }
 .cl .ln { flex: 0 0 34px; text-align: right; padding-right: 10px; color: var(--text-3); user-select: none; }
-.cl .ct { white-space: pre; color: var(--text); display: inline-flex; align-items: center; flex-wrap: nowrap; }
-.cl .ct > span { white-space: pre; }
+/* block, no inline-flex: en un contenedor flex los espacios sueltos entre spans se perdían («<clubnombre») */
+.cl .ct { white-space: pre; color: var(--text); display: block; }
+.cl .ct > span, .cl .ct > input { vertical-align: middle; }
+.codigo .slot:not(.lleno)::before { content: attr(data-ph); font-size: 11.5px; color: var(--text-3); }
+.hx::placeholder { color: var(--text-3); font-family: var(--f-titulo); font-size: 11.5px; opacity: 1; }
+.modo { margin: 0 0 10px; padding: 8px 12px; border-left: 3px solid var(--accent-text); background: var(--surface-3); border-radius: 6px; font-size: 13.5px; line-height: 1.5; color: var(--text); }
 .cl.nueva { background: rgba(122,34,255,.08); }
 .k { color: #7DA2FF; }
 .a { color: #F9A8D4; }
@@ -3223,9 +3227,9 @@ function pasoXSL(ej, paso, caja, pista) {
       if (!enPaso.has(id)) { ct.append(el('span', { class: 'hecho-v', html: esc(respuestaDe(ej, hoja, id) || h.sol) })); continue; }
       if (h.tipo === 'ficha') {
         if (slots[id]) { const e = el('span', { class: 'espejo', 'data-de': id }, '…'); espejos.push(e); ct.append(e); continue; }
-        const s = el('span', { class: 'slot', 'data-h': id, 'aria-label': h.etiqueta }); hacerDestino(s); slots[id] = s; ct.append(s);
+        const s = el('span', { class: 'slot', 'data-h': id, 'aria-label': h.etiqueta, 'data-ph': 'arrastra' }); hacerDestino(s); slots[id] = s; ct.append(s);
       } else {
-        const inp = el('input', { class: 'hx', type: 'text', spellcheck: 'false', autocomplete: 'off', autocapitalize: 'off', size: h.ancho || 16, 'data-h': id, 'aria-label': h.etiqueta, value: st.resp[id] || '' });
+        const inp = el('input', { class: 'hx', type: 'text', spellcheck: 'false', autocomplete: 'off', autocapitalize: 'off', size: h.ancho || 16, 'data-h': id, 'aria-label': h.etiqueta, placeholder: 'escribe', value: st.resp[id] || '' });
         inp.addEventListener('input', () => { inp.classList.remove('mal', 'bien'); cambio(); });
         inputs[id] = inp; ct.append(inp);
       }
@@ -3246,7 +3250,13 @@ function pasoXSL(ej, paso, caja, pista) {
     actualizarEspejos(); save();
   };
   actualizarEspejos();
-  if (fichasPaso.length) caja.append(el('div', { class: 'pool-wrap' }, el('div', { class: 'pool-lbl' }, 'Fichas: arrástralas a los huecos (o tócalas y toca el hueco)'), pool));
+  // Aviso de qué hace cada hueco: los que se arrastran (marcados «arrastra») y los que se escriben (marcados «escribe»)
+  const hayCampos = paso.huecos.some(id => hoja.huecos[id].tipo !== 'ficha');
+  const modo = fichasPaso.length && hayCampos
+    ? 'Este paso tiene dos tipos de hueco. Los recuadros punteados <b>arrastra</b> se rellenan <b>arrastrando una ficha</b> (o tocando la ficha y luego el hueco). Los campos <b>escribe</b> se rellenan <b>escribiendo</b> con el teclado.'
+    : fichasPaso.length ? 'En este paso solo se <b>arrastra</b>: lleva cada ficha a su recuadro.' : 'En este paso solo se <b>escribe</b>: rellena los campos.';
+  caja.append(el('p', { class: 'modo', html: modo }));
+  if (fichasPaso.length) caja.append(el('div', { class: 'pool-wrap' }, el('div', { class: 'pool-lbl' }, 'Fichas para arrastrar a los recuadros «arrastra»'), pool));
   caja.append(el('div', { class: 'hoja-h' }, el('span', { class: 'mono' }, hoja.nombre), el('span', { class: 'leyenda' }, k > 0 ? 'En gris, lo de los pasos anteriores; con fondo, lo nuevo.' : 'Rellena los huecos.')), codigo);
   const salida = el('div', { class: 'salida-wrap' });
   const probar = () => {
