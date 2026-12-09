@@ -695,6 +695,7 @@ body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en e
 .ej-buscar:focus-within { border-color: var(--focus); box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 35%, transparent); }
 .ej-buscar input:focus, .ej-buscar input:focus-visible { outline: none; }
 .ej-buscar svg { width: 18px; height: 18px; flex: none; }
+.ej-buscar input::placeholder { color: var(--text-2); opacity: 1; }
 .ej-buscar input { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; background: transparent; color: var(--text); font: 400 15px var(--f-texto); }
 .ej-cuenta { font: 500 13px var(--f-mono); color: var(--text-2); }
 .ej-unidad { margin: 0 0 26px; }
@@ -1127,7 +1128,7 @@ const leerTema = () => {
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 };
 // Versión de esta publicación (la pone build.js): los creadores se piden con ella y la caché sirve hasta la siguiente
-const VERSION = '202612091518';
+const VERSION = '202612091538';
 // Pantalla táctil sin ratón: el carrusel no gira solo
 const tactil = () => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 const guardarTema = t => { try { localStorage.setItem(LS, t); } catch (e) { /* sin almacenamiento: no pasa nada */ } };
