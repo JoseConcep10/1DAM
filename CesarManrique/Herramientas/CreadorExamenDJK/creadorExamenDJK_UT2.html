@@ -857,8 +857,7 @@ vistaInicio();
 // ?modo=fallos: si hay fallos guardados, arranca directamente el examen de fallos (si no, se queda la portada)
 if (new URLSearchParams(location.search).get('modo') === 'fallos' && Object.keys(failMap()).length) empezar('fallos');
 
-</script>
-<!-- Modo práctica: inicio -->
+</script><!-- Modo práctica: inicio -->
 <style>
 /* Modo práctica (lo añade inyectar.js) */
 .px-barra .in { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -1003,7 +1002,7 @@ if (new URLSearchParams(location.search).get('modo') === 'fallos' && Object.keys
       barra = S.serie ? PX.barra(S.c, S.c ? [['siguiente', S.k + 1 < S.qs.length ? 'Siguiente pregunta' : 'Ver cómo te ha ido', true]] : null, 'Otro tema') : PX.barra(S.c);
     }
     mount(PX.cab(S.tipo, S.tema, S.serie && !S.fin ? '<span class="progreso">' + S.bien + ' bien</span>' : '') + '<main class="examen-page fade-in px-page">' + cuerpo + '</main>' + barra);
-    document.title = 'Práctica · ' + S.tema + ' · ' + (typeof ASIG !== 'undefined' ? ASIG : 'Entornos de desarrollo');
+    document.title = 'Práctica · ' + S.tema + ' · ' + (typeof ASIG !== 'undefined' ? ASIG : (PX.asigNombre = PX.asigNombre || document.title.split(' · ').pop()));
   }
   function comprobar(forzar) {
     const x = examen.items[0];

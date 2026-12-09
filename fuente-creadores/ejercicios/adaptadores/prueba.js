@@ -55,7 +55,7 @@
       barra = S.serie ? PX.barra(S.c, S.c ? [['siguiente', S.k + 1 < S.qs.length ? 'Siguiente pregunta' : 'Ver cómo te ha ido', true]] : null, 'Otro tema') : PX.barra(S.c);
     }
     mount(PX.cab(S.tipo, S.tema, S.serie && !S.fin ? '<span class="progreso">' + S.bien + ' bien</span>' : '') + '<main class="examen-page fade-in px-page">' + cuerpo + '</main>' + barra);
-    document.title = 'Práctica · ' + S.tema + ' · ' + (typeof ASIG !== 'undefined' ? ASIG : 'Entornos de desarrollo');
+    document.title = 'Práctica · ' + S.tema + ' · ' + (typeof ASIG !== 'undefined' ? ASIG : (PX.asigNombre = PX.asigNombre || document.title.split(' · ').pop()));
   }
   function comprobar(forzar) {
     const x = examen.items[0];

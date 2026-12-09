@@ -2913,8 +2913,7 @@ vistaInicio();
 if (new URLSearchParams(location.search).get('modo') === 'fallos' && Object.keys(failMap()).length) empezar('fallos');
 cargarMotor().catch(e => { const p = document.createElement('p'); p.className = 'sqlerr'; p.textContent = 'No se pudo cargar el motor SQL: ' + e.message; document.querySelector('.page')?.prepend(p); });
 
-</script>
-<!-- Modo práctica: inicio -->
+</script><!-- Modo práctica: inicio -->
 <style>
 /* Modo práctica (lo añade inyectar.js) */
 .px-barra .in { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
