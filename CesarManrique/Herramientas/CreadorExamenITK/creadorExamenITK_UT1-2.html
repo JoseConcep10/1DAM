@@ -352,6 +352,26 @@ textarea.copia { width: 100%; min-height: 90px; margin-top: 10px; padding: 10px;
 .embed .card { padding-top: 14px; padding-bottom: 14px; }
 .embed .card h2 { margin-top: 0; }
 
+/* ---------- confianza: seguridad antes de responder ---------- */
+.conf { display: flex; gap: 8px; margin: 0 0 8px; }
+.conf-b { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font: 600 13px var(--f-ui); cursor: pointer; text-align: center; transition: border-color var(--dur, .15s), background var(--dur, .15s); }
+.conf-b input { position: absolute; opacity: 0; pointer-events: none; }
+.conf-b:hover { border-color: var(--asig); }
+.conf-b:has(input:checked) { border-color: var(--asig); background: var(--asig); color: var(--asig-tinta); }
+.conf-b:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.conf-ayuda { margin: 0 0 8px; font: 400 12px/1.4 var(--f-prosa); color: var(--text-2); }
+.q.conf-pend .opt { opacity: .55; cursor: not-allowed; }
+.q.conf-pend .opt:hover { border-color: var(--border); }
+.conf-tag { display: inline-flex; align-items: center; min-height: 22px; padding: 2px 8px; border-radius: 999px; font: 600 11px var(--f-ui); letter-spacing: 0; text-transform: none; color: var(--text-2); background: var(--surface-2); }
+.conf-tag.alerta { color: var(--err-txt); background: var(--err-bg); }
+.card.seguridad { margin-top: 14px; }
+.seg-lista { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 6px; }
+.seg-lista li { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 400 14px/1.5 var(--f-prosa); color: var(--text); }
+.seg-lista b { min-width: 76px; font: 600 13px/1.5 var(--f-ui); }
+.seg-frase { margin: 0 0 6px; font: 400 14px/1.5 var(--f-prosa); color: var(--text-2); }
+.seg-frase.alerta { color: var(--err-txt); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .conf-b { transition: none; } }
+
 </style>
 </head>
 <body>
@@ -537,6 +557,44 @@ const validas = new Set(BANK.map(q => q.q));
 const seenMap = () => store(K('seen')) || {};
 function failMap() { const f = store(K('fails')) || {}; Object.keys(f).forEach(k => { if (!validas.has(k)) delete f[k]; }); return f; }
 const historial = () => store(K('hist')) || [];
+
+// ---------- confianza: marcar la seguridad antes de responder (calibración) ----------
+// Un fallo marcado «Seguro» suma 2 en la lista de fallos (vuelve antes); la nota no depende de la confianza.
+const CONF_KEY = K('conf_on');
+const CONF = [['seguro', 'Seguro'], ['dudo', 'Dudo'], ['nidea', 'Ni idea']];
+const confOn = () => store(CONF_KEY) !== false;
+const confTxt = c => (CONF.find(x => x[0] === c) || [])[1];
+const htmlConfCheck = () => '<label class="check"><input type="checkbox" id="conf"' + (confOn() ? ' checked' : '') + '> Marcar mi seguridad antes de responder (Seguro, Dudo, Ni idea)</label>';
+function htmlConf(it, n) {
+  return '<div class="conf" role="radiogroup" aria-label="Tu seguridad en la pregunta ' + (n + 1) + '">' + CONF.map(([v, t]) =>
+    '<label class="conf-b"><input type="radio" name="c' + n + '" value="' + v + '" data-conf="' + n + '"' + (it.conf === v ? ' checked' : '') + '><span>' + t + '</span></label>').join('') + '</div>' +
+    '<p class="conf-ayuda" id="ca' + n + '"' + (it.conf ? ' hidden' : '') + '>Antes de responder: ¿cómo de seguro estás?</p>';
+}
+function confElegida(t) {
+  const n = +t.dataset.conf; examen.items[n].conf = t.value;
+  const art = document.getElementById('p' + n); art.classList.remove('conf-pend');
+  art.querySelectorAll('.opts input').forEach(i => { i.disabled = false; });
+  const ay = document.getElementById('ca' + n); if (ay) ay.hidden = true;
+}
+const fallaSeguro = x => x.conf === 'seguro' && x.resp !== null && !x.opts[x.resp].ok;
+function confTag(it) {
+  if (!examen.conf || !it.conf) return '';
+  const al = fallaSeguro(it);
+  return '<span class="conf-tag' + (al ? ' alerta' : '') + '">Seguridad: ' + confTxt(it.conf) + (al ? ' · lo dabas por sabido' : '') + '</span>';
+}
+function htmlSeguridad() {
+  if (!examen.conf) return '';
+  const resp = examen.items.filter(x => x.conf && x.resp !== null);
+  const filas = CONF.map(([v, t]) => { const g = resp.filter(x => x.conf === v); return { t, y: g.length, ac: g.filter(x => x.opts[x.resp].ok).length }; }).filter(r => r.y);
+  if (!filas.length) return '';
+  const fs = resp.filter(fallaSeguro).length, ni = resp.filter(x => x.conf === 'nidea' && x.opts[x.resp].ok).length;
+  const frases = [];
+  if (fs) frases.push('<p class="seg-frase alerta">Fallaste ' + fs + (fs === 1 ? ' que dabas por sabida: repásala primero.' : ' que dabas por sabidas: repásalas primero.') + '</p>');
+  else if (filas.some(r => r.t === 'Seguro')) frases.push('<p class="seg-frase">Todo lo que marcaste «Seguro» lo acertaste: tu seguridad va bien calibrada.</p>');
+  if (ni) frases.push('<p class="seg-frase">Acertaste ' + ni + ' que marcaste «Ni idea»: sabes más de lo que crees.</p>');
+  return '<section class="card seguridad" aria-labelledby="h-seg"><h2 id="h-seg">Tu seguridad</h2><ul class="seg-lista">' +
+    filas.map(r => '<li><b>' + r.t + '</b><span>acertaste ' + r.ac + ' de ' + r.y + '</span></li>').join('') + '</ul>' + frases.join('') + '</section>';
+}
 // Tema: siempre claro al abrir; si lo abre el menú de repaso, usa el tema del menú (?tema=dark|light)
 let tema = (new URLSearchParams(location.search).get('tema') === 'dark' ? 'dark' : 'light');
 
@@ -579,7 +637,7 @@ function vistaInicio(abrir) {
     '<div class="grid2">' +
     '<section class="card card--accent" aria-labelledby="h-nuevo"><h2 id="h-nuevo">Nuevo examen</h2><p class="sub">Preguntas de todo el temario de ' + esc(CONFIG.unidades) + ', primero las que menos has visto.</p>' +
     '<ul class="reglas"><li>28 preguntas tipo test con una sola respuesta correcta y 2 ' + DEV.de + (CONFIG.corta ? '' : ' cortas') + '.</li><li>Cada pregunta vale 0,3. Un fallo en el test resta 0,1; dejarla en blanco no resta.</li><li>El máximo son 9 puntos; la nota se pasa a 10.</li></ul>' +
-    '<div class="fila"><button class="btn btn--primary btn--lg" data-empezar="normal">' + IC.play + 'Empezar examen</button></div>' +
+    htmlConfCheck() + '<div class="fila"><button class="btn btn--primary btn--lg" data-empezar="normal">' + IC.play + 'Empezar examen</button></div>' +
     (h.length ? '<div class="hist"><span>Últimos intentos</span>' + h.slice(-8).map(x => '<span class="nota-chip ' + (x >= 5 ? 'ap' : 'su') + '">' + fmt(x) + '</span>').join('') + '</div>' : '') +
     '</section>' +
     '<section class="card" aria-labelledby="h-fallos"><h2 id="h-fallos">Mis fallos</h2>' +
@@ -611,8 +669,8 @@ function empezar(modo) {
     dev = porVistas(DESARROLLO).slice(0, N_DEV);
   }
   examen = {
-    modo, corregido: false, guardado: false,
-    items: [...test.map(q => ({ tipo: 'test', q, opts: shuffle(q.o.map((text, k) => ({ text, ok: k === 0 }))), resp: null, prev: f[q.q] || 0 })),
+    modo, conf: confOn(), corregido: false, guardado: false,
+    items: [...test.map(q => ({ tipo: 'test', q, opts: shuffle(q.o.map((text, k) => ({ text, ok: k === 0 }))), resp: null, conf: null, prev: f[q.q] || 0 })),
       ...dev.map(d => ({ tipo: 'dev', d, texto: '', marcadas: new Set() }))]
   };
   vistaExamen();
@@ -620,14 +678,15 @@ function empezar(modo) {
 const respondida = x => x.tipo === 'test' ? x.resp !== null : x.texto.trim() !== '';
 function htmlTest(it, n, corregida) {
   const ci = it.opts.findIndex(o => o.ok);
+  const bloq = !corregida && examen.conf && !it.conf;
   let estado = '';
   if (corregida) estado = it.resp === null ? '<span class="estado blanco">En blanco · 0</span>' : it.resp === ci ? '<span class="estado bien">Correcta · +0,3</span>' : '<span class="estado mal">Incorrecta · −0,1</span>';
-  return '<article class="q' + (corregida ? ' hecha' : '') + '" id="p' + n + '"><div class="meta"><span class="n">Pregunta ' + (n + 1) + '</span><span>· ' + esc(it.q.t) + '</span>' +
-    (it.prev && !corregida ? '<span>· fallada ' + pl(it.prev, 'vez', 'veces') + '</span>' : '') + estado + '</div>' +
-    '<h3 id="h' + n + '">' + esc(it.q.q) + '</h3><div class="opts" role="radiogroup" aria-labelledby="h' + n + '">' +
+  return '<article class="q' + (corregida ? ' hecha' : '') + (bloq ? ' conf-pend' : '') + '" id="p' + n + '"><div class="meta"><span class="n">Pregunta ' + (n + 1) + '</span><span>· ' + esc(it.q.t) + '</span>' +
+    (it.prev && !corregida ? '<span>· fallada ' + pl(it.prev, 'vez', 'veces') + '</span>' : '') + estado + (corregida ? confTag(it) : '') + '</div>' +
+    '<h3 id="h' + n + '">' + esc(it.q.q) + '</h3>' + (!corregida && examen.conf ? htmlConf(it, n) : '') + '<div class="opts" role="radiogroup" aria-labelledby="h' + n + '">' +
     it.opts.map((o, k) => {
       const cls = corregida ? (k === ci ? ' bien' : (k === it.resp ? ' mal' : '')) : '';
-      return '<label class="opt' + cls + '"><input type="radio" name="q' + n + '" value="' + k + '"' + (it.resp === k ? ' checked' : '') + (corregida ? ' disabled' : '') + '><span class="l">' + L[k] + '</span><span class="t">' + esc(o.text) + '</span></label>';
+      return '<label class="opt' + cls + '"><input type="radio" name="q' + n + '" value="' + k + '"' + (it.resp === k ? ' checked' : '') + (corregida || bloq ? ' disabled' : '') + '><span class="l">' + L[k] + '</span><span class="t">' + esc(o.text) + '</span></label>';
     }).join('') + '</div>' +
     (corregida ? '<div class="expl"><b>Respuesta correcta: ' + L[ci] + ') ' + esc(it.opts[ci].text) + '</b><br>' + esc(it.q.e) + '</div>' : '') + '</article>';
 }
@@ -678,7 +737,7 @@ function corregir() {
   const f = failMap(); let nuevas = 0, superadas = 0;
   tests.forEach(x => {
     const bien = x.resp !== null && x.opts[x.resp].ok;
-    if (!bien) { if (!f[x.q.q]) nuevas++; f[x.q.q] = (f[x.q.q] || 0) + 1; }
+    if (!bien) { if (!f[x.q.q]) nuevas++; f[x.q.q] = (f[x.q.q] || 0) + (examen.conf && fallaSeguro(x) ? 2 : 1); }
     else if (f[x.q.q]) { f[x.q.q]--; if (f[x.q.q] <= 0) { delete f[x.q.q]; superadas++; } }
   });
   store(K('fails'), f);
@@ -709,7 +768,7 @@ function vistaResultado() {
     '<div class="fila" style="margin-top:16px">' + (hayDev ? '<button class="btn btn--primary" data-guardar' + (examen.guardado ? ' disabled' : '') + '>' + IC.save + (examen.guardado ? 'Nota guardada' : 'Guardar nota') + '</button>' : '') +
     '<button class="btn' + (hayDev ? '' : ' btn--primary') + '" data-empezar="normal">' + IC.play + 'Nuevo examen</button><button class="btn" data-empezar="fallos"' + (quedan ? '' : ' disabled') + '>' + IC.redo + 'Examen de mis fallos' + (quedan ? ' (' + Math.min(N_FALLOS, quedan) + ')' : '') + '</button></div></section>' +
     (hayDev && !examen.guardado ? '<p class="pendiente" style="margin-top:18px"><b>Corrige ' + DEV.tus + '.</b> Compara cada respuesta con la modelo y marca las ideas que hayas puesto: cada pregunta vale 0,3 repartidos entre sus ideas. Cuando acabes, pulsa «Guardar nota».</p>' : '') +
-    '<h2 class="seccion-t">Corrección</h2>' + orden.map(([x, n]) => x.tipo === 'test' ? htmlTest(x, n, true) : htmlDev(x, n, true)).join('') + '</main>');
+    htmlSeguridad() + '<h2 class="seccion-t">Corrección</h2>' + orden.map(([x, n]) => x.tipo === 'test' ? htmlTest(x, n, true) : htmlDev(x, n, true)).join('') + '</main>');
 }
 
 // ---------- eventos ----------
@@ -731,6 +790,8 @@ app.addEventListener('input', ev => {
 });
 app.addEventListener('change', ev => {
   const t = ev.target;
+  if (t.id === 'conf') return void store(CONF_KEY, t.checked);
+  if (t.dataset.conf !== undefined) { if (examen && !examen.corregido) confElegida(t); return; }
   if (t.type === 'radio' && examen && !examen.corregido) { examen.items[+t.name.slice(1)].resp = +t.value; progreso(); const a = document.getElementById('aviso'); if (a) a.textContent = ''; }
   if (t.dataset.idea && examen && examen.corregido && !examen.guardado) {
     const [n, k] = t.dataset.idea.split(':').map(Number), it = examen.items[n];

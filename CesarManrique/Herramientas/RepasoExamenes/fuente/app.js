@@ -128,6 +128,149 @@ function progreso(e) {
 const nota = x => (Math.round(x * 10) / 10).toLocaleString('es-ES');
 const hrefFallos = (a, e) => '#/' + a.id + '/' + e.id + '/creador/fallos';
 
+/* ---------- cuenta atrás: fecha 'DD-MM-AAAA' en un examen o en asignatura.proximo ---------- */
+const fechaDe = s => { const m = /^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(String(s || '').trim()); return m ? new Date(+m[3], m[2] - 1, +m[1]) : null; };
+const diasHasta = s => { const f = fechaDe(s); if (!f) return null; const h = new Date(); h.setHours(0, 0, 0, 0); return Math.round((f - h) / 864e5); };
+const textoFalta = d => d === 0 ? 'Es hoy' : d === 1 ? 'Es mañana' : 'Faltan ' + d + ' días';
+const fechaCorta = s => fechaDe(s).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+// Exámenes con fecha de hoy en adelante, el más cercano primero
+function proximos() {
+  const l = [];
+  ASIGNATURAS.forEach(a => {
+    a.examenes.forEach(e => { const d = diasHasta(e.fecha); if (d != null && d >= 0) l.push({ a, titulo: e.unidades + ' · ' + e.titulo, fecha: e.fecha, d, href: e.creador ? '#/' + a.id + '/' + e.id + '/creador' : '#/' + a.id }); });
+    if (a.proximo) { const d = diasHasta(a.proximo.fecha); if (d != null && d >= 0) l.push({ a, titulo: a.proximo.titulo, fecha: a.proximo.fecha, d, href: '#/' + a.id }); }
+  });
+  return l.sort((x, y) => x.d - y.d);
+}
+
+/* ---------- preguntas de recuerdo de cada resumen (RECUERDO['ASIG/examen/n'], en fuente/recuerdo/) ---------- */
+const LS_REC = 'concep.repasoExamenes.recuerdo';   // { clave: { índice: 1 sabía | 0 no sabía } }
+const guardarRec = est => { try { localStorage.setItem(LS_REC, JSON.stringify(est)); } catch (e) { /* sin almacenamiento */ } };
+const claveRec = (a, x) => a.id + '/' + x.e.id + '/' + x.j;
+// Diálogo con el tema actual (va fuera de #app, así que lleva su propia clase de tema)
+// `texto` entre comillas invertidas se muestra como código
+const codigo = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+function dialogo(cls, html) {
+  const d = document.createElement('dialog');
+  d.className = themeClass() + ' dlg ' + cls;
+  d.innerHTML = html;
+  document.body.appendChild(d);
+  const antes = document.activeElement;   // al cerrar, el foco vuelve a donde estaba
+  d.addEventListener('close', () => { d.remove(); if (antes && antes.isConnected && antes.focus) antes.focus(); });
+  d.addEventListener('click', ev => { if (ev.target === d) d.close(); });   // clic fuera de la caja
+  d.showModal();
+  return d;
+}
+function abrirRecuerdo(clave, titulo, primera) {
+  const lista = typeof RECUERDO !== 'undefined' && RECUERDO[clave];
+  if (!lista || !lista.length) return;
+  let est = leerLS(LS_REC); if (!est || typeof est !== 'object' || Array.isArray(est)) est = {};
+  const mio = est[clave] = est[clave] && typeof est[clave] === 'object' ? est[clave] : {};
+  // Primero las que no sabías, luego las que no has visto, al final las que ya sabías (al azar dentro de cada grupo)
+  const peso = i => mio[i] === 0 ? 0 : mio[i] === undefined ? 1 : 2;
+  const ronda = () => { const o = lista.map((q, i) => i).sort(() => Math.random() - .5).sort((x, y) => peso(x) - peso(y)); return (primera != null ? [primera, ...o.filter(i => i !== primera)] : o).slice(0, 5); };
+  let orden = ronda(), k = 0, bien = 0;
+  const d = dialogo('rec', '<div class="dlg-caja" role="document"><header class="dlg-cab"><div><span class="eyebrow">Comprueba lo que recuerdas</span><h2>' + esc(titulo) + '</h2></div>' +
+    '<button class="btn btn--ghost icon-btn" type="button" data-cerrar aria-label="Cerrar">' + IC.vacio.replace('<path', '<path transform="rotate(45 12 12)"') + '</button></header><div class="rec-cuerpo" aria-live="polite"></div></div>');
+  const cuerpo = d.querySelector('.rec-cuerpo');
+  const pintar = fase => {
+    if (k >= orden.length) {
+      cuerpo.innerHTML = '<p class="rec-fin"><b>' + bien + ' de ' + orden.length + '</b> ' + (bien === orden.length ? '¡Todas! Esto ya lo tienes.' : bien >= orden.length / 2 ? 'Vas bien. Las que no sabías saldrán primero la próxima vez.' : 'Repasa el resumen y vuelve a intentarlo: las que no sabías saldrán primero.') + '</p>' +
+        '<div class="rec-acc"><button class="btn btn--primary" type="button" data-otra>' + IC.play + 'Otra ronda</button><button class="btn" type="button" data-cerrar>Cerrar</button></div>';
+      cuerpo.querySelector('[data-otra]').focus();
+      return;
+    }
+    const q = lista[orden[k]];
+    cuerpo.innerHTML = '<div class="rec-n">Pregunta ' + (k + 1) + ' de ' + orden.length + '</div><p class="rec-p">' + codigo(q.p) + '</p>' +
+      (fase === 'ver' ? '<div class="rec-r"><span class="mini">Respuesta</span><p>' + codigo(q.r) + '</p></div>' +
+        '<div class="rec-acc"><button class="btn rec-si" type="button" data-sabia="1">La sabía</button><button class="btn rec-no" type="button" data-sabia="0">No la sabía</button></div>'
+      : '<p class="rec-ayuda">Piensa la respuesta (o dila en voz alta) antes de mirarla.</p><div class="rec-acc"><button class="btn btn--primary" type="button" data-ver>Ver respuesta</button></div>');
+    (cuerpo.querySelector('[data-ver]') || cuerpo.querySelector('[data-sabia]')).focus();
+  };
+  d.addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-cerrar')) d.close();
+    else if (b.hasAttribute('data-ver')) pintar('ver');
+    else if (b.hasAttribute('data-sabia')) { const s = +b.dataset.sabia; mio[orden[k]] = s; bien += s; guardarRec(est); k++; pintar('pensar'); }
+    else if (b.hasAttribute('data-otra')) { primera = null; orden = ronda(); k = 0; bien = 0; pintar('pensar'); }
+  });
+  pintar('pensar');
+}
+
+/* ---------- buscador: asignaturas, exámenes, resúmenes, preguntas de recuerdo y bancos de los creadores ---------- */
+IC.buscar = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>';
+const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+let indiceBase = null, bancosPedidos = false;
+function indice() {
+  if (!indiceBase) {
+    indiceBase = [];
+    const add = (a, tipo, titulo, sub, extra) => indiceBase.push(Object.assign({ a, tipo, titulo, sub, txt: norm(titulo + ' ' + (sub || '')) }, extra));
+    ASIGNATURAS.forEach(a => {
+      add(a, 'Asignatura', a.nombre, a.id + (a.ciclo ? ' ' + a.ciclo : ''), { href: '#/' + a.id });
+      const d = documentos(a);
+      a.examenes.forEach(e => add(a, 'Examen', e.unidades + ' · ' + e.titulo, e.descripcion || '', { href: e.creador ? '#/' + a.id + '/' + e.id + '/creador' : '#/' + a.id }));
+      d.resumen.forEach(x => add(a, 'Resumen', x.nombre, x.e.titulo + ' ' + (x.doc.nota || ''), { href: hrefDoc(a, x) }));
+      d.ayuda.forEach(x => add(a, 'Ayuda', x.nombre, x.doc.nota || '', { href: hrefDoc(a, x) }));
+      d.resumen.forEach(x => { const k = claveRec(a, x); ((typeof RECUERDO !== 'undefined' && RECUERDO[k]) || []).forEach((q, i) => add(a, 'Recuerda', q.p, x.e.unidades, { rec: k, i, recT: x.e.unidades + ' · ' + x.e.titulo })); });
+    });
+  }
+  const l = indiceBase.slice();
+  if (typeof BANCOS !== 'undefined') BANCOS.forEach(([id, ex, t]) => {
+    const a = ASIGNATURAS.find(x => x.id === id), e = a && a.examenes.find(x => x.id === ex);
+    if (e) l.push({ a, tipo: 'Pregunta de examen', titulo: t, sub: e.unidades, txt: norm(t), href: '#/' + a.id + '/' + e.id + '/creador' });
+  });
+  return l;
+}
+function pedirBancos(alListo) {
+  if (typeof BANCOS !== 'undefined') return;
+  if (bancosPedidos) return;
+  bancosPedidos = true;
+  const s = document.createElement('script');
+  s.src = 'fuente/indice-bancos.js?v=' + VERSION;
+  s.onload = alListo;
+  s.onerror = () => { bancosPedidos = false; };
+  document.head.appendChild(s);
+}
+const ORDEN_TIPO = { Asignatura: 0, Examen: 1, Resumen: 2, Ayuda: 2, Recuerda: 3, 'Pregunta de examen': 4 };
+function abrirBuscador(texto) {
+  const d = dialogo('busca', '<div class="dlg-caja" role="search"><div class="busca-cab">' + IC.buscar +
+    '<input type="search" placeholder="Busca un tema: normalización, git, XPath, quemaduras…" aria-label="Buscar en la web de clase" autocomplete="off" spellcheck="false">' +
+    '<button class="btn btn--ghost btn--sm" type="button" data-cerrar>Cerrar</button></div><p class="busca-info" aria-live="polite"></p><ul class="busca-lista"></ul></div>');
+  const inp = d.querySelector('input'), ul = d.querySelector('.busca-lista'), info = d.querySelector('.busca-info');
+  const buscar = () => {
+    // Plurales: «quemaduras» encuentra «quemadura», «funciones» encuentra «función»
+    const pal = norm(inp.value).split(/\s+/).filter(w => w.length > 1)
+      .map(w => w.length > 4 && w.endsWith('es') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w);
+    if (!pal.length) { ul.innerHTML = ''; info.textContent = 'Busca en las asignaturas, los exámenes, los resúmenes y las ' + (typeof BANCOS !== 'undefined' ? BANCOS.length + ' ' : '') + 'preguntas de los creadores.'; return; }
+    const res = indice().filter(r => pal.every(w => r.txt.includes(w)))
+      .sort((x, y) => ORDEN_TIPO[x.tipo] - ORDEN_TIPO[y.tipo] || x.txt.indexOf(pal[0]) - y.txt.indexOf(pal[0]));
+    info.textContent = res.length ? res.length + (res.length === 1 ? ' resultado' : ' resultados') + (res.length > 40 ? ' (se ven los 40 primeros)' : '') : 'Nada con «' + inp.value.trim() + '». Prueba con otra palabra.';
+    ul.innerHTML = res.slice(0, 40).map((r, k) => '<li><' + (r.rec ? 'button type="button" data-k="' + k + '"' : 'a href="' + r.href + '"') + ' class="busca-r" ' + varsColor(r.a) + '>' +
+      '<span class="pend-sigla">' + r.a.id + '</span><span class="busca-t"><b>' + codigo(r.titulo) + '</b><small>' + esc(r.tipo + (r.sub ? ' · ' + r.sub : '')) + '</small></span></' + (r.rec ? 'button' : 'a') + '></li>').join('');
+    ul._res = res;
+  };
+  inp.addEventListener('input', buscar);
+  inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const p = ul.querySelector('.busca-r'); if (p) { ev.preventDefault(); p.click(); } } });
+  d.addEventListener('click', ev => {
+    if (ev.target.closest('[data-cerrar]')) return d.close();
+    const r = ev.target.closest('.busca-r'); if (!r) return;
+    d.close();
+    if (r.dataset.k != null) { const x = ul._res[+r.dataset.k]; abrirRecuerdo(x.rec, x.recT, x.i); }
+  });
+  pedirBancos(buscar);
+  inp.value = texto || '';
+  buscar();
+  inp.focus();
+}
+document.addEventListener('keydown', ev => {
+  if (ev.key === '/' && !ev.ctrlKey && !ev.metaKey && !document.querySelector('dialog[open]') && !/^(input|textarea|select)$/i.test((ev.target.tagName || '')) && !ev.target.isContentEditable) { ev.preventDefault(); abrirBuscador(); }
+});
+
+/* ---------- sin conexión: service worker en la raíz del sitio (lo escribe build.js en el repo) ---------- */
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('../../../sw.js', { scope: '../../../' }).catch(() => { /* sin sw: la web va igual */ });
+const marcarRed = () => document.body.classList.toggle('sin-red', !navigator.onLine);
+addEventListener('online', marcarRed); addEventListener('offline', marcarRed); marcarRed();
+
 const seccionDe = tipo => tipo === 'repaso' ? 'resumen' : tipo === 'ayuda' ? 'ayuda' : 'examen';
 
 function themeClass() { return tema === 'light' ? 'concep' : 'concep-dark'; }
@@ -148,6 +291,7 @@ function mount(html, asig) {
 }
 function topBar(centro, derecha) {
   return '<header class="top">' + LOCKUP + '<span class="sep" aria-hidden="true"></span>' + centro + '<div class="grow"></div><div class="acc">' + (derecha || '') +
+    '<button class="btn btn--ghost icon-btn" type="button" data-buscar title="Buscar (tecla /)" aria-label="Buscar en la web de clase">' + IC.buscar + '</button>' +
     '<button class="btn btn--ghost icon-btn" data-tema title="Cambiar tema" aria-label="Cambiar tema claro u oscuro">' + (tema === 'light' ? IC.moon : IC.sun) + '</button></div></header>';
 }
 function pestanas(actual) {
@@ -303,6 +447,12 @@ function vistaInicio() {
       '<span class="cifras">' + cifras + '</span>' +
       '<span class="entrar">Entrar ' + IC.arrow + '</span></a>';
   }).join('');
+  // Próximos exámenes con su cuenta atrás
+  const prox = proximos();
+  const bloqueProx = prox.length ? '<section class="pendientes proximos" aria-labelledby="h-prox"><h2 id="h-prox" class="mini">Próximos exámenes</h2><div class="pend-lista">' +
+    prox.map(p => '<a class="pend prox' + (p.d <= 2 ? ' ya' : '') + '" href="' + p.href + '" ' + varsColor(p.a) + '><span class="pend-sigla">' + p.a.id + '</span>' +
+      '<span class="pend-t">' + esc(p.titulo) + '<small>' + fechaCorta(p.fecha) + '</small></span><span class="prox-d">' + textoFalta(p.d) + '</span></a>').join('') +
+    '</div></section>' : '';
   // Fallos pendientes de todos los creadores: un botón por examen que tenga alguno
   const pend = [];
   ASIGNATURAS.forEach(a => a.examenes.forEach(e => { const p = progreso(e); if (p && p.fallos) pend.push({ a, e, n: p.fallos }); }));
@@ -314,7 +464,9 @@ function vistaInicio() {
   mount(topBar('<div class="modulo"><b>Repaso de exámenes</b><span>1.º DAM · CIFP César Manrique</span></div>', '<button class="secreto" type="button" tabindex="-1" aria-hidden="true" data-secreto></button>') +
     '<main class="page fade-in"><section class="hero"><div class="halo" aria-hidden="true"></div><div><span class="eyebrow">Concep · 1.º DAM · 2026-2027</span>' +
     '<h1>Repaso de exámenes</h1><p>Gira el carrusel y elige asignatura. Dentro tienes tres apartados: <b>Examen</b> para practicar, <b>Resumen</b> para repasar y <b>Ayuda</b> para aprender paso a paso.</p></div>' +
-    '<div class="hero-stats">' + SECCIONES.map(s => '<div class="stat"><div class="v">' + tot[s.id] + '</div><div class="l">' + s.ico + s.titulo + '</div></div>').join('') + '</div></section>' + bloquePend +
+    '<div class="hero-stats">' + SECCIONES.map(s => '<div class="stat"><div class="v">' + tot[s.id] + '</div><div class="l">' + s.ico + s.titulo + '</div></div>').join('') + '</div></section>' +
+    '<button class="busca-falsa" type="button" data-buscar>' + IC.buscar + '<span>Busca un tema: normalización, git, XPath, quemaduras…</span><kbd>/</kbd></button>' +
+    bloqueProx + bloquePend +
     '<section class="carrusel" aria-roledescription="carrusel" aria-labelledby="h-asigs">' +
       '<div class="carr-cab"><h2 id="h-asigs">Asignaturas <span class="pos" aria-live="polite"></span></h2>' +
       '<div class="carr-flechas"><button class="btn icon-btn" type="button" data-auto></button><button class="btn icon-btn" type="button" data-mover="-1" aria-label="Asignatura anterior">' + IC.back + '</button>' +
@@ -577,13 +729,21 @@ function vistaAsignatura(a, secId) {
       (pr.fallos ? '<li class="mal"><b>' + pr.fallos + '</b> ' + (pr.fallos === 1 ? 'fallo' : 'fallos') + '</li>' : '') + '</ul>' : '';
     const card = '<a class="examen examen--' + s.id + '" data-ex="' + x.i + '" href="' + hrefDoc(a, x) + '">' +
       '<div class="ex-cab">' + arte(a.id, 'ex-arte') + '<span class="ex-u">' + esc(x.e.unidades) + '</span><span class="ex-chips"><span class="ex-chip">' + s.ico + TIPO[x.tipo] + '</span>' +
-        (x.e.fecha ? '<span class="ex-chip">' + esc(x.e.fecha) + '</span>' : '') + '</span></div>' +
+        (x.e.fecha ? (diasHasta(x.e.fecha) >= 0 ? '<span class="ex-chip ex-cuenta' + (diasHasta(x.e.fecha) <= 2 ? ' ya' : '') + '" title="' + esc(x.e.fecha) + '">' + textoFalta(diasHasta(x.e.fecha)) + '</span>' : '<span class="ex-chip">' + esc(x.e.fecha) + '</span>') : '') + '</span></div>' +
       '<div class="ex-cuerpo"><h3>' + esc(propio ? x.nombre : x.e.titulo) + '</h3>' +
         (propio ? (x.doc.nota ? '<p>' + esc(x.doc.nota) + '</p>' : '') : (x.e.descripcion ? '<p>' + esc(x.e.descripcion) + '</p>' : '') + etiquetas(x.doc.nota)) + prog + '</div>' +
       '<div class="ex-pie"><span class="btn' + (s.id === 'resumen' ? '' : ' btn--primary') + '">' + (x.tipo === 'creador' ? IC.play + 'Empezar' : x.tipo === 'repaso' ? IC.doc + 'Abrir resumen' : IC.arrow + 'Abrir') + '</span>' +
         '<span class="ex-flecha" aria-hidden="true">' + IC.next + '</span></div></a>';
     // El botón de fallos va fuera del enlace de la tarjeta (no se puede meter un enlace dentro de otro)
-    return pr && pr.fallos ? '<div class="ex-caja">' + card + '<a class="btn ex-fallos" href="' + hrefFallos(a, x.e) + '">' + IC.examen + 'Repasar ' + pr.fallos + (pr.fallos === 1 ? ' fallo' : ' fallos') + IC.arrow + '</a></div>' : card;
+    if (pr && pr.fallos) return '<div class="ex-caja">' + card + '<a class="btn ex-fallos" href="' + hrefFallos(a, x.e) + '">' + IC.examen + 'Repasar ' + pr.fallos + (pr.fallos === 1 ? ' fallo' : ' fallos') + IC.arrow + '</a></div>';
+    // Resúmenes con preguntas de recuerdo: botón para comprobar lo que recuerdas sin abrir el PDF
+    const rec = x.tipo === 'repaso' && typeof RECUERDO !== 'undefined' && RECUERDO[claveRec(a, x)];
+    if (rec) {
+      const est = (leerLS(LS_REC) || {})[claveRec(a, x)] || {}, sab = Object.values(est).filter(v => v === 1).length;
+      return '<div class="ex-caja">' + card + '<button class="btn ex-recuerdo" type="button" data-recuerdo="' + claveRec(a, x) + '" data-titulo="' + esc(x.e.unidades + ' · ' + x.e.titulo) + '">' +
+        IC.ayuda + 'Comprueba lo que recuerdas<span class="ex-rec-n">' + (sab ? sab + ' de ' + rec.length + ' sabidas' : rec.length + ' preguntas') + '</span></button></div>';
+    }
+    return card;
   };
   const vacio = s => '<div class="vacio"><div class="ico">' + s.ico + '</div><h3>' + s.vacioT + '</h3><p>' + s.vacioP + '</p></div>';
   const paneles = SECCIONES.map((s, k) => {
@@ -607,6 +767,7 @@ function vistaAsignatura(a, secId) {
     '<div class="pa-txt"><span class="pa-eyebrow">' + a.id + (a.ciclo ? ' · ' + esc(a.ciclo) : '') + ' · 1.º DAM</span>' +
       '<h1>' + esc(a.nombre) + '</h1>' +
       '<p>' + (n ? n + (n === 1 ? ' examen' : ' exámenes') + ': ' + a.examenes.map(e => esc(e.unidades)).join(' · ') : 'Todavía no hay exámenes') + '</p>' +
+      ((p => p ? '<p class="pa-prox"><b>' + textoFalta(p.d) + '</b> · ' + esc(p.titulo) + ' · ' + fechaCorta(p.fecha) + '</p>' : '')(proximos().find(p => p.a === a))) +
       '<div class="pa-acc">' + (practicar ? '<a class="btn pa-btn" href="' + hrefDoc(a, practicar) + '">' + IC.play + 'Practicar ' + esc(practicar.e.unidades) + '</a>' : '') +
         (d.resumen.length ? '<button class="btn pa-btn2" type="button" data-sec="1">' + IC.doc + 'Ver resúmenes</button>' : '') + '</div></div>' +
     '<div class="pa-cifras">' + SECCIONES.map((s, k) => '<button class="pa-cifra" type="button" data-sec="' + k + '" aria-label="' + s.titulo + ': ' + d[s.id].length + '">' +
@@ -716,6 +877,9 @@ function router() {
 }
 
 app.addEventListener('click', ev => {
+  if (ev.target.closest('[data-buscar]')) return abrirBuscador();
+  const rec = ev.target.closest('[data-recuerdo]');
+  if (rec) return abrirRecuerdo(rec.dataset.recuerdo, rec.dataset.titulo);
   if (ev.target.closest('[data-tema]')) {
     tema = tema === 'light' ? 'dark' : 'light'; guardarTema(tema);
     const root = app.firstElementChild;

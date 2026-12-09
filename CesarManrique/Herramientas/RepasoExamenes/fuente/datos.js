@@ -8,6 +8,8 @@
 //   repasos: [{ ruta, nota }]    → PDF, se llaman «Resumen del examen <unidades>»; nota = extra opcional
 //   reales:  [{ ruta, titulo, nota }] → exámenes reales resueltos; salen en el apartado «Examen»
 //   ayudas:  [{ ruta, titulo, nota }] → herramientas de apoyo (TutorBD…); salen en el apartado «Ayuda»
+//   fecha: 'DD-MM-AAAA' → si es futura, sale la cuenta atrás («Faltan 3 días») en el examen y en la portada
+// Una asignatura puede tener además proximo: { titulo, fecha: 'DD-MM-AAAA' } para un examen sin entrada propia (recuperación…).
 // En la página de cada asignatura hay tres apartados en un deslizador: Examen, Resumen y Ayuda.
 // Para añadir un examen nuevo basta con añadir un objeto a «examenes» y volver a construir.
 const ASIGNATURAS = [
@@ -47,7 +49,7 @@ const ASIGNATURAS = [
         descripcion: 'Examen tipo test de 10 preguntas sencillas: software, lenguajes, compilación, ciclo de vida, metodologías ágiles e IDE.',
         creador: { ruta: '../CreadorExamen/simulador.html', nota: '84 preguntas, 10 por examen, registro de fallos' },
         repasos: [{ ruta: '../../EntornosDeDesarrollo/UT1/Apuntes/UT1_T03_Resumen_examen_UT1-UT2.pdf' }] },
-      { id: 'ut4-5', titulo: 'Depurador, control de versiones y Scrum', unidades: 'UT3–UT4',
+      { id: 'ut4-5', titulo: 'Depurador, control de versiones y Scrum', unidades: 'UT3–UT4', fecha: '09-12-2026',
         descripcion: 'Examen tipo test de 10 preguntas de caso, como la demo de la profesora: 4 del depurador (breakpoints condicionales, Step Into/Over/Out, pila de llamadas, inspección), 3 de Git y GitHub y 3 de Scrum.',
         creador: { ruta: '../CreadorExamen/creadorExamen_UT4-5.html', nota: '57 casos + 110 de teoría, 10 por examen, registro de fallos' },
         repasos: [{ ruta: '../../EntornosDeDesarrollo/UT4/Apuntes/UT4_T02_Resumen_examen_UT4-UT5.pdf', nota: 'con la demo resuelta' }] }
@@ -87,7 +89,7 @@ const ASIGNATURAS = [
     ]
   },
   {
-    id: 'PRO', nombre: 'Programación', color: '#0BB291',
+    id: 'PRO', nombre: 'Programación', color: '#0BB291', proximo: { titulo: 'Recuperación', fecha: '15-12-2026' },
     examenes: [
       { id: 'ut1', titulo: 'Pseudocódigo y diagramas de flujo', unidades: 'UT1',
         descripcion: 'Algoritmos en pseudocódigo y DFD.',
@@ -110,9 +112,10 @@ const ASIGNATURAS = [
         descripcion: 'Cinco ejercicios de 2 puntos: qué es HTML y XML y en qué se diferencian, 5 fallos en un XML, cuáles de 4 XML validan con una DTD, una DTD con 5 huecos y 3 preguntas cortas.',
         creador: { ruta: '../CreadorExamenLND/creadorExamenLND_UT1-2.html', nota: 'como el examen real, corrección automática y por ideas' },
         repasos: [{ ruta: '../../LenguajesDeMarcas/UT1/Apuntes/UT1_T02_Resumen_examen_UT1-UT2.pdf', nota: 'chuletas, errores típicos y ejercicios con solución' }] },
-      { id: 'ut3', titulo: 'XPath y XSLT', unidades: 'UT3',
+      { id: 'ut3', titulo: 'XPath y XSLT', unidades: 'UT3', fecha: '10-12-2026',
         descripcion: 'Examen práctico: expresiones XPath sobre un XML y una hoja XSLT que lo convierte en una tabla HTML.',
-        repasos: [{ ruta: '../../LenguajesDeMarcas/UT3/Apuntes/UT3_T05_Resumen_examen_UT3.pdf', nota: 'chuletas, una hoja XSLT completa y ejercicios con solución' }] }
+        repasos: [{ ruta: '../../LenguajesDeMarcas/UT3/Apuntes/UT3_T05_Resumen_examen_UT3.pdf', nota: 'chuletas, una hoja XSLT completa y ejercicios con solución' }],
+        ayudas: [{ ruta: '../TutorXSLT.html', titulo: 'TutorXSLT · aprende paso a paso', nota: 'el ejercicio de excursiones y dos más: XPath, informe HTML, CSV y XML; ejecuta tu hoja y te explica cada fallo' }] }
     ]
   }
 ];

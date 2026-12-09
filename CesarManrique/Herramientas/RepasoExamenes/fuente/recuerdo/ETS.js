@@ -1,0 +1,25 @@
+// Preguntas de recuerdo del resumen PDF. Fuente: UT1_T03_Resumen_examen_UT1-UT2.pdf
+RECUERDO['ETS/ut1-2/0'] = [
+  { p: '¿Qué diferencia hay entre un lenguaje compilado y uno interpretado?', r: 'El compilador traduce todo el fuente una vez y genera un ejecutable; el intérprete ejecuta instrucción a instrucción, sin generar código objeto, y necesita siempre fuente + intérprete.' },
+  { p: '¿Cuáles son las fases de un compilador, en orden?', r: 'Léxico, sintáctico-semántico, generación de código intermedio, optimización, generación de código y enlazado de librerías.' },
+  { p: '¿Qué es la tabla de símbolos y en qué fase se crea?', r: 'Estructura que asocia a cada variable, función o procedimiento sus atributos. Se crea en el análisis léxico y la usa el análisis sintáctico-semántico.' },
+  { p: '¿Cuál es el orden fuente, objeto y ejecutable, y qué hace el paso entre objeto y ejecutable?', r: 'Fuente → (traducción) → objeto → (enlazado) → ejecutable. El enlazador une el código objeto con las librerías y sale el ejecutable.' },
+  { p: '¿Java es un lenguaje compilado o interpretado?', r: 'Ninguno de los dos puro: es mixto. Se compila a bytecode y lo interpreta una máquina virtual (JVM), por eso es portable.' },
+  { p: '¿Qué significa IDE y para qué sirve el depurador dentro de él?', r: 'Integrated Development Environment: reúne herramientas para programar más rápido. El depurador ejecuta el programa instrucción a instrucción para encontrar errores.' },
+  { p: '¿Qué fases tiene el modelo en cascada y cuál es su gran defecto?', r: 'Análisis, diseño, codificación, pruebas, documentación, despliegue y mantenimiento. Es inflexible y se adapta mal a los cambios; por eso nacen las metodologías ágiles.' },
+  { p: '¿Qué tipo de software es un IDE o un compilador según su función?', r: 'De programación, no de sistema. El de sistema (como el sistema operativo) gestiona otros programas; el de aplicación hace tareas concretas.' },
+  { p: '¿Qué diferencia hay entre la programación imperativa y la declarativa?', r: 'La imperativa dice CÓMO hacerlo, con instrucciones secuenciales. La declarativa dice QUÉ hay que hacer, no cómo.' },
+  { p: '¿Cómo pasas un número de decimal a otra base y cómo de otra base a decimal?', r: 'De decimal: divides sucesivamente entre la base y lees los restos de abajo arriba. A decimal: sumas cada dígito × base^posición, contando desde 0 por la derecha.' }
+];
+RECUERDO['ETS/ut4-5/0'] = [
+  { p: '¿Qué hacen Step Into, Step Over y Step Out en el depurador?', r: 'Into entra en el método llamado; Over ejecuta la llamada entera sin entrar y pasa a la línea siguiente; Out termina el método actual y vuelve al que lo llamó.' },
+  { p: 'Paras en un breakpoint condicional (i == 3) sobre una línea. ¿Esa línea ya se ha ejecutado en esa vuelta?', r: 'No: el breakpoint para antes de ejecutar la línea. Verás el valor con las vueltas anteriores ya aplicadas, pero sin la de la vuelta actual (esa se suma tras Step Over).' },
+  { p: 'Haces int / int y guardas el resultado en un double, pero sale 6 en vez de 6,67. ¿Por qué y cómo se arregla?', r: 'Porque int entre int da división entera, aunque se guarde en double. Se arregla convirtiendo un operando: (double)a / b. Se ve inspeccionando la expresión.' },
+  { p: 'Modificas A.cs, haces git add A.cs, vuelves a editar A.cs y haces git commit. ¿Qué entra en el commit?', r: 'Solo lo que estaba preparado en el momento del git add. La segunda edición de A.cs queda fuera, sin preparar. Sin git add no se confirma nada.' },
+  { p: '¿Qué diferencia hay entre git restore f, git restore --staged f y git reset --hard?', r: 'restore f descarta los cambios del directorio de trabajo. restore --staged f deshace el git add. reset --hard vuelve a un commit y elimina todo lo posterior: muy peligroso.' },
+  { p: '¿Qué diferencia hay entre git fetch y git pull?', r: 'fetch solo actualiza origin/main sin tocar tu rama. pull = fetch + merge: además fusiona los cambios en la rama en la que estás.' },
+  { p: 'Ya has compartido un commit con un error. ¿Cómo lo deshaces sin reescribir el historial?', r: 'Con git revert: crea un commit nuevo que deshace el anterior y no borra historial. reset --hard borraría lo posterior y es peligroso en repos compartidos.' },
+  { p: 'Haces git merge y hay conflicto. ¿Qué pasos sigues hasta terminar?', r: 'Combinas a mano las partes necesarias, borras las marcas <<<<<<<, ======= y >>>>>>>, pruebas, ejecutas git add del fichero y concluyes el merge con commit.' },
+  { p: '¿Qué tres preguntas se responden en la Daily Scrum y cómo es la reunión?', r: '¿Qué hice ayer?, ¿qué haré hoy? y ¿qué me lo impide? Dura 15 minutos, mismo sitio y misma hora, con todo el equipo y dirigida por el Scrum Master.' },
+  { p: 'En la revisión del sprint el cliente pide un cambio y el equipo detecta que las dailys empiezan tarde. ¿Dónde se trata cada cosa?', r: 'El cambio del producto va a la pila del producto (el PO decide la prioridad). La mejora del proceso se trata en la retrospectiva.' }
+];
