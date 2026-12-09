@@ -6,6 +6,9 @@
 <title>Repaso de exámenes · CONCEP</title>
 <meta name="description" content="Menú general de repaso de exámenes de 1.º de DAM: un apartado por asignatura y por examen.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23FF007A'/%3E%3Cstop offset='.5' stop-color='%237A22FF'/%3E%3Cstop offset='1' stop-color='%230052FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%230B0B0C'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='url(%23g)' stroke-width='3' stroke-dasharray='40 6'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0B0B0C">
+<link rel="apple-touch-icon" href="icono.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
@@ -421,11 +424,75 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pend svg { width: 16px; height: 16px; color: var(--text-2); }
 /* En claro el rojo de error se oscurece para pasar 4,5:1 sobre los fondos rosados */
 .concep .ex-fallos, .concep .pend-n, .concep .ex-prog .mal, .concep .ex-prog .mal b { color: color-mix(in srgb, var(--error) 72%, #000); }
+/* ---------- cuenta atrás ---------- */
+.ex-chip.ex-cuenta { background: color-mix(in srgb, var(--acento) 16%, var(--surface)); color: var(--text); font-weight: 600; }
+.ex-chip.ex-cuenta.ya { background: color-mix(in srgb, var(--error) 14%, var(--surface)); }
+.pa-prox { margin-top: 6px !important; font: 500 13.5px/1.4 var(--f-ui) !important; }
+.pa-prox b { color: inherit; }
+.pend.prox { max-width: min(340px, 82vw); }
+.pend.prox .pend-t { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pend-t small { display: block; font: 500 11px var(--f-ui); color: var(--text-2); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; }
+.pend-t small::first-letter { text-transform: uppercase; }
+.prox-d { font-weight: 700; color: var(--text); white-space: nowrap; }
+.prox.ya .prox-d { color: var(--error); }
+.concep .prox.ya .prox-d { color: color-mix(in srgb, var(--error) 72%, #000); }
+.proximos + .pendientes { margin-top: 16px; }
+/* ---------- buscador ---------- */
+.busca-falsa { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 620px; min-height: 48px; margin-top: 22px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2); font: 400 14px var(--f-prosa); text-align: left; cursor: text; transition: border-color var(--dur-2), box-shadow var(--dur-2); }
+.busca-falsa:hover { border-color: var(--acento, var(--c-morado)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-morado) 14%, transparent); }
+.busca-falsa svg { width: 18px; height: 18px; flex: none; }
+.busca-falsa span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.busca-falsa kbd { font: 600 11px var(--f-mono, monospace); padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-2); }
+/* ---------- diálogos (buscador y recuerdo) ---------- */
+.dlg { padding: 0; border: 0; background: transparent; color: var(--text); width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 48px); margin: auto; overflow: visible; }
+.dlg::backdrop { background: rgba(11, 11, 12, .55); backdrop-filter: blur(3px); }
+.dlg-caja { display: flex; flex-direction: column; max-height: calc(100dvh - 48px); border-radius: 18px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; font-family: var(--f-texto); }
+.dlg-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px 6px; }
+.dlg-cab h2 { margin: 6px 0 0; font: 600 18px/1.3 var(--f-titulo); color: var(--text); }
+.dlg .btn { min-height: 44px; }
+.dlg .eyebrow { background: none; color: var(--text-2); }
+.busca { align-self: flex-start; margin-top: 8vh; }
+.busca-cab { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-bottom: 1px solid var(--border); }
+.busca-cab:focus-within { box-shadow: inset 0 0 0 2px var(--c-morado); }
+.rec-p code, .rec-r code, .busca-t code { font: 500 .92em var(--f-mono, monospace); padding: 1px 5px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--border); }
+.busca-t small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.busca-cab > svg { width: 20px; height: 20px; flex: none; color: var(--text-2); }
+.busca-cab input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; color: var(--text); font: 400 16px var(--f-prosa); outline: none; }
+.busca-info { margin: 0; padding: 10px 18px 4px; font: 500 12px var(--f-ui); color: var(--text-2); }
+.busca-lista { list-style: none; margin: 0; padding: 4px 8px 10px; overflow-y: auto; }
+.busca-r { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 10px; border: 0; border-radius: 12px; background: transparent; color: inherit; text-decoration: none; text-align: left; font: inherit; cursor: pointer; }
+.busca-r:hover, .busca-r:focus-visible { background: var(--surface-2); }
+.busca-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.busca-t b { font: 500 14px/1.35 var(--f-prosa); color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.busca-t small { font: 500 11.5px var(--f-ui); color: var(--text-2); }
+/* ---------- preguntas de recuerdo ---------- */
+.ex-recuerdo { justify-content: center; flex-wrap: wrap; min-height: 44px; border: 1px solid color-mix(in srgb, var(--acento) 45%, var(--border)); background: color-mix(in srgb, var(--acento) 9%, var(--surface)); color: var(--text); }
+.ex-recuerdo:hover { background: color-mix(in srgb, var(--acento) 17%, var(--surface)); }
+.ex-recuerdo svg { width: 16px; height: 16px; }
+.ex-rec-n { font-weight: 400; color: var(--text-2); }
+.ex-rec-n::before { content: "·"; margin: 0 6px; }
+.rec-cuerpo { padding: 8px 20px 20px; overflow-y: auto; }
+.rec-n { font: 600 11px var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); }
+.rec-p { margin: 8px 0 12px; font: 600 18px/1.45 var(--f-prosa); color: var(--text); }
+.rec-ayuda { margin: 0 0 16px; font: 400 13.5px/1.5 var(--f-prosa); color: var(--text-2); }
+.rec-r { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; border-left: 3px solid var(--c-morado); background: var(--surface-2); }
+.rec-r .mini { margin: 0 0 4px; }
+.rec-r p { margin: 0; font: 400 15px/1.55 var(--f-prosa); color: var(--text); white-space: pre-wrap; }
+.rec-acc { display: flex; flex-wrap: wrap; gap: 10px; }
+.rec-acc .btn { flex: 1 1 140px; }
+.rec-si { border-color: color-mix(in srgb, #12A150 50%, var(--border)); }
+.rec-no { border-color: color-mix(in srgb, var(--error) 50%, var(--border)); }
+.rec-fin { margin: 8px 0 16px; font: 400 15px/1.55 var(--f-prosa); color: var(--text-2); }
+.rec-fin b { display: block; font: 700 28px/1.2 var(--f-titulo); color: var(--text); margin-bottom: 4px; }
+/* ---------- sin conexión ---------- */
+body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en este dispositivo"; position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 50; max-width: calc(100vw - 32px); padding: 8px 14px; border-radius: 999px; background: #0B0B0C; color: #fff; font: 500 12.5px var(--f-ui, sans-serif); box-shadow: 0 8px 24px rgba(0, 0, 0, .3); text-align: center; }
 /* En móvil los pendientes van en una fila que se desliza, para no empujar el carrusel cientos de px */
 @media (max-width: 640px) {
   .pend-lista { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 6px; scroll-padding-inline: 16px; }
   .pend-lista::-webkit-scrollbar { display: none; }
   .pend { flex: none; }
+  .ex-rec-n { flex-basis: 100%; text-align: center; font-size: 12px; }
+  .ex-rec-n::before { content: none; }
 }
 .mini { font: 600 11px var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); margin: 0 0 12px; }
 .ruta-lista { list-style: none; margin: 0; padding: 4px 2px 10px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(210px, 1fr); gap: 18px; overflow-x: auto; scrollbar-width: thin; }
@@ -649,6 +716,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 //   repasos: [{ ruta, nota }]    → PDF, se llaman «Resumen del examen <unidades>»; nota = extra opcional
 //   reales:  [{ ruta, titulo, nota }] → exámenes reales resueltos; salen en el apartado «Examen»
 //   ayudas:  [{ ruta, titulo, nota }] → herramientas de apoyo (TutorBD…); salen en el apartado «Ayuda»
+//   fecha: 'DD-MM-AAAA' → si es futura, sale la cuenta atrás («Faltan 3 días») en el examen y en la portada
+// Una asignatura puede tener además proximo: { titulo, fecha: 'DD-MM-AAAA' } para un examen sin entrada propia (recuperación…).
 // En la página de cada asignatura hay tres apartados en un deslizador: Examen, Resumen y Ayuda.
 // Para añadir un examen nuevo basta con añadir un objeto a «examenes» y volver a construir.
 const ASIGNATURAS = [
@@ -688,7 +757,7 @@ const ASIGNATURAS = [
         descripcion: 'Examen tipo test de 10 preguntas sencillas: software, lenguajes, compilación, ciclo de vida, metodologías ágiles e IDE.',
         creador: { ruta: '../CreadorExamen/simulador.html', nota: '84 preguntas, 10 por examen, registro de fallos' },
         repasos: [{ ruta: '../../EntornosDeDesarrollo/UT1/Apuntes/UT1_T03_Resumen_examen_UT1-UT2.pdf' }] },
-      { id: 'ut4-5', titulo: 'Depurador, control de versiones y Scrum', unidades: 'UT3–UT4',
+      { id: 'ut4-5', titulo: 'Depurador, control de versiones y Scrum', unidades: 'UT3–UT4', fecha: '09-12-2026',
         descripcion: 'Examen tipo test de 10 preguntas de caso, como la demo de la profesora: 4 del depurador (breakpoints condicionales, Step Into/Over/Out, pila de llamadas, inspección), 3 de Git y GitHub y 3 de Scrum.',
         creador: { ruta: '../CreadorExamen/creadorExamen_UT4-5.html', nota: '57 casos + 110 de teoría, 10 por examen, registro de fallos' },
         repasos: [{ ruta: '../../EntornosDeDesarrollo/UT4/Apuntes/UT4_T02_Resumen_examen_UT4-UT5.pdf', nota: 'con la demo resuelta' }] }
@@ -728,7 +797,7 @@ const ASIGNATURAS = [
     ]
   },
   {
-    id: 'PRO', nombre: 'Programación', color: '#0BB291',
+    id: 'PRO', nombre: 'Programación', color: '#0BB291', proximo: { titulo: 'Recuperación', fecha: '15-12-2026' },
     examenes: [
       { id: 'ut1', titulo: 'Pseudocódigo y diagramas de flujo', unidades: 'UT1',
         descripcion: 'Algoritmos en pseudocódigo y DFD.',
@@ -751,12 +820,219 @@ const ASIGNATURAS = [
         descripcion: 'Cinco ejercicios de 2 puntos: qué es HTML y XML y en qué se diferencian, 5 fallos en un XML, cuáles de 4 XML validan con una DTD, una DTD con 5 huecos y 3 preguntas cortas.',
         creador: { ruta: '../CreadorExamenLND/creadorExamenLND_UT1-2.html', nota: 'como el examen real, corrección automática y por ideas' },
         repasos: [{ ruta: '../../LenguajesDeMarcas/UT1/Apuntes/UT1_T02_Resumen_examen_UT1-UT2.pdf', nota: 'chuletas, errores típicos y ejercicios con solución' }] },
-      { id: 'ut3', titulo: 'XPath y XSLT', unidades: 'UT3',
+      { id: 'ut3', titulo: 'XPath y XSLT', unidades: 'UT3', fecha: '10-12-2026',
         descripcion: 'Examen práctico: expresiones XPath sobre un XML y una hoja XSLT que lo convierte en una tabla HTML.',
-        repasos: [{ ruta: '../../LenguajesDeMarcas/UT3/Apuntes/UT3_T05_Resumen_examen_UT3.pdf', nota: 'chuletas, una hoja XSLT completa y ejercicios con solución' }] }
+        repasos: [{ ruta: '../../LenguajesDeMarcas/UT3/Apuntes/UT3_T05_Resumen_examen_UT3.pdf', nota: 'chuletas, una hoja XSLT completa y ejercicios con solución' }],
+        ayudas: [{ ruta: '../TutorXSLT.html', titulo: 'TutorXSLT · aprende paso a paso', nota: 'el ejercicio de excursiones y dos más: XPath, informe HTML, CSV y XML; ejecuta tu hoja y te explica cada fallo' }] }
     ]
   }
 ];
+
+</script>
+<script>
+const RECUERDO = {};
+// Preguntas de recuerdo del resumen PDF. Fuente: ResumenExamenBBDD.pdf
+RECUERDO['BAE/primer/0'] = [
+  { p: '¿Qué es una base de datos?', r: 'Un conjunto organizado de datos almacenados electrónicamente que permite guardarlos, consultarlos y gestionarlos de forma rápida y estructurada.' },
+  { p: '¿Qué es el OpenData y cuál es su idea principal?', r: 'Información pública y libre que gobiernos, instituciones o empresas comparten gratis para que cualquiera la use. Su idea es la transparencia y la colaboración.' },
+  { p: 'Pon ejemplos de datos que serían OpenData.', r: 'Los horarios de los autobuses de una ciudad, los presupuestos del ayuntamiento o las estadísticas meteorológicas.' },
+  { p: '¿Qué es el BigData?', r: 'El procesamiento y análisis de conjuntos de datos tan gigantescos, complejos y cambiantes que las herramientas informáticas tradicionales no pueden gestionarlos.' },
+  { p: '¿Cuáles son las 5 V del BigData?', r: 'Volumen, Velocidad, Variedad, Veracidad y Valor.' },
+  { p: 'En las 5 V, ¿qué significan Velocidad y Veracidad?', r: 'Velocidad: los datos se producen y deben procesarse en tiempo real. Veracidad: hay que asegurar que la información recopilada sea real y confiable.' },
+  { p: '¿Qué es una base de datos NoSQL?', r: 'Un sistema que no usa tablas, filas ni columnas fijas como las SQL; guarda la información de forma flexible: documentos JSON, pares clave-valor o grafos.' },
+  { p: '¿Cuándo resulta especialmente útil una base de datos NoSQL?', r: 'Cuando los datos cambian constantemente, no tienen una estructura fija o hay que procesar volúmenes gigantescos de forma rápida y escalable.' }
+];
+RECUERDO['BAE/ut5/0'] = [
+  { p: '¿Cómo se pone la cardinalidad de una relación entre A y B?', r: 'Con dos preguntas, una desde cada lado: «un A, ¿cuántos B como mínimo y máximo?» y al revés. Cada (mín,máx) va junto a la entidad que cuentas.' },
+  { p: '¿Qué indican el mínimo y el máximo de una cardinalidad?', r: 'El mínimo dice si es obligatorio (0 opcional, 1 obligatorio). El máximo da el tipo: 1 y n es 1:N, n y n es N:M, 1 y 1 es 1:1.' },
+  { p: '¿Qué es una entidad débil y cómo pasa a tablas?', r: 'La que no existe sin otra (línea de una factura). Su tabla lleva como foránea la clave de la fuerte, y esa foránea forma parte de su clave.' },
+  { p: '¿Cómo se pasa una relación N:M a tablas?', r: 'Tabla nueva con las claves de las dos entidades como foráneas más los atributos de la relación. Su clave suele ser la unión de las dos foráneas.' },
+  { p: 'En una relación 1:N, ¿a qué tabla viaja la clave foránea y por qué?', r: 'Al lado N, «la clave viaja al lado de los muchos». Una mascota tiene un solo dueño, así que MASCOTA lleva dni_cliente. No se crea tabla nueva.' },
+  { p: '¿Qué haces con un atributo multivaluado y con uno derivado al pasar a tablas?', r: 'Multivaluado: tabla nueva con la clave de la entidad (foránea) más el valor. Derivado: no se guarda, desaparece.' },
+  { p: 'Di tres errores que más puntos quitan en el diagrama E/R.', r: 'Poner como entidad algo que solo es un dato, poner la dosis o cantidad en una entidad en vez de en la relación N:M, y poner claves foráneas en el E/R.' },
+  { p: '¿Qué diferencia hay entre dependencia parcial y transitiva?', r: 'Parcial: un no principal depende de una parte de una clave compuesta. Transitiva: clave → A → B, con A que no es clave.' },
+  { p: '¿Cuándo está una tabla en 2FN y cuándo en 3FN?', r: '2FN: está en 1FN y ningún no principal depende de una parte de la clave. 3FN: está en 2FN y ningún no principal depende de otro no principal.' },
+  { p: '¿Qué pide la FNBC y cuándo se distingue de la 3FN?', r: 'Que todo determinante sea clave candidata. Solo se distingue de la 3FN cuando una flecha apunta a una columna principal.' }
+];
+
+// Preguntas de recuerdo del resumen PDF. Fuente: UT1_T02_IT_OT_Resumen_y_preguntas_examen.pdf y UT2_T02_THD_Resumen_y_preguntas_examen.pdf
+RECUERDO['DJK/ut1/0'] = [
+  { p: '¿Qué es la digitalización en las empresas?', r: 'Transformar la información analógica en formatos digitales, es decir, hacer de forma electrónica las tareas que antes se hacían en papel y a mano.' },
+  { p: '¿Qué significa que algo sea «digital» y de dónde viene la palabra?', r: 'Digital es transformar una señal analógica en números o dígitos. Viene de «digitalis», relativo al dedo, porque se contaba con los dedos.' },
+  { p: '¿En qué se diferencian las tecnologías IT y las OT?', r: 'Las IT (Tecnologías de la Información) se dedican al procesamiento de datos y sistemas de información. Las OT (de la Operación) se enfocan en la automatización y el control de operaciones físicas.' },
+  { p: '¿Qué es un PLC?', r: 'Un Controlador Lógico Programable: el hardware físico que controla una máquina o proceso en tiempo real, automatizando tareas con lógicas de control programadas.' },
+  { p: '¿Qué es un sistema SCADA y en qué se diferencia de un PLC?', r: 'Es el software centralizado que supervisa, visualiza y registra los datos de muchos PLC. El PLC es el hardware que controla la máquina; el SCADA es el software que lo supervisa.' },
+  { p: 'En las OT, ¿qué hacen los sensores y qué hacen los actuadores?', r: 'Los sensores recogen datos del entorno físico y los actuadores ejecutan acciones basadas en esos datos.' },
+  { p: '¿Qué es el Internet de las cosas (IoT)?', r: 'Conectar a Internet objetos cotidianos, como neveras, sensores o relojes inteligentes, para que recojan y compartan datos.' },
+  { p: '¿Qué es un gemelo digital y cómo se conecta con su equivalente físico?', r: 'Una réplica virtual exacta de un objeto, proceso o sistema real. Se conecta con sensores IoT e inteligencia artificial para recibir datos en tiempo real.' },
+  { p: '¿Para qué sirve un gemelo digital y qué consigue unir IT y OT con él?', r: 'Simula escenarios y predice fallos o comportamientos futuros. Unir IT y OT con gemelos digitales da decisiones más precisas y más eficiencia en la gestión de recursos.' },
+  { p: '¿En qué consiste el almacenamiento en la nube y qué ventaja tiene?', r: 'Guardar la información en servidores online. Permite acceder a ella desde cualquier lugar con un dispositivo conectado.' }
+];
+
+RECUERDO['DJK/ut2/0'] = [
+  { p: '¿Qué son las Tecnologías Habilitadoras Digitales (THD)?', r: 'Las herramientas y recursos tecnológicos que impulsan la innovación y el desarrollo digital, esenciales para la transformación digital de todos los sectores.' },
+  { p: '¿Qué fusiona la Industria 4.0 y en qué se basan las fábricas inteligentes?', r: 'Fusiona el mundo físico, el digital y el biológico. Las fábricas inteligentes usan sistemas ciberfísicos que vigilan la producción de forma autónoma y descentralizada.' },
+  { p: '¿Qué distingue a un gemelo digital de un simple modelo 3D?', r: 'Que recibe datos en directo de sensores instalados en el objeto real, así ve lo que pasa al instante, aprende cómo funciona y prevé fallos antes de que ocurran.' },
+  { p: '¿Qué diferencia hay entre realidad aumentada (RA) y realidad virtual (RV)?', r: 'La RA superpone capas digitales al mundo real y sigues viéndolo. La RV te aísla en un entorno totalmente digital, normalmente con cascos o visores.' },
+  { p: '¿Qué es la computación en la nube y para qué sirve el Edge Computing?', r: 'Acceder por internet y bajo demanda a recursos informáticos en centros de datos remotos. Con Edge Computing el procesamiento se reparte entre la nube y los dispositivos del borde de la red.' },
+  { p: '¿Qué es el ransomware y por qué muchas instituciones no pagan el rescate?', r: 'Un ataque que secuestra los archivos y pide un rescate. Pagar no garantiza recuperar los datos ni que no vuelvan a atacar.' },
+  { p: '¿Qué es una blockchain y por qué es casi imposible modificar un dato?', r: 'Un registro de datos distribuido, validado por muchos nodos sin centro único, en bloques encadenados. Habría que falsificar la mayoría de las copias de la red.' },
+  { p: '¿En qué se diferencian el Big Data y la IA y cómo trabajan juntos?', r: 'Big Data son datos tan grandes que un ordenador normal no los procesa. La IA aprende de ejemplos y encuentra patrones. Se necesitan mutuamente: datos para entrenar y IA para analizarlos.' },
+  { p: '¿Qué es un cobot y qué diferencia hay entre un AGV y un AMR?', r: 'El cobot trabaja junto a personas, limita su fuerza y velocidad y se para al contacto. El AGV sigue rutas fijas; el AMR calcula su ruta y esquiva obstáculos.' },
+  { p: '¿Qué es el IIoT y en qué consiste el mantenimiento predictivo?', r: 'El Internet Industrial de las Cosas conecta sensores y máquinas para recoger datos y actuar. El mantenimiento predictivo repara justo cuando los datos avisan de que algo empieza a fallar.' }
+];
+
+// Preguntas de recuerdo del resumen PDF. Fuente: UT1_T03_Resumen_examen_UT1-UT2.pdf
+RECUERDO['ETS/ut1-2/0'] = [
+  { p: '¿Qué diferencia hay entre un lenguaje compilado y uno interpretado?', r: 'El compilador traduce todo el fuente una vez y genera un ejecutable; el intérprete ejecuta instrucción a instrucción, sin generar código objeto, y necesita siempre fuente + intérprete.' },
+  { p: '¿Cuáles son las fases de un compilador, en orden?', r: 'Léxico, sintáctico-semántico, generación de código intermedio, optimización, generación de código y enlazado de librerías.' },
+  { p: '¿Qué es la tabla de símbolos y en qué fase se crea?', r: 'Estructura que asocia a cada variable, función o procedimiento sus atributos. Se crea en el análisis léxico y la usa el análisis sintáctico-semántico.' },
+  { p: '¿Cuál es el orden fuente, objeto y ejecutable, y qué hace el paso entre objeto y ejecutable?', r: 'Fuente → (traducción) → objeto → (enlazado) → ejecutable. El enlazador une el código objeto con las librerías y sale el ejecutable.' },
+  { p: '¿Java es un lenguaje compilado o interpretado?', r: 'Ninguno de los dos puro: es mixto. Se compila a bytecode y lo interpreta una máquina virtual (JVM), por eso es portable.' },
+  { p: '¿Qué significa IDE y para qué sirve el depurador dentro de él?', r: 'Integrated Development Environment: reúne herramientas para programar más rápido. El depurador ejecuta el programa instrucción a instrucción para encontrar errores.' },
+  { p: '¿Qué fases tiene el modelo en cascada y cuál es su gran defecto?', r: 'Análisis, diseño, codificación, pruebas, documentación, despliegue y mantenimiento. Es inflexible y se adapta mal a los cambios; por eso nacen las metodologías ágiles.' },
+  { p: '¿Qué tipo de software es un IDE o un compilador según su función?', r: 'De programación, no de sistema. El de sistema (como el sistema operativo) gestiona otros programas; el de aplicación hace tareas concretas.' },
+  { p: '¿Qué diferencia hay entre la programación imperativa y la declarativa?', r: 'La imperativa dice CÓMO hacerlo, con instrucciones secuenciales. La declarativa dice QUÉ hay que hacer, no cómo.' },
+  { p: '¿Cómo pasas un número de decimal a otra base y cómo de otra base a decimal?', r: 'De decimal: divides sucesivamente entre la base y lees los restos de abajo arriba. A decimal: sumas cada dígito × base^posición, contando desde 0 por la derecha.' }
+];
+RECUERDO['ETS/ut4-5/0'] = [
+  { p: '¿Qué hacen Step Into, Step Over y Step Out en el depurador?', r: 'Into entra en el método llamado; Over ejecuta la llamada entera sin entrar y pasa a la línea siguiente; Out termina el método actual y vuelve al que lo llamó.' },
+  { p: 'Paras en un breakpoint condicional (i == 3) sobre una línea. ¿Esa línea ya se ha ejecutado en esa vuelta?', r: 'No: el breakpoint para antes de ejecutar la línea. Verás el valor con las vueltas anteriores ya aplicadas, pero sin la de la vuelta actual (esa se suma tras Step Over).' },
+  { p: 'Haces int / int y guardas el resultado en un double, pero sale 6 en vez de 6,67. ¿Por qué y cómo se arregla?', r: 'Porque int entre int da división entera, aunque se guarde en double. Se arregla convirtiendo un operando: (double)a / b. Se ve inspeccionando la expresión.' },
+  { p: 'Modificas A.cs, haces git add A.cs, vuelves a editar A.cs y haces git commit. ¿Qué entra en el commit?', r: 'Solo lo que estaba preparado en el momento del git add. La segunda edición de A.cs queda fuera, sin preparar. Sin git add no se confirma nada.' },
+  { p: '¿Qué diferencia hay entre git restore f, git restore --staged f y git reset --hard?', r: 'restore f descarta los cambios del directorio de trabajo. restore --staged f deshace el git add. reset --hard vuelve a un commit y elimina todo lo posterior: muy peligroso.' },
+  { p: '¿Qué diferencia hay entre git fetch y git pull?', r: 'fetch solo actualiza origin/main sin tocar tu rama. pull = fetch + merge: además fusiona los cambios en la rama en la que estás.' },
+  { p: 'Ya has compartido un commit con un error. ¿Cómo lo deshaces sin reescribir el historial?', r: 'Con git revert: crea un commit nuevo que deshace el anterior y no borra historial. reset --hard borraría lo posterior y es peligroso en repos compartidos.' },
+  { p: 'Haces git merge y hay conflicto. ¿Qué pasos sigues hasta terminar?', r: 'Combinas a mano las partes necesarias, borras las marcas <<<<<<<, ======= y >>>>>>>, pruebas, ejecutas git add del fichero y concluyes el merge con commit.' },
+  { p: '¿Qué tres preguntas se responden en la Daily Scrum y cómo es la reunión?', r: '¿Qué hice ayer?, ¿qué haré hoy? y ¿qué me lo impide? Dura 15 minutos, mismo sitio y misma hora, con todo el equipo y dirigida por el Scrum Master.' },
+  { p: 'En la revisión del sprint el cliente pide un cambio y el equipo detecta que las dailys empiezan tarde. ¿Dónde se trata cada cosa?', r: 'El cambio del producto va a la pila del producto (el PO decide la prioridad). La mejora del proceso se trata en la retrospectiva.' }
+];
+
+// Preguntas de recuerdo del resumen PDF. Fuente: UT1_T01_Working_in_IT_Resumen_y_writing.pdf (unit1) y UT2_T01_IT_systems_Resumen_y_writing.pdf (unit2)
+RECUERDO['IKL/unit1/0'] = [
+  { p: '¿Cómo se dice en inglés «administrador de bases de datos» y cómo describe su trabajo?', r: 'Database administrator: «I am responsible for the performance, integrity and security of databases.»' },
+  { p: '¿Qué expresiones inglesas significan «ser responsable de», «estar a cargo de» y «cuidar/mantener»?', r: 'be responsible for, be in charge of y look after.' },
+  { p: '¿Dónde va el adverbio de frecuencia en la frase, con un verbo normal y con «to be»?', r: 'Antes del verbo principal (An analyst always checks the logs) y después de «to be» (Servers are usually online 24/7).' },
+  { p: '¿Cómo se dice en inglés «proveedor», «fabricante» y «lanzar un producto nuevo»?', r: 'supplier (o provider), manufacturer y launch.' },
+  { p: '¿Cómo preguntas «¿A qué se dedica tu empresa?» y qué forma toma el verbo tras do/does?', r: 'What does your company do? Tras DO/DOES el verbo va en forma base: Does he work in IT? (nunca «Does he works»).' },
+  { p: '¿Qué diferencia hay entre «mustn\'t» y «don\'t have to»?', r: 'You mustn\'t wear jeans = está prohibido. You don\'t have to wear a suit = no es obligatorio, puedes si quieres.' },
+  { p: '¿Cómo se dicen en inglés «acta», «orden del día» y «persona que dirige la reunión»?', r: 'minutes, agenda y chairperson.' },
+  { p: '¿Qué estructuras usas para hacer una sugerencia y para rechazarla con educación?', r: 'Sugerir: shall / could + verbo base, How about / What about + -ing, Maybe. Rechazar con educación: «I\'m afraid» + motivo.' },
+  { p: '¿Qué debe llevar el email formal del writing a tu superior?', r: 'Subject line clara, al menos dos modales (should, could, don\'t have to, must, can\'t), problema de la norma y alternativa, tono educado y despedida formal. 80-120 palabras.' },
+  { p: '¿Con qué fórmula abres y cierras un email formal en el writing?', r: 'Apertura: «I hope this email finds you well. I am writing to suggest…». Cierre: «I would welcome the opportunity to discuss this further. Best regards,» + nombre.' }
+];
+RECUERDO['IKL/unit2/0'] = [
+  { p: '¿Cómo se dicen en inglés «tarjeta gráfica» y «procesador», con sus sinónimos?', r: 'graphics card = video card, y CPU = processor.' },
+  { p: '¿Cómo se lee en inglés 0.54 mm?', r: '«nought / zero point five four»: el decimal se lee point, los números de después uno a uno, y con valores menores que 1 siempre se dice el 0.' },
+  { p: '¿Qué valor tienen los prefijos giga-, mega-, kilo-, milli- y micro-?', r: 'giga = 1,000,000,000 (10^9), mega = 1,000,000 (10^6), kilo = 1,000 (10^3), milli = 0.001 (10^-3) y micro = 0.000001 (10^-6).' },
+  { p: '¿Cómo preguntas por la velocidad del procesador, la memoria y el tamaño del disco duro?', r: 'How fast is the processor? How much memory has it got? How big is the hard drive?' },
+  { p: '¿Cómo se dicen en inglés «barra de desplazamiento», «casilla de verificación» y «barra de título»?', r: 'scroll bar, check box y title bar. El círculo de una sola opción es radio button.' },
+  { p: '¿Qué dos recursos usas al dar instrucciones para sonar educado y ordenar los pasos?', r: 'Softeners: could you, can you, just. Sequencers: first, then, next, after that, finally. Ejemplo: Could you just double click on the bottom icon?' },
+  { p: '¿Qué preposición va con connect, plug, unplug y disconnect?', r: 'connect to, plug into, unplug from y disconnect from. Ejemplo: I unplugged the cable from the computer.' },
+  { p: '¿Cómo se dicen en inglés «hacer una copia de seguridad» (verbo), «reiniciar» y «particionar»?', r: 'back up (copy data so you don\'t lose it), reboot / restart y partition (split a drive into parts).' },
+  { p: '¿Cómo expresas finalidad o motivo en inglés (for, so that, to, because)?', r: 'for + sustantivo (For the new features), so that + frase, to + infinitivo (To use the new features) y because + frase (Because it has new features).' },
+  { p: '¿Qué lleva el writing de un email con instrucciones?', r: 'Greeting, paragraph(s) y signing off; imperativos en cada paso, sequencers (First, Then, Next, After that, Finally), algún softener y vocabulario de la unidad con la preposición correcta.' }
+];
+
+// Preguntas de recuerdo del resumen PDF. Fuente: UT1-2_T02_Resumen_y_preguntas_examen.pdf y UT3-5_T02_Resumen_y_preguntas_examen.pdf
+RECUERDO['ITK/prl-ut1-2/0'] = [
+  { p: '¿Qué es la cultura preventiva y qué dos cosas hacen falta para cambiar la forma de actuar ante los riesgos?', r: 'Son las actitudes y creencias compartidas en la empresa sobre salud y riesgos. Hacen falta el compromiso de la dirección y la participación de todos los trabajadores.' },
+  { p: '¿Cómo define la OMS la salud y qué tres aspectos se tienen en cuenta?', r: 'Estado completo de bienestar físico, mental y social, no solo ausencia de enfermedad. Los tres aspectos son salud física, psíquica o mental y social.' },
+  { p: '¿Qué es un riesgo laboral y con qué dos factores se valora su gravedad?', r: 'Es la posibilidad de que un trabajador sufra un daño derivado del trabajo. Su gravedad se valora con la probabilidad del daño y su severidad.' },
+  { p: '¿Cuándo un riesgo se considera grave e inminente?', r: 'Cuando es racionalmente probable que se materialice en un futuro inmediato y pueda causar un daño grave. Con agentes peligrosos cuenta aunque el daño no se vea enseguida.' },
+  { p: 'Un empresario con pocos trabajadores y actividad no peligrosa quiere asumir él la prevención. ¿Qué no podrá asumir nunca?', r: 'La vigilancia de la salud. Lo que no asuma lo cubre una entidad externa (servicio de prevención ajeno).' },
+  { p: '¿Cuáles son las dos fases de la evaluación de riesgos y cuándo se repite?', r: 'Análisis (identificar y estimar el riesgo) y valoración (decidir si es tolerable). Se repite periódicamente, si cambian equipos o sustancias, entran trabajadores sensibles o lo dice una norma.' },
+  { p: 'La evaluación te da un riesgo importante. ¿Puedes empezar el trabajo? ¿Y si el riesgo es intolerable y no se puede reducir?', r: 'Con riesgo importante no se empieza hasta reducirlo; si ya se hace, se arregla antes que los moderados. Con uno intolerable que no se puede reducir, se prohíbe el trabajo.' },
+  { p: '¿Cuál es el primer principio de la acción preventiva y qué se antepone, la protección colectiva o la individual?', r: 'El primero es evitar los riesgos (art. 15 LPRL). Se antepone la protección colectiva a la individual.' },
+  { p: '¿Cómo funciona la vigilancia de la salud y qué información médica recibe la empresa?', r: 'Es periódica pero voluntaria: necesita el consentimiento del trabajador, salvo excepciones. La empresa solo recibe las conclusiones sobre la aptitud (apto o no apto).' },
+  { p: '¿Qué es el Comité de Seguridad y Salud y por qué se dice que es paritario?', r: 'Es un órgano colegiado, obligatorio con 50 o más trabajadores. Es paritario porque tiene el mismo número de delegados de prevención que de representantes de la empresa.' }
+];
+
+RECUERDO['ITK/prl-ut3-5/0'] = [
+  { p: '¿Qué diferencia hay entre prevención y protección?', r: 'La prevención evita o reduce el riesgo y actúa sobre su causa. La protección no lo evita: reduce sus consecuencias y actúa sobre el trabajador (barandillas, EPI).' },
+  { p: '¿Qué tres requisitos tiene un accidente de trabajo?', r: 'Lesión corporal, trabajo por cuenta ajena (hoy también propia) y relación de causalidad entre el trabajo y la lesión.' },
+  { p: '¿Qué es un accidente in itinere?', r: 'El que ocurre al ir o volver del trabajo. La Ley General de la Seguridad Social también lo considera accidente de trabajo.' },
+  { p: '¿Qué diferencia hay entre causa técnica, humana y mixta de un accidente?', r: 'Técnica: defectos del ambiente, la máquina o el proceso. Humana: imprudencia, ignorancia o falta de formación. Mixta: se dan las dos a la vez.' },
+  { p: '¿Qué es el VLA y de qué dos cosas depende el daño de un contaminante?', r: 'El Valor Límite Ambiental es la concentración máxima de un contaminante para que no dañe la salud. El daño depende de la concentración y del tiempo de exposición.' },
+  { p: '¿En qué se diferencian el mobbing y el burnout?', r: 'Mobbing: presión psicológica extrema y sistemática sobre una persona, al menos una vez por semana durante más de 6 meses. Burnout: desgaste emocional en quien trata con clientes, usuarios o pacientes.' },
+  { p: 'Presencias un accidente. ¿Qué es el protocolo PAS y en qué orden se hace?', r: 'Proteger (autoprotección primero y asegurar la zona), Avisar (llamar al 112) y Socorrer (solo si sabes qué hacer: primero consciencia y respiración).' },
+  { p: 'Alguien tiene una quemadura de segundo grado. ¿Cómo la reconoces y qué haces?', r: 'Afecta a epidermis y dermis, con ampollas y mucho dolor. Enfría con agua unos minutos, no rompas las ampollas ni quites la ropa pegada y cubre con gasa estéril.' },
+  { p: 'Alguien se ha roto un hueso. ¿Qué haces y qué cambia si la fractura es abierta?', r: 'No lo muevas ni intentes recolocar el hueso, inmoviliza la zona tal como está y llama al 112. Si es abierta, tapa la herida con gasa estéril.' },
+  { p: '¿Qué clase de fuego es el de la gasolina y con qué se apaga mejor?', r: 'Clase B (líquidos). Se apaga mejor con polvo BC; el polvo ABC también vale, pero los fuegos de líquidos no se apagan con agua a chorro.' }
+];
+
+// Preguntas de recuerdo del resumen PDF. Fuente: UT1_T02_Resumen_examen_UT1-UT2.pdf y UT3_T05_Resumen_examen_UT3.pdf
+RECUERDO['LND/ut1-2/0'] = [
+  { p: '¿En qué se diferencian XML y HTML?', r: 'XML guarda e intercambia datos, con etiquetas que inventas, estricto y sensible a mayúsculas. HTML muestra páginas, con etiquetas fijas, y es permisivo.' },
+  { p: '¿Qué diferencia hay entre un XML bien formado y uno válido?', r: 'Bien formado cumple la sintaxis de XML. Válido está bien formado y además cumple su DTD. Todo válido está bien formado, pero no al revés.' },
+  { p: 'Nombra las reglas básicas de un XML bien formado.', r: 'Un solo raíz, toda etiqueta cerrada, sin cruzar etiquetas, apertura y cierre iguales (mayúsculas incluidas), atributos entre comillas y declaración en la primera línea.' },
+  { p: '¿Cómo escribes dentro de un texto los símbolos &, <, >, " y \'?', r: '`&amp;`, `&lt;`, `&gt;`, `&quot;` y `&apos;`. Los que fallan siempre son & y <: nunca pueden ir solos.' },
+  { p: '¿Cómo se escribe un bloque CDATA y para qué sirve?', r: '`<![CDATA[ if (a < b && c) ]]>`. Todo lo de dentro se toma como texto sin escapar nada; lo único que no puede contener es `]]>`.' },
+  { p: '¿Qué reglas cumple un comentario en XML?', r: '`<!-- texto -->`. No puede ir antes de `<?xml`, ni dentro de una etiqueta, ni llevar `--` dentro.' },
+  { p: '¿Cuándo usas elemento y cuándo atributo? ¿Y si dudas?', r: 'Elemento si el dato tiene partes, es largo o puede repetirse. Atributo si es corto y describe (id, tipo, unidad). En caso de duda, elemento.' },
+  { p: 'En una DTD, ¿qué significan `?`, `+` y `*` tras un elemento, y qué una coma y una barra?', r: '`?` 0 o 1, `+` 1 o más, `*` 0 o más; sin nada, exactamente 1. La coma exige todos y en orden; la barra, uno u otro.' },
+  { p: 'En un ATTLIST, ¿qué diferencia hay entre ID e IDREF y entre #REQUIRED, #IMPLIED y #FIXED?', r: 'ID es un valor único que no empieza por número; IDREF apunta a un ID existente. #REQUIRED obligatorio, #IMPLIED opcional, #FIXED si aparece debe valer ese valor.' },
+  { p: '¿Cómo se enlaza una DTD externa a un XML cuyo raíz es tienda?', r: '`<!DOCTYPE tienda SYSTEM "tienda.dtd">`, después de `<?xml ...?>` y antes del raíz. El nombre tras DOCTYPE debe ser el del elemento raíz.' }
+];
+RECUERDO['LND/ut3/0'] = [
+  { p: '¿Qué responde XPath y qué responde XSLT?', r: 'XPath responde «¿qué datos?»: selecciona nodos de un XML. XSLT responde «¿qué documento hago con ellos?»: transforma el XML en otro documento sin modificarlo.' },
+  { p: 'En XPath, ¿qué diferencia hay entre `/` y `//` al principio de una ruta?', r: '`/` empieza desde la raíz (ruta absoluta). `//` busca en cualquier nivel. Por eso `/paciente` falla si no es el raíz y `//paciente` sí funciona.' },
+  { p: '¿Desde qué número se cuenta la posición en XPath?', r: 'Desde 1. `//paciente[1]` es el primero y `[last()]` el último. `//paciente[0]` es un error típico.' },
+  { p: '¿Cómo filtras por un atributo y cómo por un elemento hijo?', r: 'Atributo con @: `//paciente[@tipo=\'urgente\']`. Elemento sin @: `//paciente[estado=\'pendiente\']`. Con @ en un elemento no devuelve nada.' },
+  { p: '¿Cómo cuentas cuántos pacientes están pendientes?', r: '`count(//paciente[estado=\'pendiente\'])`.' },
+  { p: '¿Qué hacen `..` y `.` en una ruta XPath?', r: '`..` es el padre y `.` es el nodo actual. Ejemplo: `//nombre[.=\'Ana\']/../ciudad` da la ciudad del paciente que se llama Ana.' },
+  { p: '¿Cómo se enlaza una hoja XSLT desde el XML?', r: 'Con `<?xml-stylesheet href="informe.xsl" type="text/xsl"?>`, entre la declaración y el elemento raíz.' },
+  { p: '¿Cómo escribes en XSLT la condición «edad menor de 18»? ¿Por qué?', r: '`test="edad &lt; 18"`. La hoja es XML y un `<` suelto la deja mal formada. El `>` puede ir tal cual o como `&gt;`.' },
+  { p: '¿Dónde va xsl:sort y qué pasa si ordenas números sin data-type?', r: 'Como primer hijo del for-each. Sin `data-type="number"` ordena como texto y «9» sale después de «73».' },
+  { p: 'Dentro de un for-each, ¿qué ruta usas para el nombre? ¿Y si pones la ruta absoluta?', r: 'Ruta relativa: `nombre`. Con la ruta absoluta (`/hospital/pacientes/paciente/nombre`) sale siempre el primer paciente en todas las filas.' }
+];
+
+// Preguntas de recuerdo del resumen PDF. Fuente: examen-UT2-repaso-v2.pdf
+RECUERDO['PRO/ut2/0'] = [
+  { p: 'Haces nextInt() y luego nextLine(), pero este devuelve "". ¿Por qué y cómo se arregla?', r: 'nextLine() se come el Enter que dejó nextInt(). Arreglo: poner un sc.nextLine(); suelto justo después del nextInt().' },
+  { p: '¿Cómo lees un carácter con Scanner?', r: 'Con char c = sc.next().charAt(0); porque nextChar() no existe.' },
+  { p: 'Con int a = 5, b = 3; ¿qué imprime System.out.println("Suma: " + a + b);?', r: 'Suma: 53. Sin paréntesis concatena los números como texto; para sumar hay que poner "Suma: " + (a + b).' },
+  { p: '¿Qué valor da siempre (int) Math.random() * 10 y por qué?', r: 'Siempre 0, porque el cast corta antes de multiplicar. Lo correcto es (int) (Math.random() * 10).' },
+  { p: '¿Cómo sacas un número aleatorio entre min y max, ambos incluidos?', r: '(int) (Math.random() * (max - min + 1)) + min. Por ejemplo, para 17..29 es * 13 + 17.' },
+  { p: '¿Qué imprimen System.out.println(7 / 2); y System.out.println(7.0 / 2);?', r: '3 y 3.5. Entre int la división es entera; para una media se usa (double) suma / n.' },
+  { p: '¿Cuándo se usa length y cuándo length()?', r: 'length() con paréntesis en un String y length sin paréntesis en un array. Confundirlos es un error típico.' },
+  { p: '¿Por qué un String se compara con equals() y no con ==?', r: 'Porque == no sirve para comparar el texto de los String. Se usa usuario.equals("Pedro"). Los char sí se comparan con == y !=.' },
+  { p: '¿Qué pasa si olvidas el break en un case de un switch?', r: 'El switch sigue ejecutando los case de abajo. Es uno de los errores que quitan puntos en papel.' },
+  { p: '¿Cómo montas un bucle con centinela (por ejemplo, -1 para acabar) y calcular la media?', r: 'Lees antes del while (n != -1); dentro procesas y vuelves a leer AL FINAL. El -1 no se suma ni se cuenta. Al final if (cont > 0) para no dividir 0 entre 0.' },
+  { p: '¿Qué cuenta como sobrecarga de métodos y qué no?', r: 'Mismo nombre con parámetros distintos en número, tipo u orden. Cambiar solo el tipo de retorno o el nombre de los parámetros no vale y no compila.' },
+  { p: '¿Qué imprime System.out.println(\'7\' - \'0\');? ¿Por qué se resta \'0\'?', r: 'Imprime 7. El carácter \'7\' vale 55 (su código), así que se resta \'0\' para obtener la cifra 7.' }
+];
+
+// Preguntas de recuerdo del resumen PDF. Fuente: examen-UT3-repaso.pdf
+RECUERDO['PRO/ut3/0'] = [
+  { p: '¿Por qué la burbuja ordena el array original aunque no recojas lo que devuelve?', r: 'Porque los arrays se pasan por referencia (se copia la dirección): si el método cambia a[0], también cambia en el main.' },
+  { p: 'Con int[] a = new int[5]; ¿qué pasa al hacer a[5] = 1;?', r: 'Lanza ArrayIndexOutOfBoundsException: las posiciones van de 0 a 4. Típico error: i <= a.length en vez de i < a.length.' },
+  { p: '¿Con qué valores se llena por defecto un array creado con new de int, double, boolean y String?', r: 'int vale 0, double 0.0, boolean false y String null.' },
+  { p: 'En una matriz m, ¿cómo obtienes filas y columnas? ¿Qué error es usar m.length en el bucle de las columnas?', r: 'Filas: m.length; columnas de la fila i: m[i].length. Con m.length en las columnas se deja una columna sin mostrar o se sale del array.' },
+  { p: '¿Cómo sacas el máximo de un array y su posición?', r: 'max = a[0], pos = 0 y for desde i = 1: si a[i] > max, guardas max y pos = i. No empieces max en 0 (falla con negativos).' },
+  { p: '¿Qué falla en a[j] = a[j + 1]; a[j + 1] = a[j];? ¿Cómo se arregla?', r: 'Tras la primera línea los dos valen lo mismo y se pierde a[j]. Hace falta aux: int aux = a[j]; a[j] = a[j + 1]; a[j + 1] = aux;' },
+  { p: '¿Cómo rellenas un array de Fibonacci y cómo evitas salirte con n = 0 o 1?', r: 'f[i] = f[i - 1] + f[i - 2]. Los dos primeros se ponen a mano dentro del for con if (i < 2) { f[i] = i; }.' },
+  { p: 'Tienes notas de 0 a 10 y quieres contar cuántas hay de cada valor. ¿Qué array usas y cómo cuentas?', r: 'Un int[11] de contadores y cuenta[(int) nota]++; el cast a int se queda con la parte entera, que es la posición.' },
+  { p: '¿Cómo cuentas la frecuencia de cada letra del abecedario con un array?', r: 'int[26] contador y contador[c - \'a\']++ con el texto en minúsculas. Para mostrar la letra de la casilla i: (char) (\'a\' + i).' },
+  { p: '¿Por qué hay que llamar a countTokens() antes de sacar ningún token con StringTokenizer?', r: 'Porque baja cada vez que haces nextToken(). Además, StringTokenizer no da palabras vacías con espacios repetidos y split(" ") sí.' },
+  { p: '¿Cómo creas un array nuevo con los elementos de x en orden inverso?', r: 'int[] resultado = new int[x.length]; y en el for: resultado[i] = x[x.length - 1 - i];' },
+  { p: '¿Qué devuelve estaOrdenado({1, 2, 0}) si dentro del for hay un else { return true; }?', r: 'Devuelve true, porque el else return true termina en la primera comparación. El return true solo va después del bucle.' }
+];
+
+// Preguntas de recuerdo del resumen PDF. Fuente: UT2_Resumen_y_preguntas_examen.pdf
+RECUERDO['SSF/ut2/0'] = [
+  { p: '¿Cuáles son las 4 libertades del software libre?', r: '0: usarlo con cualquier propósito. 1: estudiarlo y modificarlo. 2: redistribuir copias. 3: mejorarlo y publicar las mejoras. La 1 y la 3 necesitan el código fuente.' },
+  { p: '¿Qué diferencia hay entre GPL, LGPL y MPL?', r: 'GPL: copyleft fuerte, todo el derivado sigue en GPL. LGPL: copyleft débil, se puede enlazar desde software cerrado. MPL: copyleft por archivo, solo los modificados.' },
+  { p: '¿Qué diferencia hay entre MIT, BSD y Apache 2.0?', r: 'Son permisivas. MIT: solo conservar el aviso de copyright. BSD (3 cláusulas): además no usar el nombre de los autores. Apache: además NOTICE, indicar cambios y licencia de patentes.' },
+  { p: '¿Qué significan BY, SA, NC y ND en Creative Commons y para qué se usa?', r: 'BY: citar al autor. SA: derivados con la misma licencia. NC: sin uso comercial. ND: sin obras derivadas. Es para contenidos, no para código.' },
+  { p: '¿Qué diferencia hay entre licencia OEM y retail, y entre suscripción y perpetua?', r: 'OEM: preinstalada y ligada al equipo. Retail: se compra aparte y se puede trasladar. Suscripción: pago periódico; si dejas de pagar, deja de funcionar. Perpetua: pago único.' },
+  { p: '¿Qué es on-premise y qué es SaaS?', r: 'On-premise: instalado en los equipos de la empresa y mantenido por su informática («comprar una casa»). SaaS: en los servidores del proveedor, desde el navegador («alojarse en un hotel»).' },
+  { p: '¿Para qué sirven SMTP, IMAP y POP3, y cuál se recomienda para recibir?', r: 'SMTP envía. IMAP recibe y sincroniza todos los dispositivos (el recomendado). POP3 descarga a un solo dispositivo y por defecto lo borra del servidor.' },
+  { p: 'En un correo, ¿quién ve qué en Para, CC y CCO, y cuándo usas CCO?', r: 'Para y CC los ven todos; a CCO nadie lo ve. CCO se usa en envíos a muchos que no se conocen, para proteger sus direcciones. Responder a todos nunca llega a CCO.' },
+  { p: '¿Qué diferencia de seguridad y puerto hay entre FTP, FTPS y SFTP?', r: 'FTP (21) va sin cifrar. FTPS (21/990) es FTP con TLS. SFTP (22) va cifrado con SSH. Si sale «Connection refused», revisa protocolo y puerto.' },
+  { p: 'En Markdown, ¿cómo escribes un título de nivel 2, un enlace, una imagen y centrar una columna de tabla?', r: '## Título; [texto](https://url); ![alt](img/foto.png) (la imagen lleva ! delante); en la fila separadora, :-: centra la columna.' }
+];
+
 
 </script>
 <script>
@@ -778,7 +1054,7 @@ const leerTema = () => {
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 };
 // Versión de esta publicación (la pone build.js): los creadores se piden con ella y la caché sirve hasta la siguiente
-const VERSION = '202612050154';
+const VERSION = '202612091111';
 // Pantalla táctil sin ratón: el carrusel no gira solo
 const tactil = () => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 const guardarTema = t => { try { localStorage.setItem(LS, t); } catch (e) { /* sin almacenamiento: no pasa nada */ } };
@@ -890,6 +1166,149 @@ function progreso(e) {
 const nota = x => (Math.round(x * 10) / 10).toLocaleString('es-ES');
 const hrefFallos = (a, e) => '#/' + a.id + '/' + e.id + '/creador/fallos';
 
+/* ---------- cuenta atrás: fecha 'DD-MM-AAAA' en un examen o en asignatura.proximo ---------- */
+const fechaDe = s => { const m = /^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(String(s || '').trim()); return m ? new Date(+m[3], m[2] - 1, +m[1]) : null; };
+const diasHasta = s => { const f = fechaDe(s); if (!f) return null; const h = new Date(); h.setHours(0, 0, 0, 0); return Math.round((f - h) / 864e5); };
+const textoFalta = d => d === 0 ? 'Es hoy' : d === 1 ? 'Es mañana' : 'Faltan ' + d + ' días';
+const fechaCorta = s => fechaDe(s).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+// Exámenes con fecha de hoy en adelante, el más cercano primero
+function proximos() {
+  const l = [];
+  ASIGNATURAS.forEach(a => {
+    a.examenes.forEach(e => { const d = diasHasta(e.fecha); if (d != null && d >= 0) l.push({ a, titulo: e.unidades + ' · ' + e.titulo, fecha: e.fecha, d, href: e.creador ? '#/' + a.id + '/' + e.id + '/creador' : '#/' + a.id }); });
+    if (a.proximo) { const d = diasHasta(a.proximo.fecha); if (d != null && d >= 0) l.push({ a, titulo: a.proximo.titulo, fecha: a.proximo.fecha, d, href: '#/' + a.id }); }
+  });
+  return l.sort((x, y) => x.d - y.d);
+}
+
+/* ---------- preguntas de recuerdo de cada resumen (RECUERDO['ASIG/examen/n'], en fuente/recuerdo/) ---------- */
+const LS_REC = 'concep.repasoExamenes.recuerdo';   // { clave: { índice: 1 sabía | 0 no sabía } }
+const guardarRec = est => { try { localStorage.setItem(LS_REC, JSON.stringify(est)); } catch (e) { /* sin almacenamiento */ } };
+const claveRec = (a, x) => a.id + '/' + x.e.id + '/' + x.j;
+// Diálogo con el tema actual (va fuera de #app, así que lleva su propia clase de tema)
+// `texto` entre comillas invertidas se muestra como código
+const codigo = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+function dialogo(cls, html) {
+  const d = document.createElement('dialog');
+  d.className = themeClass() + ' dlg ' + cls;
+  d.innerHTML = html;
+  document.body.appendChild(d);
+  const antes = document.activeElement;   // al cerrar, el foco vuelve a donde estaba
+  d.addEventListener('close', () => { d.remove(); if (antes && antes.isConnected && antes.focus) antes.focus(); });
+  d.addEventListener('click', ev => { if (ev.target === d) d.close(); });   // clic fuera de la caja
+  d.showModal();
+  return d;
+}
+function abrirRecuerdo(clave, titulo, primera) {
+  const lista = typeof RECUERDO !== 'undefined' && RECUERDO[clave];
+  if (!lista || !lista.length) return;
+  let est = leerLS(LS_REC); if (!est || typeof est !== 'object' || Array.isArray(est)) est = {};
+  const mio = est[clave] = est[clave] && typeof est[clave] === 'object' ? est[clave] : {};
+  // Primero las que no sabías, luego las que no has visto, al final las que ya sabías (al azar dentro de cada grupo)
+  const peso = i => mio[i] === 0 ? 0 : mio[i] === undefined ? 1 : 2;
+  const ronda = () => { const o = lista.map((q, i) => i).sort(() => Math.random() - .5).sort((x, y) => peso(x) - peso(y)); return (primera != null ? [primera, ...o.filter(i => i !== primera)] : o).slice(0, 5); };
+  let orden = ronda(), k = 0, bien = 0;
+  const d = dialogo('rec', '<div class="dlg-caja" role="document"><header class="dlg-cab"><div><span class="eyebrow">Comprueba lo que recuerdas</span><h2>' + esc(titulo) + '</h2></div>' +
+    '<button class="btn btn--ghost icon-btn" type="button" data-cerrar aria-label="Cerrar">' + IC.vacio.replace('<path', '<path transform="rotate(45 12 12)"') + '</button></header><div class="rec-cuerpo" aria-live="polite"></div></div>');
+  const cuerpo = d.querySelector('.rec-cuerpo');
+  const pintar = fase => {
+    if (k >= orden.length) {
+      cuerpo.innerHTML = '<p class="rec-fin"><b>' + bien + ' de ' + orden.length + '</b> ' + (bien === orden.length ? '¡Todas! Esto ya lo tienes.' : bien >= orden.length / 2 ? 'Vas bien. Las que no sabías saldrán primero la próxima vez.' : 'Repasa el resumen y vuelve a intentarlo: las que no sabías saldrán primero.') + '</p>' +
+        '<div class="rec-acc"><button class="btn btn--primary" type="button" data-otra>' + IC.play + 'Otra ronda</button><button class="btn" type="button" data-cerrar>Cerrar</button></div>';
+      cuerpo.querySelector('[data-otra]').focus();
+      return;
+    }
+    const q = lista[orden[k]];
+    cuerpo.innerHTML = '<div class="rec-n">Pregunta ' + (k + 1) + ' de ' + orden.length + '</div><p class="rec-p">' + codigo(q.p) + '</p>' +
+      (fase === 'ver' ? '<div class="rec-r"><span class="mini">Respuesta</span><p>' + codigo(q.r) + '</p></div>' +
+        '<div class="rec-acc"><button class="btn rec-si" type="button" data-sabia="1">La sabía</button><button class="btn rec-no" type="button" data-sabia="0">No la sabía</button></div>'
+      : '<p class="rec-ayuda">Piensa la respuesta (o dila en voz alta) antes de mirarla.</p><div class="rec-acc"><button class="btn btn--primary" type="button" data-ver>Ver respuesta</button></div>');
+    (cuerpo.querySelector('[data-ver]') || cuerpo.querySelector('[data-sabia]')).focus();
+  };
+  d.addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-cerrar')) d.close();
+    else if (b.hasAttribute('data-ver')) pintar('ver');
+    else if (b.hasAttribute('data-sabia')) { const s = +b.dataset.sabia; mio[orden[k]] = s; bien += s; guardarRec(est); k++; pintar('pensar'); }
+    else if (b.hasAttribute('data-otra')) { primera = null; orden = ronda(); k = 0; bien = 0; pintar('pensar'); }
+  });
+  pintar('pensar');
+}
+
+/* ---------- buscador: asignaturas, exámenes, resúmenes, preguntas de recuerdo y bancos de los creadores ---------- */
+IC.buscar = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>';
+const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+let indiceBase = null, bancosPedidos = false;
+function indice() {
+  if (!indiceBase) {
+    indiceBase = [];
+    const add = (a, tipo, titulo, sub, extra) => indiceBase.push(Object.assign({ a, tipo, titulo, sub, txt: norm(titulo + ' ' + (sub || '')) }, extra));
+    ASIGNATURAS.forEach(a => {
+      add(a, 'Asignatura', a.nombre, a.id + (a.ciclo ? ' ' + a.ciclo : ''), { href: '#/' + a.id });
+      const d = documentos(a);
+      a.examenes.forEach(e => add(a, 'Examen', e.unidades + ' · ' + e.titulo, e.descripcion || '', { href: e.creador ? '#/' + a.id + '/' + e.id + '/creador' : '#/' + a.id }));
+      d.resumen.forEach(x => add(a, 'Resumen', x.nombre, x.e.titulo + ' ' + (x.doc.nota || ''), { href: hrefDoc(a, x) }));
+      d.ayuda.forEach(x => add(a, 'Ayuda', x.nombre, x.doc.nota || '', { href: hrefDoc(a, x) }));
+      d.resumen.forEach(x => { const k = claveRec(a, x); ((typeof RECUERDO !== 'undefined' && RECUERDO[k]) || []).forEach((q, i) => add(a, 'Recuerda', q.p, x.e.unidades, { rec: k, i, recT: x.e.unidades + ' · ' + x.e.titulo })); });
+    });
+  }
+  const l = indiceBase.slice();
+  if (typeof BANCOS !== 'undefined') BANCOS.forEach(([id, ex, t]) => {
+    const a = ASIGNATURAS.find(x => x.id === id), e = a && a.examenes.find(x => x.id === ex);
+    if (e) l.push({ a, tipo: 'Pregunta de examen', titulo: t, sub: e.unidades, txt: norm(t), href: '#/' + a.id + '/' + e.id + '/creador' });
+  });
+  return l;
+}
+function pedirBancos(alListo) {
+  if (typeof BANCOS !== 'undefined') return;
+  if (bancosPedidos) return;
+  bancosPedidos = true;
+  const s = document.createElement('script');
+  s.src = 'fuente/indice-bancos.js?v=' + VERSION;
+  s.onload = alListo;
+  s.onerror = () => { bancosPedidos = false; };
+  document.head.appendChild(s);
+}
+const ORDEN_TIPO = { Asignatura: 0, Examen: 1, Resumen: 2, Ayuda: 2, Recuerda: 3, 'Pregunta de examen': 4 };
+function abrirBuscador(texto) {
+  const d = dialogo('busca', '<div class="dlg-caja" role="search"><div class="busca-cab">' + IC.buscar +
+    '<input type="search" placeholder="Busca un tema: normalización, git, XPath, quemaduras…" aria-label="Buscar en la web de clase" autocomplete="off" spellcheck="false">' +
+    '<button class="btn btn--ghost btn--sm" type="button" data-cerrar>Cerrar</button></div><p class="busca-info" aria-live="polite"></p><ul class="busca-lista"></ul></div>');
+  const inp = d.querySelector('input'), ul = d.querySelector('.busca-lista'), info = d.querySelector('.busca-info');
+  const buscar = () => {
+    // Plurales: «quemaduras» encuentra «quemadura», «funciones» encuentra «función»
+    const pal = norm(inp.value).split(/\s+/).filter(w => w.length > 1)
+      .map(w => w.length > 4 && w.endsWith('es') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w);
+    if (!pal.length) { ul.innerHTML = ''; info.textContent = 'Busca en las asignaturas, los exámenes, los resúmenes y las ' + (typeof BANCOS !== 'undefined' ? BANCOS.length + ' ' : '') + 'preguntas de los creadores.'; return; }
+    const res = indice().filter(r => pal.every(w => r.txt.includes(w)))
+      .sort((x, y) => ORDEN_TIPO[x.tipo] - ORDEN_TIPO[y.tipo] || x.txt.indexOf(pal[0]) - y.txt.indexOf(pal[0]));
+    info.textContent = res.length ? res.length + (res.length === 1 ? ' resultado' : ' resultados') + (res.length > 40 ? ' (se ven los 40 primeros)' : '') : 'Nada con «' + inp.value.trim() + '». Prueba con otra palabra.';
+    ul.innerHTML = res.slice(0, 40).map((r, k) => '<li><' + (r.rec ? 'button type="button" data-k="' + k + '"' : 'a href="' + r.href + '"') + ' class="busca-r" ' + varsColor(r.a) + '>' +
+      '<span class="pend-sigla">' + r.a.id + '</span><span class="busca-t"><b>' + codigo(r.titulo) + '</b><small>' + esc(r.tipo + (r.sub ? ' · ' + r.sub : '')) + '</small></span></' + (r.rec ? 'button' : 'a') + '></li>').join('');
+    ul._res = res;
+  };
+  inp.addEventListener('input', buscar);
+  inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const p = ul.querySelector('.busca-r'); if (p) { ev.preventDefault(); p.click(); } } });
+  d.addEventListener('click', ev => {
+    if (ev.target.closest('[data-cerrar]')) return d.close();
+    const r = ev.target.closest('.busca-r'); if (!r) return;
+    d.close();
+    if (r.dataset.k != null) { const x = ul._res[+r.dataset.k]; abrirRecuerdo(x.rec, x.recT, x.i); }
+  });
+  pedirBancos(buscar);
+  inp.value = texto || '';
+  buscar();
+  inp.focus();
+}
+document.addEventListener('keydown', ev => {
+  if (ev.key === '/' && !ev.ctrlKey && !ev.metaKey && !document.querySelector('dialog[open]') && !/^(input|textarea|select)$/i.test((ev.target.tagName || '')) && !ev.target.isContentEditable) { ev.preventDefault(); abrirBuscador(); }
+});
+
+/* ---------- sin conexión: service worker en la raíz del sitio (lo escribe build.js en el repo) ---------- */
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('../../../sw.js', { scope: '../../../' }).catch(() => { /* sin sw: la web va igual */ });
+const marcarRed = () => document.body.classList.toggle('sin-red', !navigator.onLine);
+addEventListener('online', marcarRed); addEventListener('offline', marcarRed); marcarRed();
+
 const seccionDe = tipo => tipo === 'repaso' ? 'resumen' : tipo === 'ayuda' ? 'ayuda' : 'examen';
 
 function themeClass() { return tema === 'light' ? 'concep' : 'concep-dark'; }
@@ -910,6 +1329,7 @@ function mount(html, asig) {
 }
 function topBar(centro, derecha) {
   return '<header class="top">' + LOCKUP + '<span class="sep" aria-hidden="true"></span>' + centro + '<div class="grow"></div><div class="acc">' + (derecha || '') +
+    '<button class="btn btn--ghost icon-btn" type="button" data-buscar title="Buscar (tecla /)" aria-label="Buscar en la web de clase">' + IC.buscar + '</button>' +
     '<button class="btn btn--ghost icon-btn" data-tema title="Cambiar tema" aria-label="Cambiar tema claro u oscuro">' + (tema === 'light' ? IC.moon : IC.sun) + '</button></div></header>';
 }
 function pestanas(actual) {
@@ -1065,6 +1485,12 @@ function vistaInicio() {
       '<span class="cifras">' + cifras + '</span>' +
       '<span class="entrar">Entrar ' + IC.arrow + '</span></a>';
   }).join('');
+  // Próximos exámenes con su cuenta atrás
+  const prox = proximos();
+  const bloqueProx = prox.length ? '<section class="pendientes proximos" aria-labelledby="h-prox"><h2 id="h-prox" class="mini">Próximos exámenes</h2><div class="pend-lista">' +
+    prox.map(p => '<a class="pend prox' + (p.d <= 2 ? ' ya' : '') + '" href="' + p.href + '" ' + varsColor(p.a) + '><span class="pend-sigla">' + p.a.id + '</span>' +
+      '<span class="pend-t">' + esc(p.titulo) + '<small>' + fechaCorta(p.fecha) + '</small></span><span class="prox-d">' + textoFalta(p.d) + '</span></a>').join('') +
+    '</div></section>' : '';
   // Fallos pendientes de todos los creadores: un botón por examen que tenga alguno
   const pend = [];
   ASIGNATURAS.forEach(a => a.examenes.forEach(e => { const p = progreso(e); if (p && p.fallos) pend.push({ a, e, n: p.fallos }); }));
@@ -1076,7 +1502,9 @@ function vistaInicio() {
   mount(topBar('<div class="modulo"><b>Repaso de exámenes</b><span>1.º DAM · CIFP César Manrique</span></div>', '<button class="secreto" type="button" tabindex="-1" aria-hidden="true" data-secreto></button>') +
     '<main class="page fade-in"><section class="hero"><div class="halo" aria-hidden="true"></div><div><span class="eyebrow">Concep · 1.º DAM · 2026-2027</span>' +
     '<h1>Repaso de exámenes</h1><p>Gira el carrusel y elige asignatura. Dentro tienes tres apartados: <b>Examen</b> para practicar, <b>Resumen</b> para repasar y <b>Ayuda</b> para aprender paso a paso.</p></div>' +
-    '<div class="hero-stats">' + SECCIONES.map(s => '<div class="stat"><div class="v">' + tot[s.id] + '</div><div class="l">' + s.ico + s.titulo + '</div></div>').join('') + '</div></section>' + bloquePend +
+    '<div class="hero-stats">' + SECCIONES.map(s => '<div class="stat"><div class="v">' + tot[s.id] + '</div><div class="l">' + s.ico + s.titulo + '</div></div>').join('') + '</div></section>' +
+    '<button class="busca-falsa" type="button" data-buscar>' + IC.buscar + '<span>Busca un tema: normalización, git, XPath, quemaduras…</span><kbd>/</kbd></button>' +
+    bloqueProx + bloquePend +
     '<section class="carrusel" aria-roledescription="carrusel" aria-labelledby="h-asigs">' +
       '<div class="carr-cab"><h2 id="h-asigs">Asignaturas <span class="pos" aria-live="polite"></span></h2>' +
       '<div class="carr-flechas"><button class="btn icon-btn" type="button" data-auto></button><button class="btn icon-btn" type="button" data-mover="-1" aria-label="Asignatura anterior">' + IC.back + '</button>' +
@@ -1339,13 +1767,21 @@ function vistaAsignatura(a, secId) {
       (pr.fallos ? '<li class="mal"><b>' + pr.fallos + '</b> ' + (pr.fallos === 1 ? 'fallo' : 'fallos') + '</li>' : '') + '</ul>' : '';
     const card = '<a class="examen examen--' + s.id + '" data-ex="' + x.i + '" href="' + hrefDoc(a, x) + '">' +
       '<div class="ex-cab">' + arte(a.id, 'ex-arte') + '<span class="ex-u">' + esc(x.e.unidades) + '</span><span class="ex-chips"><span class="ex-chip">' + s.ico + TIPO[x.tipo] + '</span>' +
-        (x.e.fecha ? '<span class="ex-chip">' + esc(x.e.fecha) + '</span>' : '') + '</span></div>' +
+        (x.e.fecha ? (diasHasta(x.e.fecha) >= 0 ? '<span class="ex-chip ex-cuenta' + (diasHasta(x.e.fecha) <= 2 ? ' ya' : '') + '" title="' + esc(x.e.fecha) + '">' + textoFalta(diasHasta(x.e.fecha)) + '</span>' : '<span class="ex-chip">' + esc(x.e.fecha) + '</span>') : '') + '</span></div>' +
       '<div class="ex-cuerpo"><h3>' + esc(propio ? x.nombre : x.e.titulo) + '</h3>' +
         (propio ? (x.doc.nota ? '<p>' + esc(x.doc.nota) + '</p>' : '') : (x.e.descripcion ? '<p>' + esc(x.e.descripcion) + '</p>' : '') + etiquetas(x.doc.nota)) + prog + '</div>' +
       '<div class="ex-pie"><span class="btn' + (s.id === 'resumen' ? '' : ' btn--primary') + '">' + (x.tipo === 'creador' ? IC.play + 'Empezar' : x.tipo === 'repaso' ? IC.doc + 'Abrir resumen' : IC.arrow + 'Abrir') + '</span>' +
         '<span class="ex-flecha" aria-hidden="true">' + IC.next + '</span></div></a>';
     // El botón de fallos va fuera del enlace de la tarjeta (no se puede meter un enlace dentro de otro)
-    return pr && pr.fallos ? '<div class="ex-caja">' + card + '<a class="btn ex-fallos" href="' + hrefFallos(a, x.e) + '">' + IC.examen + 'Repasar ' + pr.fallos + (pr.fallos === 1 ? ' fallo' : ' fallos') + IC.arrow + '</a></div>' : card;
+    if (pr && pr.fallos) return '<div class="ex-caja">' + card + '<a class="btn ex-fallos" href="' + hrefFallos(a, x.e) + '">' + IC.examen + 'Repasar ' + pr.fallos + (pr.fallos === 1 ? ' fallo' : ' fallos') + IC.arrow + '</a></div>';
+    // Resúmenes con preguntas de recuerdo: botón para comprobar lo que recuerdas sin abrir el PDF
+    const rec = x.tipo === 'repaso' && typeof RECUERDO !== 'undefined' && RECUERDO[claveRec(a, x)];
+    if (rec) {
+      const est = (leerLS(LS_REC) || {})[claveRec(a, x)] || {}, sab = Object.values(est).filter(v => v === 1).length;
+      return '<div class="ex-caja">' + card + '<button class="btn ex-recuerdo" type="button" data-recuerdo="' + claveRec(a, x) + '" data-titulo="' + esc(x.e.unidades + ' · ' + x.e.titulo) + '">' +
+        IC.ayuda + 'Comprueba lo que recuerdas<span class="ex-rec-n">' + (sab ? sab + ' de ' + rec.length + ' sabidas' : rec.length + ' preguntas') + '</span></button></div>';
+    }
+    return card;
   };
   const vacio = s => '<div class="vacio"><div class="ico">' + s.ico + '</div><h3>' + s.vacioT + '</h3><p>' + s.vacioP + '</p></div>';
   const paneles = SECCIONES.map((s, k) => {
@@ -1369,6 +1805,7 @@ function vistaAsignatura(a, secId) {
     '<div class="pa-txt"><span class="pa-eyebrow">' + a.id + (a.ciclo ? ' · ' + esc(a.ciclo) : '') + ' · 1.º DAM</span>' +
       '<h1>' + esc(a.nombre) + '</h1>' +
       '<p>' + (n ? n + (n === 1 ? ' examen' : ' exámenes') + ': ' + a.examenes.map(e => esc(e.unidades)).join(' · ') : 'Todavía no hay exámenes') + '</p>' +
+      ((p => p ? '<p class="pa-prox"><b>' + textoFalta(p.d) + '</b> · ' + esc(p.titulo) + ' · ' + fechaCorta(p.fecha) + '</p>' : '')(proximos().find(p => p.a === a))) +
       '<div class="pa-acc">' + (practicar ? '<a class="btn pa-btn" href="' + hrefDoc(a, practicar) + '">' + IC.play + 'Practicar ' + esc(practicar.e.unidades) + '</a>' : '') +
         (d.resumen.length ? '<button class="btn pa-btn2" type="button" data-sec="1">' + IC.doc + 'Ver resúmenes</button>' : '') + '</div></div>' +
     '<div class="pa-cifras">' + SECCIONES.map((s, k) => '<button class="pa-cifra" type="button" data-sec="' + k + '" aria-label="' + s.titulo + ': ' + d[s.id].length + '">' +
@@ -1478,6 +1915,9 @@ function router() {
 }
 
 app.addEventListener('click', ev => {
+  if (ev.target.closest('[data-buscar]')) return abrirBuscador();
+  const rec = ev.target.closest('[data-recuerdo]');
+  if (rec) return abrirRecuerdo(rec.dataset.recuerdo, rec.dataset.titulo);
   if (ev.target.closest('[data-tema]')) {
     tema = tema === 'light' ? 'dark' : 'light'; guardarTema(tema);
     const root = app.firstElementChild;
