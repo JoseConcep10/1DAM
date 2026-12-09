@@ -1,0 +1,72 @@
+/* ---- Piezas que añaden los tutores de código a la hoja de TutorBD ---- */
+:root { --hl-kw: #A34A2B; --hl-str: #1E7A4C; --hl-com: #6F757A; --hl-tag: #A34A2B; --code-bg: #FAFAF9; --u: 1ch; }
+html[data-tema="oscuro"] { --hl-kw: #E5A27A; --hl-str: #8FD3A8; --hl-com: #8A9096; --hl-tag: #E5A27A; --code-bg: #0B0B0B; }
+.pool.vacio::after { content: attr(data-vacio); }
+.chip, .codigo, .consola, .expr { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.chip { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chip span { pointer-events: none; }
+.chip.tok { white-space: pre; }
+
+/* Código: una línea por fila; si no cabe, sigue debajo con sangría */
+.codigo { font: 13px/1.5 var(--f-mono); background: var(--code-bg); border: .8px solid var(--border); border-radius: 14px; padding: 12px 14px; margin: 12px 0 4px; color: var(--text); overflow-x: auto; }
+.codigo .ln { padding-left: calc(var(--ind) * var(--u) + 2ch); text-indent: -2ch; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.5em; }
+.codigo .ln > * { text-indent: 0; }
+/* Líneas numeradas (como en el examen), en un margen a la izquierda */
+.codigo.con-num, .enun .codigo.con-num { counter-reset: ln; padding-left: 44px; }
+.codigo.con-num .ln { position: relative; counter-increment: ln; }
+.codigo.con-num .ln::before { content: counter(ln); position: absolute; left: -38px; width: 26px; text-align: right; text-indent: 0; color: var(--text-3); font-size: 11.5px; }
+.hl-kw { color: var(--hl-kw); font-weight: 500; }
+.hl-str { color: var(--hl-str); }
+.hl-com { color: var(--hl-com); font-style: italic; }
+.hl-tag { color: var(--hl-tag); }
+.codigo .slot.hueco { display: inline-flex; vertical-align: middle; min-width: 64px; min-height: 32px; margin: 2px 0; padding: 1px 4px; border-radius: 10px; font-size: 12px; }
+.codigo .slot.hueco.lleno { padding: 1px; }
+.codigo .slot.hueco .chip { min-height: 28px; padding: 2px 10px; font-size: 12.5px; }
+.enun .codigo { font-size: 12px; padding: 10px 12px; }
+.antes { color: var(--text-2); font-size: 13.5px; margin: 12px 0 0; }
+.nota-enun { color: var(--text-2); font-size: 13px; }
+.xml-det { margin: 8px 0 12px; }
+.xml-det summary { cursor: pointer; font: 500 13px var(--f-mono); color: var(--text); }
+
+/* Lo que devuelve la expresión o la hoja */
+.salida { margin-top: 12px; border: .8px solid var(--border); border-radius: 14px; padding: 12px 14px; background: var(--surface); font-size: 13.5px; }
+.salida.vacia p { color: var(--text-3); margin: 4px 0 0; }
+.salida-h { display: block; font: 400 12.5px var(--f-mono); color: var(--text-2); margin-bottom: 6px; }
+.salida p { margin: 6px 0; }
+.salida-err { color: var(--err-txt, var(--error)); }
+.expr { font-size: 13px; background: var(--code-bg); border: .8px solid var(--border); border-radius: 10px; padding: 6px 10px; overflow-wrap: anywhere; }
+.nodos { margin: 4px 0 0; padding-left: 18px; color: var(--text-2); font-size: 12.5px; }
+.nodos li { overflow-wrap: anywhere; }
+.html-out { overflow-x: auto; color: var(--text); }
+.html-out h1 { font: 400 19px var(--f-titulo); margin: 4px 0 8px; }
+.html-out h2 { font: 400 16px var(--f-titulo); margin: 4px 0 6px; }
+.html-out table { border-collapse: collapse; margin: 6px 0; font-size: 13px; }
+.html-out td, .html-out th { border: .8px solid var(--border-strong); padding: 4px 10px; text-align: left; }
+.html-out th { background: var(--surface-2); font-weight: 500; }
+.html-out ul { margin: 4px 0; padding-left: 20px; }
+
+/* Pantalla final */
+.consola { font: 13px/1.5 var(--f-mono); background: #1F1F1F; color: #E8EAED; border-radius: 14px; padding: 12px 14px; margin: 6px 0 0; text-align: left; white-space: pre; overflow-x: auto; }
+html[data-tema="oscuro"] .consola { background: #111111; border: .8px solid var(--border); }
+.final .codigo, .final .salida { text-align: left; }
+.fin-l { text-align: left; color: var(--text-2); font-size: 13.5px; padding-left: 20px; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.xp-res { display: grid; gap: 10px; text-align: left; }
+.xp-res > div { border: .8px solid var(--border); border-radius: 14px; padding: 10px 12px; background: var(--surface); }
+.xp-res p { margin: 0 0 6px; font-size: 13.5px; color: var(--text-2); }
+.xp-res .xp-r { margin: 6px 0 0; font-size: 12.5px; overflow-wrap: anywhere; }
+
+@media (max-width: 520px) {
+  :root { --u: .6ch; }
+  .codigo { font-size: 12px; padding: 10px 8px; }
+  .codigo .slot.hueco { min-width: 52px; }
+  .codigo .slot.hueco .chip { font-size: 12px; padding: 2px 8px; }
+  .esc { gap: 8px; }
+}
+
+/* ?grupo=<id>: el grupo al que llega el menú se marca un momento con una raya de cobre junto al título */
+.grupo { position: relative; }
+.grupo::before { content: ''; position: absolute; left: -12px; top: 3px; width: 3px; height: 20px; border-radius: 2px; background: var(--cobre, var(--accent-text)); opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+.grupo.marcado::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .grupo::before { transition: none; } }
+/* La ficha «Examen real» lleva las clases «tag top» y .top es también la barra fija de arriba: sin esto, al bajar se quedaba pegada encima de la barra */
+.card .tag.top { position: static; z-index: auto; }

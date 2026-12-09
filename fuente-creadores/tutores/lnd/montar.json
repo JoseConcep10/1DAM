@@ -1,0 +1,1 @@
+{ "app": "TutorLND", "scripts": ["../../lnd_ut3/motor.js"] }

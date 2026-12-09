@@ -13,7 +13,7 @@ const js = f => leer(f).replace(/<\/script/gi, '<\\/script');
 const listar = d => esDeno ? [...Deno.readDirSync(dir + d)].map(e => e.name) : fs.readdirSync(dir + d);
 let recuerdo = 'const RECUERDO = {};\n';
 try { for (const f of listar('recuerdo').filter(f => f.endsWith('.js')).sort()) recuerdo += js('recuerdo/' + f) + '\n'; } catch (e) { /* sin carpeta: sin preguntas */ }
-const parts = { TOKENS: leer('concep.css'), CSS: leer('styles.css'), SIMBOLO: leer('simbolo.svg.html'), DATOS: js('datos.js'), RECUERDO: recuerdo, APP: js('app.js') };
+const parts = { TOKENS: leer('concep.css'), CSS: leer('styles.css'), SIMBOLO: leer('simbolo.svg.html'), DATOS: js('datos.js'), EJERCICIOS: js('ejercicios.js'), RECUERDO: recuerdo, APP: js('app.js'), TECLAS: js('teclas.js') };
 let t = leer('template.html');
 for (const [k, v] of Object.entries(parts)) t = t.replace('/*' + k + '*/', () => v);
 // Versión de la publicación: la usan los enlaces a los creadores para no tirar de una copia vieja

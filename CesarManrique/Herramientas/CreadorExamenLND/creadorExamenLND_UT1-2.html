@@ -1860,5 +1860,151 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 vistaInicio();
 
 </script>
+<!-- Modo práctica: inicio -->
+<style>
+/* Modo práctica (lo añade inyectar.js) */
+.px-barra .in { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.px-grow { flex: 1 1 auto; }
+.px-msg { font-size: 13px; color: var(--text-2, inherit); }
+.px-msg:empty { display: none; }
+.px-page { padding-bottom: 120px; }
+.px-fin { margin-top: 8px; }
+.px-fin .fila { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 560px) { .px-barra .in > .btn { flex: 1 1 auto; justify-content: center; } .px-grow { display: none; } }
+.progreso { white-space: nowrap; }
+</style>
+<script>
+// Modo práctica (aporte de Andrew). Con ?ejercicio=<id> el creador abre ese ejercicio solo, con su propia corrección.
+// Común a todos los creadores: cada uno registra un adaptador { lista(), abrir(id), accion(nombre), cambio(ev), salir() }.
+// lista() también la usa extraer.js (en Node) para hacer el índice del menú, así que los id salen de un solo sitio.
+(function () {
+  'use strict';
+  const qs = new URLSearchParams(location.search);
+  const enMenu = () => { try { return window.parent !== window && /RepasoExamenes/i.test(window.parent.location.pathname); } catch (e) { return false; } };
+  const PX = window.PX = {
+    id: qs.get('ejercicio'),
+    asig: (qs.get('asig') || '').replace(/[^A-Za-z]/g, '').toUpperCase(),
+    activo: false, ad: null,
+    registrar(ad) { PX.ad = ad; },
+    lista() { try { return PX.ad ? PX.ad.lista() : []; } catch (e) { return []; } },
+    item(id) { return PX.lista().find(x => x.id === id) || null; },
+    urlLista() { return location.href.replace(/\/Herramientas\/.*$/, '/Herramientas/') + 'RepasoExamenes/RepasoExamenes.html' + (PX.asig ? '#/' + PX.asig + '/ejercicios' : ''); },
+    aLista() {
+      if (enMenu() && PX.asig) { window.parent.location.hash = '#/' + PX.asig + '/ejercicios'; return; }
+      location.href = PX.urlLista();
+    },
+    // Otro ejercicio del mismo tipo, al azar (si no hay más de ese tipo, de cualquiera)
+    otro(id) {
+      const l = PX.lista(), act = l.find(x => x.id === id);
+      const mismo = l.filter(x => x.id !== id && act && x.tipo === act.tipo);
+      const pool = mismo.length ? mismo : l.filter(x => x.id !== id);
+      return pool.length ? pool[Math.floor(Math.random() * pool.length)].id : id;
+    },
+    ir(id) {
+      PX.id = id; PX.activo = true;
+      try { const u = new URL(location.href); u.searchParams.set('ejercicio', id); history.replaceState(history.state, '', u); } catch (e) { /* sin URL: no pasa nada */ }
+      PX.ad.abrir(id);
+    },
+    arrancar() {
+      if (!PX.id || !PX.ad) return;
+      if (PX.item(PX.id)) PX.ir(PX.id); else PX.aLista();
+    },
+    // Piezas de pantalla para los creadores que usan mount() y topBar()
+    cab(tipo, tema, derecha) {
+      return topBar('<button class="btn btn--ghost btn--sm" data-px="lista">' + (IC.back || '') + 'Ejercicios</button><div class="modulo"><b>Práctica</b><span>' + esc(tipo + (tema ? ' · ' + tema : '')) + '</span></div>', derecha);
+    },
+    // hecho: ya se ha comprobado. botones: [[accion, texto, principal]] que se ponen en lugar de los de siempre
+    barra(hecho, botones, otroTxt) {
+      const b = (a, t, p) => '<button class="btn' + (p ? ' btn--primary' : '') + '" type="button" data-px="' + a + '">' + t + '</button>';
+      const izq = botones ? botones.map(x => b(x[0], x[1], x[2])).join('')
+        : hecho ? b('repetir', 'Intentar otra vez')
+        : b('comprobar', (IC.check || '') + 'Comprobar', true) + b('solucion', 'Ver la solución');
+      return '<div class="barra-fija px-barra"><div class="in">' + izq + '<span class="px-msg" id="px-msg" role="status"></span><span class="px-grow"></span>' +
+        b('otro', otroTxt || 'Otro ejercicio', hecho && !botones) + '</div></div>';
+    },
+    msg(t) { const m = document.getElementById('px-msg'); if (m) m.textContent = t; },
+    // Quita el «Ejercicio 3» o «Pregunta 1» del examen y pone lo que toca en la práctica
+    // (si el tipo ya sale en la cabecera de la pregunta, pone «Ejercicio» para no repetirlo)
+    etiqueta(html, txt) {
+      const m = html.match(/<span class="n">(?:Pregunta|Ejercicio) \d+<\/span>\s*<span>(?:·\s*)?([^<]*)<\/span>/);
+      const tit = m ? m[1].trim().toLowerCase() : '', low = String(txt).toLowerCase();
+      const t = html.includes('>' + esc(txt) + '<') || (tit && (low.startsWith(tit) || tit.startsWith(low))) ? 'Ejercicio' : esc(txt);
+      return html.replace(/<span class="n">(?:Pregunta|Ejercicio) \d+<\/span>/, '<span class="n">' + t + '</span>').replace(/<span class="pts" id="pe\d"[^>]*>[^<]*<\/span>/, ''); }
+  };
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest && ev.target.closest('[data-px]');
+    if (b) {
+      ev.preventDefault(); ev.stopPropagation();
+      const a = b.dataset.px;
+      if (a === 'lista') return PX.aLista();
+      if (a === 'otro') return PX.ir(PX.otro(PX.id));
+      if (PX.ad && PX.ad.accion) PX.ad.accion(a, b);
+      return;
+    }
+    // Salir al inicio del creador por el logotipo: se deja la práctica sin guardar nada
+    if (PX.activo && ev.target.closest && ev.target.closest('[data-ir="inicio"], [data-cmd="home"]')) { PX.activo = false; if (PX.ad && PX.ad.salir) PX.ad.salir(); }
+  }, true);
+  document.addEventListener('change', ev => { if (PX.activo && PX.ad && PX.ad.cambio && PX.ad.cambio(ev)) ev.stopPropagation(); }, true);
+})();
+</script>
+<script>
+// Práctica para LND UT1–UT2: uno de los cinco ejercicios del examen, suelto, con su corrección.
+(function () {
+  'use strict';
+  const TIPOS = ['HTML y XML', 'Encuentra los fallos', 'Valida o no valida', 'Completa la DTD', 'Preguntas cortas'];
+  const BANCOS = [EJ1, EJ2, EJ3, EJ4, EJ5];
+  function lista() {
+    return BANCOS.flatMap((B, k) => B.map((d, i) => ({ id: (k + 1) + '-' + i, tipo: TIPOS[k], tema: k === 4 ? d.t || '' : '', txt: k === 0 || k === 4 ? d.q : 'XML de ' + d.tema.toLowerCase() })));
+  }
+  let S = null;   // { id, k, c }
+  function abrir(id) {
+    const [a, b] = id.split('-'), k = +a - 1, d = BANCOS[k][+b];
+    const base = {
+      corregido: false, guardado: false,
+      ej1: nueva(EJ1[0]),
+      ej2: { d: EJ2[0], lineas: new Map(), ok: new Set() },
+      ej3: { d: EJ3[0], orden: shuffle([0, 1, 2, 3]), resp: [null, null, null, null], porque: ['', '', '', ''], ok: new Set() },
+      ej4: { d: EJ4[0], resp: ['', '', '', '', ''] },
+      ej5: [nueva(EJ5[0])]
+    };
+    if (k === 0) base.ej1 = nueva(d); else if (k === 1) base.ej2.d = d; else if (k === 2) base.ej3.d = d; else if (k === 3) base.ej4.d = d; else base.ej5 = [nueva(d)];
+    examen = base;
+    S = { id, k, c: false };
+    pintar();
+  }
+  const respondido = () => [() => examen.ej1.texto.trim(), () => examen.ej2.lineas.size, () => examen.ej3.resp.some(r => r !== null), () => examen.ej4.resp.some(r => r.trim()), () => examen.ej5[0].texto.trim()][S.k]();
+  function pintar() {
+    mount(PX.cab(TIPOS[S.k], S.k === 4 ? examen.ej5[0].d.t : '') + '<main class="examen-page fade-in px-page">' + PX.etiqueta(EJS[S.k](S.c), TIPOS[S.k]) + '</main>' + PX.barra(S.c));
+    document.title = 'Práctica · ' + TIPOS[S.k] + ' · ' + ASIG;
+  }
+  PX.registrar({
+    lista, abrir,
+    accion(a) {
+      if (a === 'comprobar' || a === 'solucion') {
+        if (a === 'comprobar' && !respondido()) { PX.msg('Haz el ejercicio o pulsa «Ver la solución».'); return; }
+        S.c = true; pintar(); return;
+      }
+      if (a === 'repetir') { abrir(S.id); }
+    },
+    // Al comprobar, el alumno marca las ideas que puso y si sus arreglos o explicaciones coinciden
+    cambio(ev) {
+      const t = ev.target, d = t.dataset || {};
+      if (!S || !S.c) return false;
+      if (d.idea) {
+        const [id, k] = d.idea.split(':'), x = id === 'ej1' ? examen.ej1 : examen.ej5[+id.split('-')[1]], max = id === 'ej1' ? P_EJ : P_EJ / N_CORTAS;
+        t.checked ? x.marcadas.add(+k) : x.marcadas.delete(+k);
+        const el = document.getElementById('pi-' + id); if (el) el.textContent = fmt(pIdeas(x, max)) + ' de ' + fmtc(max) + ' puntos';
+        return true;
+      }
+      if (d.arreglo) { t.checked ? examen.ej2.ok.add(+d.arreglo) : examen.ej2.ok.delete(+d.arreglo); return true; }
+      if (d.porque) { t.checked ? examen.ej3.ok.add(+d.porque) : examen.ej3.ok.delete(+d.porque); return true; }
+      return false;
+    },
+    salir() { examen = null; }
+  });
+  PX.arrancar();
+})();
+</script>
+<!-- Modo práctica: fin -->
 </body>
 </html>

@@ -1,0 +1,2381 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TutorPRO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --c-azul: #0052FF; --c-morado: #7A22FF; --c-rosa: #FF007A;
+  --c-gradiente: linear-gradient(135deg, #0052FF 0%, #7A22FF 50%, #FF007A 100%);
+  --c-gradiente-h: linear-gradient(90deg, #0052FF 0%, #7A22FF 50%, #FF007A 100%);
+  --f-titulo: "Poppins", "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-texto: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --bg: #0B0B0C; --surface: #131316; --surface-2: #1B1B20; --surface-3: #24242B;
+  --border: rgba(255,255,255,.08); --border-strong: rgba(255,255,255,.16);
+  --text: #F5F5F7; --text-2: #A6A6B3; --text-3: #6F6F7C;
+  --accent-text: #7DA2FF; --focus: #A274FF;
+  --ok: #34D399; --warn: #FBBF24; --error: #FF2E93;
+  color-scheme: dark;
+}
+/* ---- Tema claro (botón sol/luna o ?tema=light desde el menú de repaso) ---- */
+html[data-tema="claro"] {
+  --bg: #FFFFFF; --surface: #F6F6F9; --surface-2: #EEEEF3; --surface-3: #E4E4EB;
+  --border: #E4E4EB; --border-strong: #CFCFD9;
+  --text: #0B0B0C; --text-2: #4E4E5A; --text-3: #6F6F7C;
+  --accent-text: #0047E0; --focus: #7A22FF;
+  --ok: #0E9F6E; --warn: #C27803; --error: #E0115F;
+  color-scheme: light;
+}
+html[data-tema="claro"] .top { background: rgba(255,255,255,.86); }
+html[data-tema="claro"] .card:hover { background: var(--bg); box-shadow: 0 8px 24px rgba(11,11,12,.08); }
+html[data-tema="claro"] .paso, html[data-tema="claro"] .enun { box-shadow: 0 1px 2px rgba(11,11,12,.05), 0 8px 24px rgba(11,11,12,.05); }
+html[data-tema="claro"] .chip:hover { border-color: rgba(122,34,255,.5); }
+html[data-tema="claro"] .chip.sel { box-shadow: 0 0 0 3px rgba(122,34,255,.22); }
+html[data-tema="claro"] .chip.mal { background: rgba(224,17,95,.07); }
+html[data-tema="claro"] .chip.bien { border-color: rgba(14,159,110,.6); }
+html[data-tema="claro"] .tok.k-Clave, html[data-tema="claro"] .tok.k-PK { color: #8A5300; border-color: rgba(194,120,3,.5); }
+html[data-tema="claro"] .tok.k-FK { color: #0047E0; border-color: rgba(0,71,224,.4); }
+html[data-tema="claro"] .tok.k-Compuesto { color: #5B16C9; border-color: rgba(122,34,255,.4); }
+html[data-tema="claro"] .tok.k-Multivaluado { color: #B0065A; border-color: rgba(224,17,95,.4); }
+html[data-tema="claro"] .badge.k-Clave, html[data-tema="claro"] .badge.k-PK { background: rgba(194,120,3,.14); color: #8A5300; }
+html[data-tema="claro"] .badge.k-FK { background: rgba(0,71,224,.1); color: #0047E0; }
+html[data-tema="claro"] .badge.k-Compuesto { background: rgba(122,34,255,.1); color: #5B16C9; }
+html[data-tema="claro"] .badge.k-Multivaluado { background: rgba(224,17,95,.1); color: #B0065A; }
+html[data-tema="claro"] .pista { background: rgba(194,120,3,.08); border-color: rgba(194,120,3,.35); color: #6B4200; }
+html[data-tema="claro"] .fb.mal { background: rgba(224,17,95,.05); border-color: rgba(224,17,95,.3); }
+html[data-tema="claro"] .fb.mal h3 { color: #B0065A; }
+html[data-tema="claro"] .fb.ok { background: rgba(14,159,110,.06); border-color: rgba(14,159,110,.35); }
+html[data-tema="claro"] .fb.ok h3 { color: #0B7A55; }
+html[data-tema="claro"] .fb.sol { background: rgba(0,71,224,.05); border-color: rgba(0,71,224,.3); }
+html[data-tema="claro"] .fb.sol h3 { color: #0047E0; }
+html[data-tema="claro"] .paso-btn.hecho .n { background: rgba(14,159,110,.14); }
+html[data-tema="claro"] .res-tablas .pk { color: #8A5300; }
+html[data-tema="claro"] .fantasma { box-shadow: 0 14px 34px rgba(11,11,12,.22); }
+html[data-tema="claro"] .pool-wrap { box-shadow: 0 10px 14px -12px rgba(11,11,12,.25); }
+.rombo polygon { fill: var(--surface); }
+.btn.icono { width: 40px; padding: 0; }
+.btn.icono svg { width: 18px; height: 18px; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--f-texto); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; margin: 0 0 .5em; text-wrap: balance; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+b, strong { font-weight: 600; color: var(--text); }
+.mono { font-family: var(--f-mono); font-size: .92em; }
+
+/* Barra superior */
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; padding: calc(10px + env(safe-area-inset-top, 0px)) 20px 10px; background: rgba(11,11,12,.82); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+.lockup { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); cursor: pointer; background: none; border: 0; padding: 0; }
+.lockup svg { width: 30px; height: 30px; }
+.lockup img { height: 15px; width: auto; display: block; }
+.lockup .app { font: 600 15px/1 var(--f-titulo); color: var(--text-2); padding-left: 10px; border-left: 1px solid var(--border-strong); }
+.top .sp { flex: 1; }
+.top .ex-name { color: var(--text-2); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: var(--r-md); border: 1px solid var(--border-strong); background: var(--surface); font: 600 13.5px/1 var(--f-titulo); cursor: pointer; transition: background .2s, transform .14s var(--ease-out), box-shadow .2s; }
+.btn:hover { background: var(--surface-2); }
+.btn:active { transform: scale(.97); }
+.btn.pri { background: var(--c-gradiente); border-color: transparent; color: #fff; box-shadow: 0 6px 24px -10px rgba(122,34,255,.7); }
+.btn.pri:hover { box-shadow: 0 10px 30px -10px rgba(255,0,122,.6); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+.btn.ghost:hover { color: var(--text); background: var(--surface); }
+.btn.ok { background: rgba(52,211,153,.12); border-color: rgba(52,211,153,.4); color: var(--ok); }
+.btn[hidden] { display: none; }
+
+main { max-width: 1320px; margin: 0 auto; padding: 24px 20px 80px; }
+
+/* Inicio */
+.hero { padding: 28px 0 8px; }
+.eyebrow { font: 600 11.5px/1 var(--f-titulo); letter-spacing: .18em; text-transform: uppercase; background: var(--c-gradiente-h); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero h1 { font-size: clamp(28px, 4.4vw, 44px); margin: 12px 0 10px; }
+.hero p { color: var(--text-2); max-width: 70ch; margin: 0; }
+.grupo { margin-top: 34px; }
+.grupo h2 { font-size: 18px; margin-bottom: 4px; }
+.grupo > p { color: var(--text-2); margin: 0 0 14px; font-size: 14px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.card { position: relative; overflow: hidden; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px 18px 16px; cursor: pointer; transition: border-color .2s, transform .2s var(--ease-out), background .2s; display: flex; flex-direction: column; gap: 8px; }
+.card:hover { border-color: var(--border-strong); background: var(--surface-2); transform: translateY(-2px); }
+.card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--c-gradiente-h); opacity: 0; transition: opacity .2s; }
+.card:hover::before, .card.hecho::before { opacity: 1; }
+.card h3 { font-size: 15.5px; margin: 0; }
+.card .sub { color: var(--text-2); font-size: 13px; }
+.card .prog { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 6px; font-size: 12px; color: var(--text-3); }
+.bar { flex: 1; height: 5px; border-radius: 5px; background: var(--surface-3); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--c-gradiente-h); border-radius: 5px; transition: width .4s var(--ease-out); }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 99px; background: var(--surface-3); color: var(--text-2); font-size: 11.5px; font-weight: 500; align-self: flex-start; }
+.tag.top { background: rgba(125,162,255,.18); color: var(--accent-text); font-weight: 600; }
+
+/* Ejercicio */
+.ej { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.enun { position: sticky; top: 72px; max-height: calc(100vh - 92px); overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px; }
+.enun h2 { font-size: 16px; }
+.enun p { color: var(--text-2); font-size: 13.5px; margin: 0 0 10px; }
+.enun details summary { cursor: pointer; font: 600 13px var(--f-titulo); color: var(--text-2); }
+.datos-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-md); margin: 6px 0 12px; }
+table.datos { border-collapse: collapse; font-size: 12px; width: 100%; }
+table.datos th { background: var(--surface-3); text-align: left; padding: 7px 9px; font: 600 11.5px var(--f-mono); white-space: nowrap; }
+table.datos td { padding: 6px 9px; border-top: 1px solid var(--border); color: var(--text-2); white-space: nowrap; }
+.campos-h { margin-bottom: 4px; }
+.campos { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0 0 12px; font-size: 13px; }
+.campos dt { font: 600 12.5px var(--f-mono); color: var(--text); }
+.campos dd { margin: 0; color: var(--text-2); }
+@media (max-width: 520px) { .campos { grid-template-columns: 1fr; gap: 0; } .campos dd { margin-bottom: 6px; } }
+.prev { font-family: var(--f-mono); font-size: 12.5px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; margin: 0 0 12px; color: var(--text); overflow-x: auto; }
+.prev span { display: block; font: 600 11px var(--f-sans, inherit); color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+.prev div { white-space: nowrap; }
+.dfs { font-family: var(--f-mono); font-size: 12.5px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; color: var(--text); white-space: pre-wrap; }
+
+.trabajo { min-width: 0; }
+.pasos { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.paso-btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px 0 6px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--text-3); font: 500 12.5px var(--f-texto); cursor: pointer; }
+.paso-btn .n { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--surface-3); font: 600 11.5px var(--f-titulo); }
+.paso-btn.hecho { color: var(--text-2); }
+.paso-btn.hecho .n { background: rgba(52,211,153,.18); color: var(--ok); }
+.paso-btn.actual { color: var(--text); border-color: var(--border-strong); background: var(--surface-2); }
+.paso-btn.actual .n { background: var(--c-gradiente); color: #fff; }
+.paso-btn:disabled { cursor: not-allowed; opacity: .5; }
+
+.paso { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 20px; }
+.paso > h2 { font-size: 20px; margin-bottom: 6px; }
+.tarea { color: var(--text); margin: 0 0 12px; }
+.como { border-left: 3px solid; border-image: var(--c-gradiente) 1; background: var(--surface-2); padding: 10px 14px; border-radius: 0 var(--r-md) var(--r-md) 0; color: var(--text-2); font-size: 13.5px; margin-bottom: 14px; }
+.como b { color: var(--text); }
+.como ol { margin: 8px 0; padding-left: 20px; }
+.como li { margin: 4px 0; }
+.pista { background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.3); color: #FDE68A; border-radius: var(--r-md); padding: 10px 14px; font-size: 13.5px; margin-bottom: 14px; }
+
+/* Fichas y zonas */
+.pool-wrap { position: relative; background: var(--surface); padding: 8px 0 10px; margin-bottom: 6px; }
+@media (min-width: 901px) and (min-height: 640px) {
+  .pool-wrap { position: sticky; top: 61px; z-index: 5; max-height: 42vh; overflow: auto; box-shadow: 0 10px 14px -12px rgba(0,0,0,.8); }
+}
+.pool-lbl { font: 600 11px/1 var(--f-titulo); letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); margin: 6px 0 8px; }
+.pool { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; padding: 10px; border: 1.5px dashed var(--border-strong); border-radius: var(--r-md); background: var(--bg); }
+.pool.vacio::after { content: "Todas las fichas colocadas. Pulsa «Comprobar»."; color: var(--text-3); font-size: 13px; align-self: center; }
+.tokens { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 4px; }
+.tok-grupo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tok-grupo .pool-lbl { margin: 0 4px 0 0; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font: 500 13px var(--f-mono); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition: border-color .15s, background .15s, box-shadow .15s, transform .15s var(--ease-out); text-align: left; }
+.chip:hover { border-color: rgba(162,116,255,.6); background: var(--surface-3); }
+.chip.txt { font-family: var(--f-texto); font-size: 13px; }
+.chip.fijo { cursor: default; }
+.chip.sel { border-color: var(--focus); box-shadow: 0 0 0 3px rgba(162,116,255,.35); }
+.chip.origen { opacity: .35; }
+.chip.mal { border-color: var(--error); background: rgba(255,46,147,.12); }
+.chip.bien { border-color: rgba(52,211,153,.6); }
+.tok { border-radius: 99px; font-family: var(--f-titulo); font-weight: 600; font-size: 12.5px; background: var(--bg); }
+.tok.k-Clave, .tok.k-PK { color: #FDE68A; border-color: rgba(251,191,36,.45); }
+.tok.k-FK { color: var(--accent-text); border-color: rgba(125,162,255,.45); }
+.tok.k-Compuesto { color: #C4B5FD; border-color: rgba(162,116,255,.45); }
+.tok.k-Multivaluado { color: #F9A8D4; border-color: rgba(255,46,147,.45); }
+.fantasma { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; opacity: .95; box-shadow: 0 14px 40px rgba(0,0,0,.55); transform-origin: center; transition: none; margin: 0; box-sizing: border-box; }
+.badge { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 6px; font: 700 10px/1 var(--f-titulo); letter-spacing: .04em; cursor: pointer; border: 0; }
+.badge.k-Clave, .badge.k-PK { background: rgba(251,191,36,.18); color: #FDE68A; }
+.badge.k-FK { background: rgba(125,162,255,.18); color: var(--accent-text); }
+.badge.k-Compuesto { background: rgba(162,116,255,.2); color: #C4B5FD; }
+.badge.k-Multivaluado { background: rgba(255,46,147,.18); color: #F9A8D4; }
+.badge:hover { outline: 1px solid currentColor; }
+.chip .u { text-decoration: underline; text-underline-offset: 3px; }
+
+.zonas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
+.zonas.dos { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.zona { background: var(--bg); border: 1.5px solid var(--border-strong); border-radius: var(--r-md); padding: 10px; display: flex; flex-direction: column; gap: 8px; transition: border-color .15s, background .15s; min-height: 96px; }
+.zona h4 { margin: 0; font: 600 13.5px var(--f-titulo); display: flex; align-items: center; gap: 8px; }
+.zona .desc { font-size: 12px; color: var(--text-3); margin-top: -4px; }
+.zona .dentro { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; align-content: flex-start; min-height: 40px; border-radius: 8px; }
+.zona.entidad h4::before { content: ""; width: 14px; height: 10px; border: 1.5px solid var(--text-2); border-radius: 2px; }
+.zona.tabla h4 { font-family: var(--f-mono); }
+.zona.tabla .dentro { flex-direction: column; align-items: stretch; }
+.zona.tabla .dentro .chip { justify-content: space-between; }
+.zona.si { border-color: rgba(52,211,153,.35); }
+.zona.no { border-color: rgba(255,46,147,.3); }
+.hover-dz { border-color: var(--focus) !important; background: rgba(122,34,255,.08) !important; }
+.zona.mal-z { border-color: var(--error); }
+
+/* Huecos de una sola ficha */
+.slot { display: inline-flex; align-items: center; justify-content: center; min-width: 74px; min-height: 36px; padding: 2px 6px; border: 1.5px dashed var(--border-strong); border-radius: 10px; color: var(--text-3); font-size: 12px; background: var(--bg); transition: border-color .15s, background .15s; }
+.slot.lleno { border-style: solid; color: var(--text); padding: 2px; }
+.slot.lleno .chip { min-height: 30px; }
+.slot.mal { border-color: var(--error); }
+.slot.bien { border-color: rgba(52,211,153,.6); }
+.slot.ancho { min-width: 130px; }
+
+/* Relaciones */
+.rels { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
+.rel { background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--r-md); padding: 14px; }
+.rel-fila { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.rel-lado { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rel-lado .rol { font-size: 11px; color: var(--text-3); }
+.linea { flex: 1 1 10px; max-width: 40px; min-width: 6px; height: 2px; background: var(--border-strong); }
+.rombo { position: relative; display: grid; place-items: center; width: 124px; height: 62px; flex: none; }
+.rombo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rombo span { position: relative; font: 600 12px var(--f-mono); }
+.rel-extra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; margin-top: 10px; font-size: 12.5px; color: var(--text-3); }
+.rel-extra .zona { min-height: 0; flex-direction: row; align-items: center; padding: 6px 8px; }
+.rel-extra .zona .dentro { min-height: 32px; min-width: 120px; }
+.rel .pista-rel { font-size: 12px; color: var(--text-3); text-align: center; margin-top: 8px; font-style: italic; }
+.conv { font-size: 12.5px; color: var(--text-2); background: var(--surface-2); border-radius: var(--r-md); padding: 10px 12px; margin-bottom: 12px; }
+
+/* Escenarios (anomalías, forma normal) */
+.escenarios { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.esc { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--r-md); padding: 12px 14px; font-size: 13.5px; color: var(--text-2); }
+
+/* Comprobación */
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; align-items: center; }
+.acciones .sp { flex: 1; }
+.fb { margin-top: 14px; border-radius: var(--r-md); padding: 14px 16px; font-size: 13.5px; }
+.fb h3 { font-size: 14.5px; margin: 0 0 8px; }
+.fb ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.fb li { color: var(--text-2); }
+.fb.mal { background: rgba(255,46,147,.07); border: 1px solid rgba(255,46,147,.3); }
+.fb.mal h3 { color: #F9A8D4; }
+.fb.ok { background: rgba(52,211,153,.07); border: 1px solid rgba(52,211,153,.3); }
+.fb.ok h3 { color: var(--ok); }
+.fb.sol { background: rgba(125,162,255,.07); border: 1px solid rgba(125,162,255,.3); }
+.fb.sol h3 { color: var(--accent-text); }
+
+.final { text-align: center; padding: 26px 16px 10px; }
+.final h2 { font-size: 24px; }
+.final .grad { background: var(--c-gradiente-h); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.res-tablas { text-align: left; display: grid; gap: 8px; margin: 16px auto; max-width: 760px; }
+.res-tablas div { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; font: 13px var(--f-mono); color: var(--text-2); }
+.res-tablas b { color: var(--text); }
+.res-tablas .pk { text-decoration: underline; text-underline-offset: 3px; color: #FDE68A; }
+.res-tablas .fk { color: var(--accent-text); }
+.ej.fin { grid-template-columns: minmax(0, 1fr); }
+.ej.fin .enun { display: none; }
+.erd-hint { display: none; }
+@media (max-width: 700px) { .erd-hint { display: block; font-size: 12.5px; } }
+.fin-h { font-size: 17px; margin: 26px 0 4px; text-align: left; }
+.fin-p { color: var(--text-2); margin: 0 0 12px; font-size: 13.5px; text-align: left; }
+.erd-wrap { overflow-x: auto; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 10px; text-align: center; }
+.erd { max-width: none; height: auto; font-family: var(--f-mono); display: block; margin: 0 auto; }
+.erd .ln { stroke: var(--text-3); stroke-width: 1.5; fill: none; }
+.erd .dash { stroke: var(--text-3); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.erd .sep { stroke: var(--border-strong); }
+.erd .ent { fill: var(--surface); stroke: var(--text-2); stroke-width: 1.5; }
+.erd .enth { fill: var(--surface-3); stroke: none; }
+.erd .rel { fill: var(--surface-2); stroke: var(--accent-text); stroke-width: 1.6; }
+.erd .ratr { fill: var(--surface-2); stroke: var(--border-strong); stroke-dasharray: 4 3; }
+.erd text { font-size: 12px; fill: var(--text-2); }
+.erd .en { font: 700 13px var(--f-titulo); fill: var(--text); }
+.erd .rn { font-weight: 600; fill: var(--text); }
+.erd .rt { font-size: 11px; font-weight: 700; fill: var(--accent-text); }
+.erd .key { text-decoration: underline; fill: var(--text); font-weight: 600; }
+.erd .crd { font-size: 11.5px; font-weight: 700; fill: #F59E0B; }
+html[data-tema="claro"] .erd .crd { fill: #B45309; }
+.erd .thin { stroke-width: 1.1; }
+.erd .atr { fill: var(--surface); stroke: var(--text-2); stroke-width: 1.2; }
+.erd .tb { fill: var(--surface); stroke: var(--text-2); stroke-width: 1.3; }
+.erd .tbh { fill: #D5EDCF; stroke: var(--text-2); stroke-width: 1.3; }
+html:not([data-tema="claro"]) .erd .tbh { fill: #24432C; }
+.erd .tn { font: 700 13px var(--f-titulo); fill: var(--text); }
+.erd .tbsep { stroke: var(--border-strong); stroke-width: 1; }
+.erd .col { fill: var(--text); font-size: 12.5px; }
+.erd .col.pk { font-weight: 700; }
+.erd .kpk { fill: #D9A400; }
+.erd .kfk { fill: #8C939D; }
+.erd .hole { fill: var(--surface); }
+.erd .dot { fill: var(--text-3); }
+.tbls { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; text-align: left; margin: 6px 0 18px; }
+.tbl { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-md); overflow: hidden; font: 12.5px var(--f-mono); }
+.tbl-h { background: var(--surface-3); padding: 8px 12px; font: 700 13px var(--f-titulo); color: var(--text); }
+.tbl-c { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-top: 1px solid var(--border); color: var(--text-2); }
+.tbl-c span:first-child { margin-right: auto; }
+.tbl-c.pk span:first-child { text-decoration: underline; text-underline-offset: 3px; color: var(--text); font-weight: 600; }
+.tbl .badge { cursor: default; }
+.tbl .badge:hover { outline: none; }
+
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--surface-3); border: 1px solid var(--border-strong); padding: 10px 16px; border-radius: var(--r-md); font-size: 13.5px; transition: opacity .2s, transform .25s var(--ease-out); z-index: 200; pointer-events: none; max-width: calc(100vw - 32px); }
+.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+.ayuda-dnd { font-size: 12.5px; color: var(--text-3); margin: 0 0 8px; }
+
+@media (max-width: 900px) {
+  .ej { grid-template-columns: minmax(0, 1fr); }
+  .enun { position: static; max-height: none; overflow: visible; min-width: 0; }
+}
+@media (max-width: 520px) {
+  main { padding: 16px 16px 70px; }
+  .top { padding-left: 16px; padding-right: 16px; gap: 10px; }
+  .top .ex-name, .lockup .app { display: none; }
+  .paso { padding: 14px; }
+  .paso-btn .t { display: none; }
+  .paso-btn { padding-right: 6px; }
+  .esc { grid-template-columns: 1fr; }
+  .rel { padding: 10px 6px; } .rel .slot.ancho { min-width: 88px; } .rombo { width: 98px; height: 52px; } .rombo span { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<style>
+/* ---- Piezas que añaden los tutores de código a la hoja de TutorBD ---- */
+:root { --hl-kw: #A34A2B; --hl-str: #1E7A4C; --hl-com: #6F757A; --hl-tag: #A34A2B; --code-bg: #FAFAF9; --u: 1ch; }
+html[data-tema="oscuro"] { --hl-kw: #E5A27A; --hl-str: #8FD3A8; --hl-com: #8A9096; --hl-tag: #E5A27A; --code-bg: #0B0B0B; }
+.pool.vacio::after { content: attr(data-vacio); }
+.chip, .codigo, .consola, .expr { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.chip { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chip span { pointer-events: none; }
+.chip.tok { white-space: pre; }
+
+/* Código: una línea por fila; si no cabe, sigue debajo con sangría */
+.codigo { font: 13px/1.5 var(--f-mono); background: var(--code-bg); border: .8px solid var(--border); border-radius: 14px; padding: 12px 14px; margin: 12px 0 4px; color: var(--text); overflow-x: auto; }
+.codigo .ln { padding-left: calc(var(--ind) * var(--u) + 2ch); text-indent: -2ch; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.5em; }
+.codigo .ln > * { text-indent: 0; }
+/* Líneas numeradas (como en el examen), en un margen a la izquierda */
+.codigo.con-num, .enun .codigo.con-num { counter-reset: ln; padding-left: 44px; }
+.codigo.con-num .ln { position: relative; counter-increment: ln; }
+.codigo.con-num .ln::before { content: counter(ln); position: absolute; left: -38px; width: 26px; text-align: right; text-indent: 0; color: var(--text-3); font-size: 11.5px; }
+.hl-kw { color: var(--hl-kw); font-weight: 500; }
+.hl-str { color: var(--hl-str); }
+.hl-com { color: var(--hl-com); font-style: italic; }
+.hl-tag { color: var(--hl-tag); }
+.codigo .slot.hueco { display: inline-flex; vertical-align: middle; min-width: 64px; min-height: 32px; margin: 2px 0; padding: 1px 4px; border-radius: 10px; font-size: 12px; }
+.codigo .slot.hueco.lleno { padding: 1px; }
+.codigo .slot.hueco .chip { min-height: 28px; padding: 2px 10px; font-size: 12.5px; }
+.enun .codigo { font-size: 12px; padding: 10px 12px; }
+.antes { color: var(--text-2); font-size: 13.5px; margin: 12px 0 0; }
+.nota-enun { color: var(--text-2); font-size: 13px; }
+.xml-det { margin: 8px 0 12px; }
+.xml-det summary { cursor: pointer; font: 500 13px var(--f-mono); color: var(--text); }
+
+/* Lo que devuelve la expresión o la hoja */
+.salida { margin-top: 12px; border: .8px solid var(--border); border-radius: 14px; padding: 12px 14px; background: var(--surface); font-size: 13.5px; }
+.salida.vacia p { color: var(--text-3); margin: 4px 0 0; }
+.salida-h { display: block; font: 400 12.5px var(--f-mono); color: var(--text-2); margin-bottom: 6px; }
+.salida p { margin: 6px 0; }
+.salida-err { color: var(--err-txt, var(--error)); }
+.expr { font-size: 13px; background: var(--code-bg); border: .8px solid var(--border); border-radius: 10px; padding: 6px 10px; overflow-wrap: anywhere; }
+.nodos { margin: 4px 0 0; padding-left: 18px; color: var(--text-2); font-size: 12.5px; }
+.nodos li { overflow-wrap: anywhere; }
+.html-out { overflow-x: auto; color: var(--text); }
+.html-out h1 { font: 400 19px var(--f-titulo); margin: 4px 0 8px; }
+.html-out h2 { font: 400 16px var(--f-titulo); margin: 4px 0 6px; }
+.html-out table { border-collapse: collapse; margin: 6px 0; font-size: 13px; }
+.html-out td, .html-out th { border: .8px solid var(--border-strong); padding: 4px 10px; text-align: left; }
+.html-out th { background: var(--surface-2); font-weight: 500; }
+.html-out ul { margin: 4px 0; padding-left: 20px; }
+
+/* Pantalla final */
+.consola { font: 13px/1.5 var(--f-mono); background: #1F1F1F; color: #E8EAED; border-radius: 14px; padding: 12px 14px; margin: 6px 0 0; text-align: left; white-space: pre; overflow-x: auto; }
+html[data-tema="oscuro"] .consola { background: #111111; border: .8px solid var(--border); }
+.final .codigo, .final .salida { text-align: left; }
+.fin-l { text-align: left; color: var(--text-2); font-size: 13.5px; padding-left: 20px; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.xp-res { display: grid; gap: 10px; text-align: left; }
+.xp-res > div { border: .8px solid var(--border); border-radius: 14px; padding: 10px 12px; background: var(--surface); }
+.xp-res p { margin: 0 0 6px; font-size: 13.5px; color: var(--text-2); }
+.xp-res .xp-r { margin: 6px 0 0; font-size: 12.5px; overflow-wrap: anywhere; }
+
+@media (max-width: 520px) {
+  :root { --u: .6ch; }
+  .codigo { font-size: 12px; padding: 10px 8px; }
+  .codigo .slot.hueco { min-width: 52px; }
+  .codigo .slot.hueco .chip { font-size: 12px; padding: 2px 8px; }
+  .esc { gap: 8px; }
+}
+
+/* ?grupo=<id>: el grupo al que llega el menú se marca un momento con una raya de cobre junto al título */
+.grupo { position: relative; }
+.grupo::before { content: ''; position: absolute; left: -12px; top: 3px; width: 3px; height: 20px; border-radius: 2px; background: var(--cobre, var(--accent-text)); opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+.grupo.marcado::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .grupo::before { transition: none; } }
+/* La ficha «Examen real» lleva las clases «tag top» y .top es también la barra fija de arriba: sin esto, al bajar se quedaba pegada encima de la barra */
+.card .tag.top { position: static; z-index: auto; }
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="lockup" id="home-btn" aria-label="Volver al inicio">
+    <svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="cg" x1="20" y1="180" x2="180" y2="20" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF007A"/><stop offset=".5" stop-color="#7A22FF"/><stop offset="1" stop-color="#0052FF"/></linearGradient><radialGradient id="cf"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".25" stop-color="#FF2E93" stop-opacity=".9"/><stop offset="1" stop-color="#FF007A" stop-opacity="0"/></radialGradient></defs><g fill="none" stroke="url(#cg)"><circle cx="100" cy="100" r="80" pathLength="100" stroke-width="8" stroke-dasharray="30 3 28 3 22 14" transform="rotate(-20 100 100)"/><circle cx="100" cy="100" r="64" pathLength="100" stroke-width="7" stroke-dasharray="18 4 40 4 20 14" transform="rotate(-8 100 100)"/><circle cx="100" cy="100" r="48" pathLength="100" stroke-width="6" stroke-dasharray="44 5 36 15" transform="rotate(-34 100 100)"/></g><g transform="translate(152 48)"><circle r="22" fill="url(#cf)"/><path d="M1.4 -1.4 L-46 46 L-1.4 1.4 Z" fill="#FF2E93" opacity=".85"/><path d="M-1 1 L30 -30 L1 -1 Z" fill="#7A9BFF"/><path d="M0 -24 L2.6 -2.6 L24 0 L2.6 2.6 L0 24 L-2.6 2.6 L-24 0 L-2.6 -2.6 Z" fill="#FFFFFF"/><path d="M0 -12 L1.6 -1.6 L12 0 L1.6 1.6 L0 12 L-1.6 1.6 L-12 0 L-1.6 -1.6 Z" fill="#FF2E93" transform="rotate(45)"/><circle r="3.2" fill="#FFFFFF"/></g></svg>
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATkAAAA+CAYAAABQk2z9AAAOuklEQVR4nO2dC7QWVRXH//e7FwED7KKpiQgqgaio5AN5RYIiPhBCsUytTHyXlS1JkihzLQKrla8sTckMdWUpCaJejURFCQULMAMKDF9BKW/QC/fe3Tpr7Vnrivd+395nzpk5M3d+a80S4cw5c76Z2XP2PvtRRUQoKCgoyCultC+goKCgwCeFkCsoKMg1hZArKCjINYWQKygoyDWFkCsoKMg1NQmO1QXAIAB9ABwMoBuADgCaAGwCsAHAGwBeBbAIwBaEh7neIQCOA9Cb57AngPYAPgCwEcAaAMsALAawHNnjcACHATgQwD4AqgHs5PuxDsAqAEuQPToCGMhz68nHXgCMe8E2np+5d3/j5+9/yA5VgjbE73sTHy4xz3852lX493oAu5BRIXcZgAsBDLY8fz6A3wC4F+kxnucxwvL89QBmALgHwGqEx7EArgZwOgs1DbMBPADgdwiTSwFcDOAEy/ONMP81gLv5RUyCjwE4G8BI/pgexALaB9cBmC5sOwfAmfDPVgDPA3gUwO954RAP4yfn+DiNiJaSe54jov4errelox8RLfAwh51EdG1Cc6h0THc8tzoi6hPAvE7y9PytJqIzPF73V4joDUqW2xXXt4jSoZGIphFRB9vf1qVN7iIAOwA8DuAouGcogFdYpTCqhg8GAFjL6qbt6rPSsv0mVh2mIB2i8Sc67tesPFYAeA7A3kieUaxO/9nT83cIgMd4Refy2RjH98OsGLsjWboo2jYiHYyM+g6A9wHMslnVuhByx/ESc4bHZXVzjD3vdcUyW8o8AH9h9SAJbmA7kLHtJcER/DJd63kc8zF6l1XgpOxRRr15AsB+CYy3B4AFAOocXLexPz+M9KhXtG1A+ozlhZQxgSUm5G4D8DKATkieibyyi8tp/PIPR/J0BrASwI2ex7mSX6gkuYVtdj45jY3oZjMoaUbyi2/7DjXxhydNqhVtk7JJSrgPwINJCDnz0nwN6dKfd2VtmcLqddpMBvCip74nAfg50mE0gLkef7PHAxASRo3rqzwvlJ3bRsc7uEnyBelH1FbIbQzgKxRRyysxLXewyhgKAz08/OcCmIp0OZ0Fkkt+kcDqV8NrAIYpbKLaXWxfbMuATa7SR/RmH0LO+LJ9HOGxXdHW2POuQHjswxsfLjggINcOI5B6OerLPNSXIzzmC1Z07ROwiWrY4altknyjkqlJ6yf3ksMdoM18mCX/J9igGwdj7JbwJQ87iy4xGx9LARwdsx9zr2zZyuev412t7uzEHWdX+69sg4zDZfxQu6CJn78mFj4u7Mr7A/hHmX//KcLieUXbpWz4D5F5ZdVphb/JpJj+Ls8Q0Xgial9mjHZENIaI5in7XiucQ9eYc9jBPjv9yoyxFxGNY7+xpHyYdj8utBzzTv6NyvU9hIgWWvZ/aYw59aV4bCKiqQJfPuOLeYtF/6MFc9CyhoiuJKJDiGhvIqrx6KcHwVHy0GcVEfUmoglENIvsub61MaQX0jPG4A8RUUfLH2CK0ElT2t/blnNYTkRHWc5hMtkzxHJM40CpYRUR1SrHMMJgi3Kchhgvg3ZOzed2vOWYo4hou2AMSf+HKq55C7dHGz0usLzXLfYnHXSd5aC9HE16UZkHWNqH+SLaMMzRHOZbjq8dZ6yy/ydjzmuxcjybqIGfkB1jHd27ch/b7sI+rhZe80xH15yHY4Xyfo9pqR/JQOeRnWrqOwxpofJ8LSs8zOFmi+u4UTnGS4q+NavgcocxF0h5Wtn3/ha/2QYPqpVZyTdnvfL8OYLrDiXkDwEdkpV0xJyW+jD6cCWj3halwbiOQ2x8cBWA2wG8oHQAvUZp9F3IGVN8cDvPA558lEgZPfJvuAl5Wu1pPguUYVRveoxa6cAbMZvYdUnDi+wmtIOzujTyn7c32zW+08M1Z53+Sqf/jzxblYTcSRwLKGWFhWOkljGcoUBDg8K7ewdngvDJImVmDOPZ/6Sg3RDFjtkfAXwO7qjjKAAJh3GkRyW6s8sSAnJa7cRptUIIc2orkPJDVK/xk9PGh/oWcLAQcAcow1fM6sY3JhGAhu8rnCOlXA+3aGJVBylWvRqORDIOtIWASxbNQqvH7n9RScgdr+h8AsLEhDVB8VL9F8lgfL6knChsN1jppe+SlayGSZCuYs9SjG9yvv1d0b4gO2iStNZqhNwZio53cVLIENHE134dyXGXMlRmlDCrr4Sn4AeT5NDViksaJhVxibJ9QXbYEMdcUU7IfVHR8XcRJl0VbX+L5Pm2oq0kDE1qDJfY92yQBsybCBeJHVKziivIL1XKaB3xxsMORX640DIUNF+Z3arIi7ckcKNqlaO+hvKupWt6cq4/iV2rsyCMSJr8cr8EzQwFyaPxSPgkhyOKYlc72krOgNDkiEurOIt5OfcNOPuEhv84Knyi3cQKXcB14YzJaOY6Us07gdG9aNrtI1XFmlaVIMY8alfNbWs4Frya/76Wi/ZENuppyBYmk42UDwk4lPnxJOpE8+wLoSK167yD9HgawPnCtn0rBIBLiV8cJF5ixXaO2oB9JkOnt4OEC2mkPA+BHgqPhxYzpbRmkzOl9qS4yM7rC6mNKs0Se5qxu/myWwSGxk/RpKwPHVO2MhSqkS00i6hnNUJOs5IzhWWyjlTN8oHEhiXZSNGkzZK6eqRF3p6/kFKH74HsUKdM73WPRshpvqQmzCXrpLmy2eJoRaBJgGqTSTlJanMksEPemAuV4zhLtjSCJuJhzYuhqWatjeELEan9xweuPihNOXrpNKtS3yF4eaMeYXIogG9xMfaXLVLE/0r7MG1VZkMNlSbhCieJUnYuxi63YaBxLHZZb9cHmlTbaVSK0xJSfYQmy/OMy9GxAN7j1XMHXgzV8P838X8bms032iHuympy+2Y2wXaOFxeXaoWcmUhI8aq2bBauNJOqfRo33vItRypoCCpexzIr04+4AQR673wLFh80WJ432GJTMinOt/mia4y50lCiNHhNkc4lLYZ42qTIMu8FFpSfhlB8nzOwuBaQryNfGDvcA+Ua1DjYTJB6pafBYkXQeq1H/7FyGBWgLW3yuObTCB+NoCplYGMoFIz71TlxbDMaB1lX5eZc84yirSZW1xWaVXCl+6F5MbLwEpnqXll//rQq4rKM3JsQ+CfvwiKOkHtMmXk3ROYo2k5B8mgSG/whpzai1njIUzqtNJCuwN/2fB15YQ6XyBRRLkB/gNKbPFS3BE1W4CMTzklGSrPAckf9tfOY+JEUPn/vV9g13ZqD5y8KGn9HmMVFk+IsSQhh8GUA92lOKFVI0a3hhwiT2xRtNavXuNyvbF9JwOWNbcrAe20W4SSJ6jhUQlvsvS0xiT9kKgEn8ZfSqEjfC9Qx+MeKtj2VabzjbDZobIBld49yzA2KtiYVzzHItgOuJDtLW9ldf55lytEs3Kwzp1QqZNNbWHAkqSIwtbyjchOAXyozi9Y6Vg1tac+FUDTsI3SroABUO9fXoFWTfM6tE5sz1gL4jPJcEtrkDkSYkMLO/BbHH3/AjsH1bAduYgfi6Ij+bjM/32/48CCQlCRcoTHycYk7H8Vg+vHuU8Q5rcWqtZI6/AnleL2UZfY0jrgaT+9lijQ9eRRy1wH4UQAf2t0/+Ka4ygjF+SHcmziQ4kMgVc8TQRLeM07ZZ082GLsMt+m/m4CLVOmTFem+Ta1MDf8CcCbc5sVqtAhlcVk2MIto1ZQ9+YXUZK+QOGyvbCEhq6auidTBfiqyTVcERkkYNTBD2W+0M3Yl4jO8TM66p7kOq4RRllvVCxRZklvjB7zCLVlsTmQhlZBvPm/p2T/Zwdjnlall+1UAMxUFy6UG9pCjiLKHUVeFx06yYwsRnacYJzp6EdGLwjFGCvucSfbMJaJjlXO4iogaLMert/jNpGj7DeEaFpI9EyzG60dErwr7ny3o70LlNY/2fJ/g6b52D+BaP3RIbHIRfdg+F4elrGaafPereLVXzypGD/ZTGycJ1WgBs1v5oIdNiJZYwllIl7MavI3tQN3YC3sU+0bFQbrZEJrdx+c1xPXVMqupR9j/cw0buXex5tGHQ8TOVNYGiXilQohejTKFGXj1P43NLZGxfmezLB9RbYdShd+3ltOed+G5RjUgarnSWZPD3/5gvu5g0Ag5w3ilJ3rSdK+QqcNwQAY8y0/gnFpa8i7kDg+8gPTwCqGEdRaJIH1zhdBTQXpfP8X27GAoWRQPlpYGS5o6gYADe56bknyhMsJSwLUFjH34FIQba/tMQMXLkZJvXjUCwyZ54h0ALkd4Ak6zsWA2Ez6L8DiRXRMKWudPAM4O7AdaKcyGskrpnJ7FIjuNCAzbDLF3Ksr9+eZmy53TZ9kXLoSbspHrYmpD6doqjwSUYsk8R4cp2k8E8BLCoRNyTpw02M+xa8VTDq/HRrUzeeFtWc1GWKOGp8X97FukKWgTMtpojjjqYVXC8cYtOSrbaAQDeBMuBBod96fdXPFOycEDfSqAsxJO6DiDH3BXqt25bKfzVVm+Nc/8IwBcgHyRdMm70ay+aupCxGUFOxtPj9HHMTbB5h6oynGNWacFTebw5K7xLMnN1v9BAC720Lex03UGcIlngW1cAC5ilxNpevYsUUpJfTW/5zc9P3/mIziW65qY+FUXaYNOUSaodc0ux/0FVyTJ9QX9jL/k5uv6gsN+7wKwL4CBAN6EX+5mgT2SNzRc8TinYje7WfcivySlrrbELfz8nVomSsHWpHACfwQfhfuNlG6s9s5G8uzKu5DT+snZMIz96wYJC8a8y4bZ+QBmBeJzY7KSnM4hZH0EzsTrWaWZy4Jy97hbX5zczGm0iu0t1bx6LLHz9SbPK4e9+ajnON2oLGSkxrTj60kqP95gjv8dyoKqHDs5HMxsAM1je7OmcpjLzYCDuVxl+xZUwCqliaDEJQSjfHU1fJhn41ZhKiijfYCvJ8oeEgm0RtZ+Soowt1wJuZbowj+6gfjlS3MFYEv0oJSapZMpyMZ9izKVNISWNaMgH0KuoKCgIBGC058LCgoKXFIIuYKCglxTCLmCggLkmf8DVCeACedLZ+0AAAAASUVORK5CYII=" alt="CONCEP">
+    <span class="app">TutorPRO</span>
+  </button>
+  <span class="sp"></span>
+  <span class="ex-name" id="ex-name"></span>
+  <button class="btn ghost icono" id="tema-btn" type="button" title="Cambiar tema" aria-label="Cambiar tema claro u oscuro"></button>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* TutorPRO: ejercicios guiados de Programación (1.º DAM), sacados de los exámenes reales de UT1, UT2 y UT3
+   que hay en los creadores (CE.REAL de creadorExamenU1, U2 y U3). Formato: ver comun/tutor.js. */
+window.TUTOR = {
+  store: 'tutorpro.v1',
+  temaKey: 'tutorpro.tema',
+  eyebrow: 'Programación · UT1, UT2 y UT3',
+  intro: 'Son las preguntas de los exámenes reales, partidas en pasos cortos. Arrastra cada pieza a su hueco (o tócala y luego toca el hueco), pulsa «Comprobar» y te explico lo que esté mal para que lo corrijas y sigas.',
+  grupos: [
+    ['teo', 'Teoría', 'La pregunta del teorema de la programación estructurada y el GOTO, que ha caído en los tres exámenes.'],
+    ['u1', 'UT1 · Pseudocódigo y diagramas de flujo', 'Bucles MIENTRAS, HACER … HASTA QUE y PARA, acumuladores y el centinela.'],
+    ['u2', 'UT2 · Java: bucles, funciones y texto', 'Las preguntas de programar del examen de UT2 y la de leer código.'],
+    ['u3', 'UT3 · Matrices, arrays y texto', 'Las preguntas de programar del tercer examen: matrices, la burbuja y el cifrado.']
+  ],
+  ejercicios: [
+/* =====================================================================
+   TEORÍA
+   ===================================================================== */
+{
+  id: 'teorema', grupo: 'teo', tag: 'Teoría · 1 punto', top: 1,
+  t: 'El teorema y el GOTO', sub: 'Las tres estructuras de control y por qué se desaconseja el GOTO',
+  enun: [
+    'a) Enuncia y explica el teorema de la programación estructurada (de Böhm y Jacopini) y di cuáles son sus tres estructuras de control.',
+    'b) Justifica por qué se desaconseja la instrucción de salto incondicional GOTO.',
+    'En el examen se contesta por escrito. Aquí vas a preparar las ideas que tiene que llevar tu respuesta.'],
+  steps: [
+    {
+      t: 'Las tres estructuras', task: 'Arrastra cada instrucción a la estructura de control a la que pertenece.',
+      how: '<b>El teorema</b> dice que cualquier algoritmo se puede escribir con solo tres estructuras, cada una con una entrada y una salida: <b>secuencial</b> (una instrucción detrás de otra), <b>alternativa</b> (según una condición se hace una cosa u otra) y <b>repetitiva</b> (un bloque se repite).',
+      hint: 'Pregúntate qué hace cada una: ¿solo sigue el orden?, ¿elige un camino?, ¿vuelve atrás y repite?',
+      layout: 'tres',
+      items: [
+        ['LEER nota y después MOSTRAR nota', 'Se ejecuta una instrucción detrás de otra, sin elegir ni repetir: secuencial.'],
+        ['x ← x + 1', 'Una asignación suelta se ejecuta una vez y se pasa a la siguiente: forma parte de la secuencia.'],
+        ['SI … ENTONCES … SI NO', 'Según la condición se hace un bloque u otro: alternativa doble.'],
+        ['EVALUAR (switch en Java)', 'Elige un bloque según el valor de una variable: alternativa múltiple.'],
+        ['if sin else', 'Si se cumple se hace el bloque; si no, nada: alternativa simple.'],
+        ['MIENTRAS … HACER (while)', 'Repite mientras se cumple la condición: repetitiva.'],
+        ['HACER … HASTA QUE (do-while)', 'Repite y comprueba al final: también es la estructura repetitiva.'],
+        ['PARA (for)', 'Repite un número fijo de veces: es otra forma de la repetitiva, no una estructura nueva.']
+      ],
+      zones: [
+        { id: 'sec', label: 'Secuencial', desc: 'Una detrás de otra.', expect: ['LEER nota y después MOSTRAR nota', 'x ← x + 1'] },
+        { id: 'alt', label: 'Alternativa', desc: 'Elige un camino.', expect: ['SI … ENTONCES … SI NO', 'EVALUAR (switch en Java)', 'if sin else'] },
+        { id: 'rep', label: 'Repetitiva', desc: 'Repite un bloque.', expect: ['MIENTRAS … HACER (while)', 'HACER … HASTA QUE (do-while)', 'PARA (for)'] }
+      ],
+      recap: ['Secuencial, alternativa y repetitiva: con estas tres se puede escribir cualquier programa.', 'while, do-while y for son tres formas de la misma estructura repetitiva. Si/si no, if y switch son formas de la alternativa.', 'La que más se olvida en el examen es la secuencial.']
+    },
+    {
+      t: '¿Verdadero o falso?', kind: 'slots', task: 'Pon «Verdadero» o «Falso» a cada frase sobre el teorema.',
+      how: 'En el apartado a) no basta con nombrar las estructuras: hay que enunciar el teorema («cualquier algoritmo se puede escribir con solo tres estructuras») y explicar cada una con una frase.',
+      hint: 'Dos de las frases mezclan el teorema con otras cosas que también se estudian en la UT1.',
+      tokens: [['Respuesta', ['Verdadero', 'Falso']]],
+      slots: [
+        { id: 'v1', txt: 'Cualquier algoritmo se puede escribir con solo tres estructuras: secuencial, alternativa y repetitiva.', group: 'Respuesta', expect: 'Verdadero', why: 'Es justo lo que dice el teorema.' },
+        { id: 'v2', txt: 'while, do-while y for son tres estructuras distintas del teorema.', group: 'Respuesta', expect: 'Falso', why: 'Son tres formas de la misma estructura, la repetitiva.' },
+        { id: 'v3', txt: 'Cada estructura tiene una sola entrada y una sola salida.', group: 'Respuesta', expect: 'Verdadero', why: 'Por eso se pueden encadenar y meter unas dentro de otras.' },
+        { id: 'v4', txt: 'Entrada, proceso y salida son las tres estructuras del teorema.', group: 'Respuesta', expect: 'Falso', why: 'Esas son las partes de un programa, no las estructuras de control.' },
+        { id: 'v5', txt: 'Lo demostraron Böhm y Jacopini en 1966.', group: 'Respuesta', expect: 'Verdadero', why: 'Corrado Böhm y Giuseppe Jacopini, 1966.' }
+      ]
+    },
+    {
+      t: 'Por qué no GOTO', task: 'El apartado b) pide razones. Separa las que sirven de las que no.',
+      how: '<b>GOTO</b> salta sin condición a otra línea del programa. En el examen hay que <b>justificar</b> por qué se desaconseja: decir solo «está prohibido» no puntúa.',
+      hint: 'Tres de las frases son falsas o no explican nada.',
+      layout: 'dos',
+      items: [
+        ['No hace falta: todo se puede hacer con las tres estructuras', 'Lo demuestra el propio teorema: cualquier GOTO se puede cambiar por una de ellas.'],
+        ['Rompe la regla de una entrada y una salida', 'Con GOTO se entra o se sale de un bloque por cualquier sitio y el programa deja de leerse de arriba abajo.'],
+        ['Produce código espagueti, difícil de leer y de mantener', 'El flujo salta de un lado a otro y es muy fácil meter errores al cambiarlo.'],
+        ['Impide comprobar el programa por partes', 'Con las estructuras sabes dónde empieza y acaba cada bloque y puedes revisarlos por separado.'],
+        ['GOTO no existe en ningún lenguaje', 'Es falso: existe en muchos lenguajes (C, por ejemplo). Lo que dice el teorema es que no hace falta.'],
+        ['Hace que el programa vaya más lento', 'No es el motivo: el problema es que el código se vuelve difícil de seguir y de mantener.'],
+        ['Está prohibido y ya está', 'No es una razón. El examen pide justificarlo.']
+      ],
+      zones: [
+        { id: 'si', label: 'Es una razón', cls: 'si', expect: ['No hace falta: todo se puede hacer con las tres estructuras', 'Rompe la regla de una entrada y una salida', 'Produce código espagueti, difícil de leer y de mantener', 'Impide comprobar el programa por partes'] },
+        { id: 'no', label: 'No sirve', cls: 'no', desc: 'Es falsa o no justifica nada.', expect: ['GOTO no existe en ningún lenguaje', 'Hace que el programa vaya más lento', 'Está prohibido y ya está'] }
+      ],
+      recap: ['Una buena respuesta da al menos tres razones: no hace falta (lo demuestra el teorema), rompe la regla de una entrada y una salida y produce código espagueti, difícil de leer, depurar y mantener.']
+    }
+  ],
+  final: {
+    repaso: [
+      '**a)** Cualquier algoritmo se puede escribir combinando solo tres estructuras, cada una con una entrada y una salida: **secuencial**, **alternativa** (if, if-else, switch) y **repetitiva** (while, do-while, for). Lo demostraron Böhm y Jacopini en 1966.',
+      '**b)** GOTO salta sin condición a otra línea. Se desaconseja porque no hace falta, rompe la regla de una entrada y una salida, produce código espagueti y no deja comprobar el programa por partes.',
+      'Errores que restan: olvidar la secuencial, contar while, do-while y for como tres estructuras y contestar el b) con un «está prohibido».']
+  }
+},
+/* =====================================================================
+   UT1 · PSEUDOCÓDIGO
+   ===================================================================== */
+{
+  id: 'cuenta', grupo: 'u1', tag: 'Pseudocódigo · 2 puntos', top: 1,
+  t: 'Cuenta atrás con pares e impares', sub: 'El mismo algoritmo con MIENTRAS, HACER … HASTA QUE y PARA',
+  enun: [
+    'Diseña un algoritmo que haga una cuenta atrás desde el 10 hasta el 0 (incluido), mostrando cada número.',
+    'Mientras cuenta, tiene que acumular por separado la suma de los valores pares y la de los impares, y mostrar las dos al terminar.',
+    'Requisito: hay que resolverlo con los tres bucles (MIENTRAS, HACER … HASTA QUE y PARA).'],
+  steps: [
+    {
+      t: 'Con MIENTRAS', task: 'Completa la versión con MIENTRAS.', lang: 'pseudo',
+      how: '<b>MIENTRAS</b> comprueba la condición <b>antes</b> de cada vuelta y sigue mientras se cumple (condición de permanencia). Hacen falta dos <b>acumuladores</b> que empiezan en 0: en cada vuelta, <code>x MOD 2</code> decide en cuál se suma x. Y al final de la vuelta x tiene que cambiar, o el bucle no termina.',
+      hint: 'El 0 también se tiene que mostrar y sumar: piensa qué condición deja entrar al 0 pero no al -1.',
+      code: `PROGRAMA CuentaAtrasMientras
+ENTORNO: x, sumaPares, sumaImpares: entero
+INICIO
+  x ← ⟦ini⟧
+  sumaPares ← 0
+  sumaImpares ← 0
+  MIENTRAS ⟦cond⟧ HACER
+    MOSTRAR x
+    SI ⟦par⟧ ENTONCES
+      ⟦acu⟧
+    SI NO
+      sumaImpares ← sumaImpares + x
+    FIN SI
+    ⟦paso⟧
+  FIN MIENTRAS
+  MOSTRAR "Suma de los pares:", sumaPares
+  MOSTRAR "Suma de los impares:", sumaImpares
+FIN PROGRAMA.`,
+      holes: {
+        ini: { ok: ['10'], que: 'el valor inicial de x', why: 'La cuenta atrás empieza en 10.', bad: { '0': 'Si x empieza en 0, el bucle da una sola vuelta. La cuenta atrás empieza en 10.' } },
+        cond: { ok: ['x ≥ 0'], que: 'la condición del MIENTRAS', why: 'Es de permanencia: sigue mientras x ≥ 0, así que el 0 también se muestra y se suma.',
+          bad: { 'x > 0': 'Con x > 0 el 0 no llega a entrar, y el enunciado dice hasta el 0 incluido.', 'x < 0': 'Esa es la condición para salir. El MIENTRAS lleva la de seguir: con x < 0 no daría ninguna vuelta, porque x empieza en 10.' } },
+        par: { ok: ['x MOD 2 = 0'], que: 'la condición de número par', why: 'Un número es par si el resto de dividirlo entre 2 es 0.',
+          bad: { 'x MOD 2 = 1': 'x MOD 2 = 1 es la condición de impar: los impares acabarían en sumaPares.' } },
+        acu: { ok: ['sumaPares ← sumaPares + x'], que: 'lo que se hace con un número par', why: 'Un acumulador suma el valor nuevo a lo que ya llevaba.',
+          bad: { 'sumaPares ← x': 'Así sumaPares solo guarda el último par y pierdes lo que llevabas. Un acumulador se suma a sí mismo: sumaPares ← sumaPares + x.', 'sumaPares ← sumaPares + 1': 'Eso cuenta cuántos pares hay (es un contador). Aquí se pide sumarlos.' } },
+        paso: { ok: ['x ← x - 1'], que: 'el final de cada vuelta', why: 'Es una cuenta atrás: x baja de 1 en 1 hasta que deja de cumplirse x ≥ 0.',
+          bad: { 'x ← x + 1': 'x subiría (10, 11, 12…) y x ≥ 0 se cumpliría siempre: el bucle no terminaría nunca.' } }
+      },
+      extra: [
+        ['0', 'x empieza en 10: es una cuenta atrás.'],
+        ['x > 0', 'Deja fuera el 0, y el enunciado lo incluye.'],
+        ['x < 0', 'Es la condición de salida, la contraria a la de seguir.'],
+        ['x MOD 2 = 1', 'Esa condición busca los impares.'],
+        ['sumaPares ← x', 'Pisa lo que llevaba el acumulador en vez de sumarle.'],
+        ['sumaPares ← sumaPares + 1', 'Eso cuenta, no suma.'],
+        ['x ← x + 1', 'En una cuenta atrás x tiene que bajar.']
+      ]
+    },
+    {
+      t: 'Con HACER … HASTA QUE', task: 'El cuerpo es el mismo. Elige la condición del final.', lang: 'pseudo',
+      how: '<b>HACER … HASTA QUE</b> ejecuta el cuerpo y comprueba la condición <b>al final</b>. Su condición es <b>de salida</b>: el bucle para cuando se cumple, al revés que en el MIENTRAS. En el programa DFD esta figura se llama «Hacer-Mientras» y lleva la condición contraria (mientras x ≥ 0).',
+      hint: 'El 0 se tiene que procesar. Mira qué vale x justo después de procesar el 0.',
+      code: `PROGRAMA CuentaAtrasHacer
+ENTORNO: x, sumaPares, sumaImpares: entero
+INICIO
+  x ← 10
+  sumaPares ← 0
+  sumaImpares ← 0
+  HACER
+    MOSTRAR x
+    SI x MOD 2 = 0 ENTONCES
+      sumaPares ← sumaPares + x
+    SI NO
+      sumaImpares ← sumaImpares + x
+    FIN SI
+    x ← x - 1
+  HASTA QUE ⟦cond⟧
+  MOSTRAR "Suma de los pares:", sumaPares
+  MOSTRAR "Suma de los impares:", sumaImpares
+FIN PROGRAMA.`,
+      holes: {
+        cond: { ok: ['x < 0'], que: 'la condición del HASTA QUE', why: 'Después de procesar el 0, x pasa a valer -1 y entonces se sale. Es la condición contraria a la del MIENTRAS.',
+          bad: { 'x ≥ 0': 'Esa es la condición del MIENTRAS (de seguir). En un HASTA QUE es de salida: tras la primera vuelta x vale 9, x ≥ 0 se cumple y el bucle para.', 'x = 0': 'El bucle pararía en cuanto x llega a 0, antes de procesarlo: el 0 no se mostraría ni se sumaría.', 'x ≤ 0': 'Igual que con x = 0: cuando x baja a 0 se sale sin procesarlo.' } }
+      },
+      extra: [['x ≥ 0', 'Es la condición de seguir.'], ['x = 0', 'Sale antes de procesar el 0.'], ['x ≤ 0', 'Sale antes de procesar el 0.']]
+    },
+    {
+      t: 'Con PARA', task: 'Completa la cabecera del PARA.', lang: 'pseudo',
+      how: 'El <b>PARA</b> lleva en la cabecera el valor inicial, el final y el paso. No hace falta poner x ← 10 antes ni restar 1 dentro: lo hace el propio bucle. Para bajar se usa <b>DECREMENTANDO EN 1</b> (es lo mismo que INCREMENTANDO EN -1).',
+      hint: 'De 10 a 0 hay que ir hacia abajo.',
+      code: `PROGRAMA CuentaAtrasPara
+ENTORNO: x, sumaPares, sumaImpares: entero
+INICIO
+  sumaPares ← 0
+  sumaImpares ← 0
+  PARA x ← ⟦desde⟧ HASTA ⟦hasta⟧ ⟦paso⟧
+    MOSTRAR x
+    SI x MOD 2 = 0 ENTONCES
+      sumaPares ← sumaPares + x
+    SI NO
+      sumaImpares ← sumaImpares + x
+    FIN SI
+  FIN PARA
+  MOSTRAR "Suma de los pares:", sumaPares
+  MOSTRAR "Suma de los impares:", sumaImpares
+FIN PROGRAMA.`,
+      holes: {
+        desde: { ok: ['10'], que: 'el valor inicial', why: 'La cuenta atrás empieza en 10.' },
+        hasta: { ok: ['0'], que: 'el valor final', why: 'Llega hasta el 0, incluido.' },
+        paso: { ok: ['DECREMENTANDO EN 1', 'INCREMENTANDO EN -1'], que: 'el paso', why: 'En cada vuelta x baja 1.',
+          bad: { 'INCREMENTANDO EN 1': 'Subiendo de 1 en 1 nunca se llega de 10 a 0: el bucle no se ejecuta ninguna vez.' } }
+      },
+      extra: [['INCREMENTANDO EN 1', 'Para ir de 10 a 0 hay que bajar.'], ['INCREMENTANDO EN -1', 'Es lo mismo que DECREMENTANDO EN 1.'], ['1', 'La cuenta llega hasta el 0, no hasta el 1.']]
+    },
+    {
+      t: 'Comprueba el resultado', kind: 'slots', task: 'Haz la traza de cabeza y elige qué sale.',
+      how: 'Los tres bucles hacen lo mismo: muestran del 10 al 0 y después las dos sumas. Las sumas se muestran <b>después</b> del bucle, cuando ya están completas.',
+      hint: 'Pares: 10, 8, 6, 4, 2 y 0. Impares: 9, 7, 5, 3 y 1.',
+      tokens: [['Valor', ['10', '11', '20', '25', '30', '55']]],
+      slots: [
+        { id: 'n', txt: '¿Cuántos números muestra la cuenta atrás?', group: 'Valor', expect: '11', why: 'Del 10 al 0, ambos incluidos, son 11 números.', bad: { '10': 'Te falta uno: del 10 al 0 incluidos son 11 (el 0 cuenta).' } },
+        { id: 'p', txt: 'Suma de los pares', group: 'Valor', expect: '30', why: '10 + 8 + 6 + 4 + 2 + 0 = 30.', bad: { '20': 'Revisa la suma: 10 + 8 + 6 + 4 + 2 + 0 = 30.', '25': 'Esa es la de los impares (9 + 7 + 5 + 3 + 1).', '55': 'Eso es la suma de todos, del 0 al 10. Aquí solo los pares.' } },
+        { id: 'i', txt: 'Suma de los impares', group: 'Valor', expect: '25', why: '9 + 7 + 5 + 3 + 1 = 25.', bad: { '30': 'Esa es la de los pares.', '55': 'Eso es la suma de todos, del 0 al 10. Aquí solo los impares.' } }
+      ]
+    }
+  ],
+  final: {
+    h: 'La solución con MIENTRAS', lang: 'pseudo',
+    code: `PROGRAMA CuentaAtrasMientras
+ENTORNO: x, sumaPares, sumaImpares: entero
+INICIO
+  x ← 10
+  sumaPares ← 0
+  sumaImpares ← 0
+  MIENTRAS x ≥ 0 HACER
+    MOSTRAR x
+    SI x MOD 2 = 0 ENTONCES
+      sumaPares ← sumaPares + x
+    SI NO
+      sumaImpares ← sumaImpares + x
+    FIN SI
+    x ← x - 1
+  FIN MIENTRAS
+  MOSTRAR "Suma de los pares:", sumaPares
+  MOSTRAR "Suma de los impares:", sumaImpares
+FIN PROGRAMA.`,
+    sal: '10\n9\n8\n7\n6\n5\n4\n3\n2\n1\n0\nSuma de los pares: 30\nSuma de los impares: 25',
+    repaso: ['MIENTRAS lleva la condición de seguir (x ≥ 0); HASTA QUE, la de salir (x < 0); PARA lleva inicio, final y paso en la cabecera.', 'Los acumuladores empiezan en 0 antes del bucle y se muestran después.', 'En el examen hay que hacer los tres bucles: con uno o dos no está completo.']
+  }
+},
+{
+  id: 'centinela', grupo: 'u1', tag: 'Pseudocódigo · 2 puntos', top: 1,
+  t: 'Centinela: paridad, signo, mayor y menor', sub: 'Leer hasta el -1 sin procesarlo',
+  enun: [
+    'Pide números enteros uno tras otro hasta que se introduzca -1. El -1 no se procesa.',
+    'Para cada número muestra un mensaje que diga a la vez si es par o impar y si es positivo, negativo o cero (por ejemplo «Es par y positivo»).',
+    'Al terminar, muestra el mayor y el menor de los números introducidos. Puedes suponer que el primero no es -1.'],
+  steps: [
+    {
+      t: 'Lectura adelantada', task: 'Coloca las lecturas, la condición y el arranque del mayor y del menor.', lang: 'pseudo',
+      how: '<b>Patrón del centinela:</b> se lee un número <b>antes</b> del bucle y otro <b>al final</b> de cada vuelta. Así, cuando llega el -1, la condición lo para antes de procesarlo. El mayor y el menor empiezan con el <b>primer número leído</b>: si empezaran en 0, el mayor fallaría con datos todos negativos y el menor con datos todos positivos.',
+      hint: 'Hay dos piezas iguales: «LEER número» va en dos sitios.',
+      code: `PROGRAMA ParidadYSigno
+ENTORNO: número, mayor, menor: entero
+  paridad, signo: cadena
+INICIO
+  MOSTRAR "Introduce un número (-1 para terminar):"
+  ⟦l1⟧
+  mayor ← ⟦m1⟧
+  menor ← ⟦m2⟧
+  MIENTRAS ⟦cond⟧ HACER
+    // paridad y signo: en el paso 2
+    SI ⟦cmp⟧ ENTONCES
+      mayor ← número
+    FIN SI
+    SI número < menor ENTONCES
+      menor ← número
+    FIN SI
+    MOSTRAR "Introduce un número (-1 para terminar):"
+    ⟦l2⟧
+  FIN MIENTRAS
+  MOSTRAR "Mayor:", mayor
+  MOSTRAR "Menor:", menor
+FIN PROGRAMA.`,
+      holes: {
+        l1: { ok: ['LEER número'], que: 'la lectura de antes del bucle', why: 'La primera lectura va antes: la condición necesita un número para empezar.' },
+        m1: { ok: ['número'], que: 'el valor inicial del mayor', why: 'El mayor empieza siendo el primer número leído.', bad: { '0': 'Si todos los números son negativos (-4, -6, -2), el mayor saldría 0, un número que nadie ha escrito.' } },
+        m2: { ok: ['número'], que: 'el valor inicial del menor', why: 'El menor también empieza con el primer número.', bad: { '0': 'Si todos son positivos (5, 3, 9), el menor saldría 0, que no se ha introducido.' } },
+        cond: { ok: ['número ≠ -1'], que: 'la condición del MIENTRAS', why: 'Se sigue mientras el número no sea el centinela.', bad: { 'número = -1': 'Así el bucle solo entraría con el -1, justo al revés. MIENTRAS lleva la condición para seguir.', 'número > 0': 'El 0 y los negativos son datos válidos: el bucle pararía con ellos. Solo el -1 termina.' } },
+        cmp: { ok: ['número > mayor'], que: 'la condición para cambiar el mayor', why: 'Si el número nuevo supera al mayor que llevas, pasa a ser el mayor.', bad: { 'número < mayor': 'Así guardarías en mayor cualquier número más pequeño: acabaría siendo el menor.' } },
+        l2: { ok: ['LEER número'], que: 'la lectura del final de la vuelta', why: 'Se lee el siguiente al final, justo antes de volver a la condición: si es -1, el bucle para sin procesarlo.' }
+      },
+      extra: [['0', 'Un 0 de arranque falla si los datos son todos negativos o todos positivos.'], ['número = -1', 'Es la condición de parar, no la de seguir.'], ['número > 0', 'Pararía con el 0 o con un negativo, que son datos válidos.'], ['número < mayor', 'Compara al revés.']]
+    },
+    {
+      t: 'Paridad y signo', task: 'Dentro de la vuelta, decide la paridad y el signo del número.', lang: 'pseudo',
+      how: 'Son <b>dos decisiones independientes</b> en la misma vuelta: primero la paridad y después el signo. El signo tiene tres casos, así que se anidan dos SI: positivo, negativo y, si no es ninguno de los dos, cero.',
+      hint: 'El cero no es positivo: tiene su propio caso.',
+      code: `    SI ⟦par⟧ ENTONCES
+      paridad ← "par"
+    SI NO
+      paridad ← "impar"
+    FIN SI
+    SI ⟦pos⟧ ENTONCES
+      signo ← "positivo"
+    SI NO
+      SI ⟦neg⟧ ENTONCES
+        signo ← "negativo"
+      SI NO
+        signo ← "cero"
+      FIN SI
+    FIN SI
+    MOSTRAR "Es ", paridad, " y ", signo`,
+      holes: {
+        par: { ok: ['número MOD 2 = 0'], que: 'la condición de par', why: 'Resto 0 al dividir entre 2: par. Vale también para los negativos (-4 MOD 2 = 0).',
+          bad: { 'número MOD 2 = 1': 'Eso busca los impares, y además falla con los negativos: -3 MOD 2 da -1, no 1.' } },
+        pos: { ok: ['número > 0'], que: 'la condición de positivo', why: 'Positivo es mayor que 0.', bad: { 'número ≥ 0': 'Con ≥ el 0 saldría «positivo», y el cero tiene su propio caso.' } },
+        neg: { ok: ['número < 0'], que: 'la condición de negativo', why: 'Si no es positivo y es menor que 0, es negativo. Lo que queda es el cero.' }
+      },
+      extra: [['número MOD 2 = 1', 'Busca impares y falla con los negativos.'], ['número ≥ 0', 'Mete el 0 entre los positivos.'], ['número = 0', 'Esa es la condición de cero, que aquí es el último caso, el SI NO.']]
+    },
+    {
+      t: 'Traza', kind: 'slots', task: 'Introduces 4, -3, 0, 7 y -1. Elige lo que muestra el programa.',
+      how: 'Sigue el programa vuelta a vuelta: cada número da un mensaje, el -1 para el bucle sin procesarse y al final salen el mayor y el menor.',
+      hint: 'El -1 no cuenta para nada: es el centinela.',
+      tokens: [['Mensaje', ['Es par y positivo', 'Es impar y negativo', 'Es par y cero', 'Es impar y positivo', 'Es par y negativo']], ['Número', ['7', '4', '0', '-1', '-3']]],
+      slots: [
+        { id: 'a', txt: 'Con el 4', group: 'Mensaje', expect: 'Es par y positivo', why: '4 MOD 2 = 0 y 4 > 0.' },
+        { id: 'b', txt: 'Con el -3', group: 'Mensaje', expect: 'Es impar y negativo', why: 'El resto no es 0 y -3 < 0.', bad: { 'Es par y negativo': '-3 no es par: el resto de dividirlo entre 2 no es 0.' } },
+        { id: 'c', txt: 'Con el 0', group: 'Mensaje', expect: 'Es par y cero', why: '0 MOD 2 = 0 (el cero es par) y no es ni mayor ni menor que 0.', bad: { 'Es par y positivo': 'El 0 no cumple número > 0: va al último caso, «cero».' } },
+        { id: 'd', txt: 'El mayor que se muestra al final', group: 'Número', expect: '7', why: 'De 4, -3, 0 y 7, el mayor es 7.' },
+        { id: 'e', txt: 'El menor que se muestra al final', group: 'Número', expect: '-3', why: 'El -1 no se procesa, así que el menor es -3.', bad: { '-1': 'El -1 es el centinela: no llega a procesarse y no cuenta para el menor.', '0': 'El -3 es más pequeño que el 0.' } }
+      ]
+    }
+  ],
+  final: {
+    h: 'El algoritmo completo', lang: 'pseudo',
+    code: `PROGRAMA ParidadYSigno
+ENTORNO: número, mayor, menor: entero
+  paridad, signo: cadena
+INICIO
+  MOSTRAR "Introduce un número (-1 para terminar):"
+  LEER número
+  mayor ← número
+  menor ← número
+  MIENTRAS número ≠ -1 HACER
+    SI número MOD 2 = 0 ENTONCES
+      paridad ← "par"
+    SI NO
+      paridad ← "impar"
+    FIN SI
+    SI número > 0 ENTONCES
+      signo ← "positivo"
+    SI NO
+      SI número < 0 ENTONCES
+        signo ← "negativo"
+      SI NO
+        signo ← "cero"
+      FIN SI
+    FIN SI
+    MOSTRAR "Es ", paridad, " y ", signo
+    SI número > mayor ENTONCES
+      mayor ← número
+    FIN SI
+    SI número < menor ENTONCES
+      menor ← número
+    FIN SI
+    MOSTRAR "Introduce un número (-1 para terminar):"
+    LEER número
+  FIN MIENTRAS
+  MOSTRAR "Mayor:", mayor
+  MOSTRAR "Menor:", menor
+FIN PROGRAMA.`,
+    salH: 'Lo que muestra con 4, -3, 0, 7 y -1 (sin los mensajes de pedir)',
+    sal: 'Es par y positivo\nEs impar y negativo\nEs par y cero\nEs impar y positivo\nMayor: 7\nMenor: -3',
+    repaso: ['Lectura adelantada: un LEER antes del bucle y otro al final de cada vuelta. Así el centinela no se procesa.', 'El mayor y el menor empiezan con el primer número leído, nunca con 0.', 'Paridad y signo son dos SI separados; el signo necesita uno anidado para el cero.']
+  }
+},
+/* =====================================================================
+   UT2 · JAVA
+   ===================================================================== */
+{
+  id: 'pintar2', grupo: 'u2', tag: 'Java · 2 puntos', top: 1,
+  t: 'pintarValores: cuadrado hueco y triángulo', sub: 'switch con un enum y dos bucles anidados',
+  enun: [
+    'Existe un enum `Forma` con `CUADRADO` y `TRIANGULO` (lo da el enunciado, no se escribe).',
+    'Crea la función `pintarValores(Forma forma, int n)`: si la forma es CUADRADO, dibuja con * el **borde** de un cuadrado de n por n; si es TRIANGULO, dibuja * en la primera fila, ** en la segunda, y así hasta n filas.'],
+  dado: ['Te dan:', 'java', 'enum Forma { CUADRADO, TRIANGULO }'],
+  steps: [
+    {
+      t: 'El switch', task: 'Monta el switch que elige la figura.', lang: 'java',
+      how: 'Con un <b>switch</b> sobre el enum, cada <code>case</code> lleva solo el nombre de la constante (<code>case CUADRADO:</code>) y <b>sin comillas</b>: no es un texto. Cada caso acaba con <code>break</code>.',
+      hint: 'Lo que decide la figura es el parámetro forma, no n.',
+      code: `public static void pintarValores(Forma forma, int n) {
+    ⟦sw⟧ {
+        ⟦c1⟧
+            // dibuja el cuadrado (paso 2)
+            ⟦b1⟧
+        case TRIANGULO:
+            // dibuja el triángulo (paso 3)
+            break;
+    }
+}`,
+      holes: {
+        sw: { ok: ['switch (forma)'], que: 'la cabecera del switch', why: 'Se elige según el parámetro forma.', bad: { 'switch (n)': 'n es el tamaño de la figura. Lo que decide si es cuadrado o triángulo es forma.' } },
+        c1: { ok: ['case CUADRADO:'], que: 'el primer case', why: 'En un switch sobre un enum se pone solo el nombre de la constante.', bad: { 'case "CUADRADO":': 'Un enum no es un String: con comillas no compila. Va sin comillas: case CUADRADO:' } },
+        b1: { ok: ['break;'], que: 'el final del caso CUADRADO', why: 'Sin break, al terminar el cuadrado seguiría por el case TRIANGULO y dibujaría también el triángulo.', bad: { 'continue;': 'continue no sirve para salir de un switch (y aquí ni siquiera hay bucle alrededor: no compila). Se sale con break.' } }
+      },
+      extra: [['switch (n)', 'n es el tamaño, no la forma.'], ['case "CUADRADO":', 'Las constantes de un enum no llevan comillas.'], ['continue;', 'Para salir de un case se usa break.']]
+    },
+    {
+      t: 'El cuadrado hueco', task: 'Completa el dibujo del borde del cuadrado.', lang: 'java',
+      how: 'Dos bucles anidados: el de fuera recorre las <b>filas</b> y el de dentro las <b>columnas</b>. En cada posición se decide: si está en la primera o la última fila, o en la primera o la última columna, va un <code>*</code>; si no, un <b>espacio</b> (si no imprimes nada, el borde de la derecha se pega al de la izquierda). Dentro de la fila se usa <code>print</code> y al acabarla, <code>println()</code>.',
+      hint: 'Basta con que se cumpla una de las cuatro condiciones del borde: ¿&& o ||?',
+      code: `for (int fila = 1; fila <= n; fila++) {
+    for (int col = 1; ⟦lim⟧; col++) {
+        if (⟦borde⟧) {
+            ⟦ast⟧
+        } else {
+            ⟦esp⟧
+        }
+    }
+    ⟦salto⟧
+}`,
+      holes: {
+        lim: { ok: ['col <= n'], que: 'el límite de las columnas', why: 'Un cuadrado tiene n columnas en todas las filas.', bad: { 'col <= fila': 'Ese límite es el del triángulo: cada fila tendría tantas columnas como su número.' } },
+        borde: { ok: ['fila == 1 || fila == n || col == 1 || col == n'], que: 'la condición del borde', why: 'Está en el borde si está en la primera o última fila, o en la primera o última columna: basta con una.',
+          bad: { 'fila == 1 && fila == n && col == 1 && col == n': 'Con && se tienen que cumplir las cuatro a la vez, y eso no pasa nunca (salvo con n = 1): no saldría ningún asterisco.' } },
+        ast: { ok: ['System.out.print("*");'], que: 'lo que se escribe en el borde', why: 'Un asterisco sin saltar de línea.', bad: { 'System.out.println("*");': 'println salta de línea después de cada asterisco: la figura saldría en una sola columna.' } },
+        esp: { ok: ['System.out.print(" ");'], que: 'lo que se escribe dentro del cuadrado', why: 'Un espacio, para que el borde derecho quede en su sitio.', bad: { 'System.out.print("");': 'Imprimir nada pega los asteriscos de la derecha a los de la izquierda: en vez de «*  *» saldría «**».' } },
+        salto: { ok: ['System.out.println();'], que: 'el final de cada fila', why: 'Al acabar las columnas de una fila se salta a la siguiente línea.' }
+      },
+      extra: [['col <= fila', 'Es el límite del triángulo.'], ['fila == 1 && fila == n && col == 1 && col == n', 'Con && no se cumple nunca.'], ['System.out.println("*");', 'Salta de línea tras cada asterisco.'], ['System.out.print("");', 'No escribe nada y el hueco desaparece.']]
+    },
+    {
+      t: 'El triángulo', task: 'Completa el triángulo.', lang: 'java',
+      how: 'La fila 1 tiene 1 asterisco, la fila 2 tiene 2… Cada fila tiene <b>tantos asteriscos como su número</b>, así que el bucle de dentro llega hasta <code>fila</code>.',
+      hint: 'El límite del bucle de dentro depende de la fila en la que estás.',
+      code: `for (int fila = 1; fila <= n; fila++) {
+    for (int col = 1; ⟦lim⟧; col++) {
+        System.out.print("*");
+    }
+    ⟦salto⟧
+}`,
+      holes: {
+        lim: { ok: ['col <= fila'], que: 'el límite del bucle de dentro', why: 'En la fila 3 el bucle da 3 vueltas: 3 asteriscos.', bad: { 'col <= n': 'Todas las filas tendrían n asteriscos: saldría un cuadrado relleno.', 'col < fila': 'Cada fila tendría uno de menos y la primera saldría vacía.' } },
+        salto: { ok: ['System.out.println();'], que: 'el final de cada fila', why: 'Salta de línea al acabar la fila.', bad: { 'System.out.println("*");': 'Escribiría un asterisco de más en cada fila. El salto va solo: println().' } }
+      },
+      extra: [['col <= n', 'Dibuja un cuadrado relleno.'], ['col < fila', 'Se queda corto en todas las filas.'], ['System.out.println("*");', 'Añade un asterisco de más.']]
+    },
+    {
+      t: 'Comprueba el dibujo', kind: 'slots', task: 'Elige cómo sale cada fila.',
+      how: 'Haz la traza con n = 4: en el cuadrado, las filas 1 y 4 son borde entero; en las de en medio solo las columnas 1 y 4. En el triángulo, cada fila tiene tantos asteriscos como su número.',
+      hint: 'En el cuadrado de 4, la fila 2 tiene 2 espacios en medio.',
+      tokens: [['Fila', ['****', '*  *', '* *', '*', '**', '***']]],
+      slots: [
+        { id: 'a', txt: 'pintarValores(Forma.CUADRADO, 4): la fila 1', group: 'Fila', expect: '****', why: 'La primera fila es toda borde.' },
+        { id: 'b', txt: 'pintarValores(Forma.CUADRADO, 4): la fila 2', group: 'Fila', expect: '*  *', why: 'Solo las columnas 1 y 4 son borde; la 2 y la 3 llevan espacio.', bad: { '* *': 'Cuenta las columnas: son 4, así que entre los dos asteriscos hay 2 espacios.' } },
+        { id: 'c', txt: 'pintarValores(Forma.TRIANGULO, 4): la fila 3', group: 'Fila', expect: '***', why: 'La fila 3 tiene 3 asteriscos.' },
+        { id: 'd', txt: 'pintarValores(Forma.CUADRADO, 1): la única fila', group: 'Fila', expect: '*', why: 'Con n = 1 la única casilla es borde: sale un solo asterisco.' }
+      ]
+    }
+  ],
+  final: {
+    h: 'La función completa', lang: 'java',
+    code: `public static void pintarValores(Forma forma, int n) {
+    switch (forma) {
+        case CUADRADO:
+            for (int fila = 1; fila <= n; fila++) {
+                for (int col = 1; col <= n; col++) {
+                    if (fila == 1 || fila == n || col == 1 || col == n) {
+                        System.out.print("*");
+                    } else {
+                        System.out.print(" ");
+                    }
+                }
+                System.out.println();
+            }
+            break;
+        case TRIANGULO:
+            for (int fila = 1; fila <= n; fila++) {
+                for (int col = 1; col <= fila; col++) {
+                    System.out.print("*");
+                }
+                System.out.println();
+            }
+            break;
+    }
+}`,
+    salH: 'pintarValores(Forma.CUADRADO, 4) y pintarValores(Forma.TRIANGULO, 4)',
+    sal: '****\n*  *\n*  *\n****\n*\n**\n***\n****',
+    repaso: ['Figuras = dos bucles anidados: filas fuera, columnas dentro. Solo cambia el límite del de dentro y lo que se imprime.', 'print dentro de la fila y println() al acabarla.', 'En el switch de un enum: case CUADRADO, solo el nombre de la constante y sin comillas, y break al final de cada caso.']
+  }
+},
+{
+  id: 'ejercicio3', grupo: 'u2', tag: 'Java · 2 puntos', top: 1,
+  t: 'ejercicio3: notas con centinela y array de contadores', sub: 'Lectura adelantada y el orden de los if',
+  enun: [
+    'Crea la función `void ejercicio3()` que pide notas enteras entre 0 y 10 (ambos incluidos) hasta el centinela -1.',
+    'Usando un **array**, cuenta cuántas veces se introduce un número par, uno impar, un cero o algo fuera del límite. El 0 cuenta solo como cero. Al final muestra los cuatro contadores.'],
+  steps: [
+    {
+      t: 'Array y lectura adelantada', task: 'Crea el array de contadores y coloca las lecturas del centinela.', lang: 'java',
+      how: 'Un array de <b>4 posiciones</b> hace de cuatro contadores (0: pares, 1: impares, 2: ceros, 3: fuera). Se crea <b>antes</b> del bucle; si no, se pondría a cero en cada vuelta. <b>Lectura adelantada:</b> se lee una nota antes del <code>while</code> y otra al final de cada vuelta, para que el -1 corte el bucle sin contarse.',
+      hint: 'La primera lectura declara la variable; la segunda solo le da un valor nuevo.',
+      code: `public static void ejercicio3() {
+    Scanner sc = new Scanner(System.in);
+    // 0: pares, 1: impares, 2: ceros, 3: fuera de límite
+    int[] contador = ⟦arr⟧;
+    System.out.println("Introduce una nota (-1 para terminar): ");
+    ⟦l1⟧
+    while (⟦cond⟧) {
+        // clasificar la nota (paso 2)
+        System.out.println("Introduce una nota (-1 para terminar): ");
+        ⟦l2⟧
+    }
+    System.out.println("Pares: " + contador[0]);
+    System.out.println("Impares: " + contador[1]);
+    System.out.println("Ceros: " + contador[2]);
+    System.out.println("Fuera de limite: " + contador[3]);
+}`,
+      holes: {
+        arr: { ok: ['new int[4]'], que: 'la creación del array', why: 'Cuatro cosas que contar, cuatro posiciones (de la 0 a la 3). Empiezan valiendo 0.', bad: { 'new int[3]': 'Hay cuatro contadores: con 3 posiciones, contador[3] daría ArrayIndexOutOfBoundsException.' } },
+        l1: { ok: ['int nota = sc.nextInt();'], que: 'la lectura de antes del bucle', why: 'Aquí se declara la variable y se lee la primera nota.', bad: { 'nota = sc.nextInt();': 'Antes del bucle nota todavía no existe: hay que declararla con su tipo, int nota = sc.nextInt();' } },
+        cond: { ok: ['nota != -1'], que: 'la condición del while', why: 'Se sigue mientras la nota no sea el centinela.', bad: { 'nota == -1': 'Esa es la condición para parar. El while lleva la de seguir.', 'nota > 0': 'Pararía con el primer 0, y el 0 es una nota válida que hay que contar. Solo el -1 termina.' } },
+        l2: { ok: ['nota = sc.nextInt();'], que: 'la lectura del final de la vuelta', why: 'Se lee la siguiente justo antes de volver a la condición.', bad: { 'int nota = sc.nextInt();': 'nota ya está declarada: volver a poner int no compila («variable nota is already defined»). Aquí solo se vuelve a leer.' } }
+      },
+      extra: [['new int[3]', 'Faltaría la posición del contador de fuera de límite.'], ['nota == -1', 'Es la condición de parar.'], ['nota > 0', 'Dejaría fuera el 0, que es una nota válida.']]
+    },
+    {
+      t: 'Clasificar la nota', task: 'Pon la condición de cada if según el contador que suma.', lang: 'java',
+      how: 'Fíjate en lo que suma cada if: el primero suma en <code>contador[3]</code> (fuera), el segundo en <code>contador[2]</code> (ceros) y el tercero en <code>contador[0]</code> (pares). Lo que no cumpla ninguna, al else: impar. <b>El orden importa:</b> primero lo que está fuera de 0..10 (si no, un 12 contaría como par), después el cero (si no, contaría como par) y por último la paridad.',
+      hint: '«Fuera de 0..10» es «menor que 0 o mayor que 10». El 10 sí es una nota válida.',
+      code: `        if (⟦c1⟧) {
+            contador[3]++;
+        } else if (⟦c2⟧) {
+            contador[2]++;
+        } else if (⟦c3⟧) {
+            contador[0]++;
+        } else {
+            contador[1]++;
+        }`,
+      holes: {
+        c1: { ok: ['nota < 0 || nota > 10'], que: 'la condición de fuera de límite', why: 'Fuera es menor que 0 o mayor que 10. Va la primera para que un 12 no llegue a la pregunta de paridad.',
+          bad: { 'nota < 0 && nota > 10': 'Ninguna nota es a la vez menor que 0 y mayor que 10: con && no se cumple nunca. Va ||.', 'nota < 0 || nota >= 10': 'El 10 está dentro del límite (de 0 a 10, ambos incluidos): con >= 10 lo contarías como fuera.', 'nota == 0': 'Este if suma en contador[3], el de fuera de límite: con nota == 0 los ceros contarían como fuera.', 'nota % 2 == 0': 'Este if suma en contador[3] (fuera de límite): con la paridad, todos los pares contarían como fuera.' } },
+        c2: { ok: ['nota == 0'], que: 'la condición del cero', why: 'El cero va antes que la paridad: 0 % 2 también da 0 y contaría como par.',
+          bad: { 'nota % 2 == 0': 'Este if suma en contador[2], el de ceros: con la paridad, contarías como ceros todos los pares.' } },
+        c3: { ok: ['nota % 2 == 0'], que: 'la condición de par', why: 'Resto 0 al dividir entre 2. Lo que llega aquí ya está entre 1 y 10.',
+          bad: { 'nota % 2 != 0': 'Eso pregunta si es impar, y este if suma en contador[0], el de pares. Los impares ya van al else.' } }
+      },
+      extra: [['nota < 0 && nota > 10', 'Con && no se cumple nunca.'], ['nota < 0 || nota >= 10', 'Deja fuera el 10, que es una nota válida.'], ['nota % 2 != 0', 'Pregunta si es impar.']]
+    },
+    {
+      t: 'Comprueba con datos', kind: 'slots', task: 'Elige qué cuenta cada vez.',
+      how: 'Primero, lo que pasaría con otro orden de los if. Después, una traza con estas notas: <code>4, 7, 0, 10, 11, -5, 3, 8, -1</code>.',
+      hint: 'Pares: 4, 10 y 8. Fuera de límite: 11 y -5.',
+      tokens: [['Cuenta como', ['par', 'impar', 'cero', 'fuera de límite', 'nada: no se cuenta']], ['Número', ['0', '1', '2', '3', '4']]],
+      slots: [
+        { id: 'o1', txt: 'Si la paridad se mirara antes que el límite, la nota 12 contaría como…', group: 'Cuenta como', expect: 'par', why: '12 % 2 == 0: entraría como par sin llegar a mirar el límite. Por eso el límite va primero.' },
+        { id: 'o2', txt: 'Si la paridad se mirara antes que el cero, el 0 contaría como…', group: 'Cuenta como', expect: 'par', why: '0 % 2 == 0: el 0 entraría como par. Por eso el cero va antes.' },
+        { id: 'o3', txt: 'El -1 del final cuenta como…', group: 'Cuenta como', expect: 'nada: no se cuenta', why: 'Con la lectura adelantada, el -1 corta el bucle antes de clasificarse.', bad: { 'fuera de límite': 'El -1 es el centinela: el while lo para antes de llegar a los if.' } },
+        { id: 'p', txt: 'Pares al final', group: 'Número', expect: '3', why: '4, 10 y 8.' },
+        { id: 'i', txt: 'Impares al final', group: 'Número', expect: '2', why: '7 y 3.' },
+        { id: 'c', txt: 'Ceros al final', group: 'Número', expect: '1', why: 'Solo hay un 0.' },
+        { id: 'f', txt: 'Fuera de límite al final', group: 'Número', expect: '2', why: '11 y -5. El -1 no cuenta.', bad: { '3': 'El -1 no cuenta: es el centinela. Fuera de límite solo están 11 y -5.' } }
+      ]
+    }
+  ],
+  final: {
+    h: 'La función completa', lang: 'java',
+    code: `public static void ejercicio3() {
+    Scanner sc = new Scanner(System.in);
+    // 0: pares, 1: impares, 2: ceros, 3: fuera de límite
+    int[] contador = new int[4];
+    System.out.println("Introduce una nota (-1 para terminar): ");
+    int nota = sc.nextInt();
+    while (nota != -1) {
+        if (nota < 0 || nota > 10) {
+            contador[3]++;
+        } else if (nota == 0) {
+            contador[2]++;
+        } else if (nota % 2 == 0) {
+            contador[0]++;
+        } else {
+            contador[1]++;
+        }
+        System.out.println("Introduce una nota (-1 para terminar): ");
+        nota = sc.nextInt();
+    }
+    System.out.println("Pares: " + contador[0]);
+    System.out.println("Impares: " + contador[1]);
+    System.out.println("Ceros: " + contador[2]);
+    System.out.println("Fuera de limite: " + contador[3]);
+}`,
+    salH: 'Lo que muestra al final con 4, 7, 0, 10, 11, -5, 3, 8 y -1',
+    sal: 'Pares: 3\nImpares: 2\nCeros: 1\nFuera de limite: 2',
+    repaso: ['Lectura adelantada: una lectura antes del while y otra al final de la vuelta.', 'El array de contadores se crea antes del bucle; contador[3]++ suma uno al de fuera.', 'Orden de los if: fuera de límite, cero y paridad.']
+  }
+},
+{
+  id: 'ejercicio4', grupo: 'u2', tag: 'Java · 3 puntos', top: 1,
+  t: 'ejercicio4: palabras, vocales, alternar y palíndromo', sub: 'Recorrer un texto con charAt',
+  enun: [
+    'Crea la función `void ejercicio4(String texto)` que recibe una frase y muestra cuántas palabras tiene, cuántas vocales, la frase alternando minúsculas y mayúsculas, y si es palíndromo o no.',
+    'Todo en la misma función. Sin tildes en ningún caso.'],
+  steps: [
+    {
+      t: 'Palabras y vocales', task: 'Completa el recorrido que cuenta palabras y vocales.', lang: 'java',
+      how: 'Pasar todo a minúsculas al principio simplifica el resto: las vocales se comparan solo en minúscula. Los String <b>no cambian</b>: <code>toLowerCase()</code> devuelve un texto nuevo y hay que guardarlo. <b>Palabras sin split:</b> una palabra empieza cuando aparece algo que no es espacio y no estabas dentro de una. Así cuentan bien los espacios dobles.',
+      hint: 'dentroPalabra empieza en false. Cuando encuentras una letra y no estabas dentro, es una palabra nueva.',
+      code: `public static void ejercicio4(String texto) {
+    ⟦low⟧
+    int palabras = 0;
+    int vocales = 0;
+    boolean dentroPalabra = false;
+    for (int i = 0; ⟦lim⟧; i++) {
+        char c = texto.charAt(i);
+        if (c != ' ') {
+            if (⟦nueva⟧) {
+                palabras++;
+                ⟦dentro⟧
+            }
+        } else {
+            dentroPalabra = false;
+        }
+        if (⟦voc⟧) {
+            vocales++;
+        }
+    }
+    System.out.println("Palabras: " + palabras);
+    System.out.println("Vocales: " + vocales);
+}`,
+      holes: {
+        low: { ok: ['texto = texto.toLowerCase();'], que: 'la primera línea', why: 'Se guarda el texto en minúsculas para comparar solo con a, e, i, o, u.', bad: { 'texto.toLowerCase();': 'Los String no cambian: texto.toLowerCase() crea otro texto y, si no lo guardas, se pierde. Hay que asignarlo: texto = texto.toLowerCase();' } },
+        lim: { ok: ['i < texto.length()'], que: 'el límite del for', why: 'Las posiciones van de 0 a length() - 1.', bad: { 'i <= texto.length()': 'La última posición es length() - 1: con <= el último charAt da StringIndexOutOfBoundsException.' } },
+        nueva: { ok: ['!dentroPalabra'], que: 'la condición de palabra nueva', why: 'Hay palabra nueva cuando llega una letra y no estabas dentro de una.', bad: { 'dentroPalabra': 'Al revés: como dentroPalabra empieza en false, nunca contarías ninguna palabra. La nueva empieza cuando NO estabas dentro.' } },
+        dentro: { ok: ['dentroPalabra = true;'], que: 'lo que se hace tras contar la palabra', why: 'Marcas que estás dentro para no contar las demás letras de la misma palabra.', bad: { 'dentroPalabra = false;': 'Si no marcas que estás dentro, cada letra contaría como una palabra nueva.' } },
+        voc: { ok: ["c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u'"], que: 'la condición de vocal', why: 'El carácter es una de las cinco vocales: basta con que coincida con una.',
+          bad: { "c == 'a' && c == 'e' && c == 'i' && c == 'o' && c == 'u'": 'Un carácter no puede ser a la vez a y e: con && no se cumple nunca. Va ||.', 'c == "a" || c == "e" || c == "i" || c == "o" || c == "u"': '"a" es un String y c es un char: no se pueden comparar con == y no compila. Los char van entre comillas simples.' } }
+      },
+      extra: [['texto.toLowerCase();', 'No guarda el resultado.'], ['i <= texto.length()', 'Se sale del texto en la última vuelta.'], ['dentroPalabra', 'Es la condición al revés.'], ['dentroPalabra = false;', 'No marca que estás dentro de la palabra.'], ["c == 'a' && c == 'e' && c == 'i' && c == 'o' && c == 'u'", 'Con && no se cumple nunca.'], ['c == "a" || c == "e" || c == "i" || c == "o" || c == "u"', 'Compara un char con textos: no compila.']]
+    },
+    {
+      t: 'Alternar mayúsculas', task: 'Imprime la frase alternando minúscula y mayúscula, letra a letra.', lang: 'java',
+      how: 'Se imprime carácter a carácter con <code>print</code>. Un boolean <code>mayuscula</code> dice si toca mayúscula. Solo cambia con las <b>letras</b>: los espacios se imprimen tal cual y no gastan turno. Los char no tienen métodos: se usa <code>Character.toUpperCase(c)</code>.',
+      hint: 'Toca mayúscula si el interruptor está encendido y además el carácter no es un espacio.',
+      code: `    boolean mayuscula = false;
+    for (int i = 0; i < texto.length(); i++) {
+        char c = texto.charAt(i);
+        if (⟦cond⟧) {
+            System.out.print(⟦up⟧);
+            mayuscula = false;
+        } else {
+            System.out.print(c);
+            if (c != ' ') {
+                ⟦on⟧
+            }
+        }
+    }
+    System.out.println();`,
+      holes: {
+        cond: { ok: ["mayuscula && c != ' '"], que: 'la condición de imprimir en mayúscula', why: 'Toca mayúscula y es una letra.', bad: { 'mayuscula': 'Casi: si un espacio cae cuando toca mayúscula, gastaría el turno y la alternancia se correría. Hay que mirar también que no sea un espacio.' } },
+        up: { ok: ['Character.toUpperCase(c)'], que: 'lo que se imprime en mayúscula', why: 'Character.toUpperCase devuelve la letra en mayúscula.', bad: { 'c.toUpperCase()': 'c es un char y los char no tienen métodos: no compila. Se usa Character.toUpperCase(c).', 'Character.toLowerCase(c)': 'El texto ya está en minúsculas: aquí toca la mayúscula.' } },
+        on: { ok: ['mayuscula = true;', 'mayuscula = !mayuscula;'], que: 'lo que se hace tras una letra en minúscula', why: 'Después de una minúscula, la siguiente letra va en mayúscula.' }
+      },
+      extra: [['mayuscula', 'No tiene en cuenta los espacios.'], ['c.toUpperCase()', 'Un char no tiene métodos.'], ['Character.toLowerCase(c)', 'Pone minúscula, no mayúscula.'], ['mayuscula = !mayuscula;', 'Aquí mayuscula siempre vale false, así que es lo mismo que ponerla a true.']]
+    },
+    {
+      t: 'Palíndromo', task: 'Comprueba si la frase se lee igual al revés, sin contar los espacios.', lang: 'java',
+      how: 'Primero se quitan los espacios: «Anita lava la tina» tiene que salir palíndromo. Después, dos índices: <code>izq</code> empieza en la primera letra y <code>der</code> en la última; se comparan y se acercan hasta cruzarse. En cuanto una pareja no coincide, ya no es palíndromo. Los char se comparan con <code>==</code> o <code>!=</code>.',
+      hint: 'La última letra está en la posición length() - 1.',
+      code: `    String letras = texto.replace(" ", "");
+    boolean palindromo = true;
+    int izq = 0;
+    int der = ⟦ini⟧;
+    while (⟦cond⟧) {
+        if (⟦dist⟧) {
+            palindromo = false;
+        }
+        izq++;
+        ⟦mov⟧
+    }
+    if (palindromo) {
+        System.out.println("Es palindromo");
+    } else {
+        System.out.println("No es palindromo");
+    }`,
+      holes: {
+        ini: { ok: ['letras.length() - 1'], que: 'la posición inicial de der', why: 'der empieza en la última letra.', bad: { 'letras.length()': 'La última letra está en length() - 1: con length() el primer charAt(der) se sale del texto.' } },
+        cond: { ok: ['izq < der && palindromo', 'izq < der'], que: 'la condición del while', why: 'Se compara mientras los índices no se crucen; con && palindromo además se para en cuanto falla una pareja.' },
+        dist: { ok: ['letras.charAt(izq) != letras.charAt(der)'], que: 'la condición de «no es palíndromo»', why: 'Si la letra de la izquierda y la de la derecha no coinciden, no es palíndromo.',
+          bad: { 'letras.charAt(izq) == letras.charAt(der)': 'Así marcarías «no es palíndromo» justo cuando las letras coinciden: al revés.', '!letras.charAt(izq).equals(letras.charAt(der))': 'equals es de los objetos, como String. Los char no tienen métodos: se comparan con != y esto no compila.' } },
+        mov: { ok: ['der--;'], que: 'el movimiento de der', why: 'der va desde el final hacia la izquierda.', bad: { 'der++;': 'der empieza al final: si sube, se sale del texto.' } }
+      },
+      extra: [['letras.length()', 'Se sale del texto.'], ['izq < der', 'También vale: compara hasta cruzarse aunque ya haya fallado una pareja.'], ['letras.charAt(izq) == letras.charAt(der)', 'Es la condición al revés.'], ['!letras.charAt(izq).equals(letras.charAt(der))', 'Los char no tienen equals.'], ['der++;', 'der tiene que bajar.']]
+    },
+    {
+      t: 'Traza', kind: 'slots', task: 'Llamas a ejercicio4("Anita lava la tina"). Elige lo que sale.',
+      how: 'Haz la traza con la frase ya en minúsculas: «anita lava la tina».',
+      hint: 'Vocales: a, i, a, a, a, a, i, a.',
+      tokens: [['Frase', ['aNiTa LaVa La TiNa', 'aNiTa lAvA lA tInA', 'AnItA lAvA lA tInA']], ['Valor', ['3', '4', '7', '8', 'Es palindromo', 'No es palindromo']]],
+      slots: [
+        { id: 'p', txt: 'Palabras', group: 'Valor', expect: '4', why: 'anita, lava, la, tina.' },
+        { id: 'v', txt: 'Vocales', group: 'Valor', expect: '8', why: 'a-i-a, a-a, a, i-a: 8.', bad: { '7': 'Cuenta otra vez: anita (3), lava (2), la (1), tina (2) = 8.' } },
+        { id: 'a', txt: 'La frase alternando', group: 'Frase', expect: 'aNiTa LaVa La TiNa', why: 'El interruptor solo cambia con las letras: tras cada espacio sigue la alternancia donde iba.', bad: { 'aNiTa lAvA lA tInA': 'Eso sale si la alternancia empieza de nuevo en cada palabra. Este código la sigue de una palabra a la siguiente: el interruptor solo cambia con las letras y el espacio no gasta turno.', 'AnItA lAvA lA tInA': 'mayuscula empieza en false: la primera letra va en minúscula.' } },
+        { id: 'z', txt: '¿Palíndromo?', group: 'Valor', expect: 'Es palindromo', why: 'Sin espacios queda «anitalavalatina», que se lee igual al revés.', bad: { 'No es palindromo': 'Quitados los espacios, «anitalavalatina» se lee igual en los dos sentidos.' } }
+      ]
+    }
+  ],
+  final: {
+    h: 'La función completa', lang: 'java',
+    code: `public static void ejercicio4(String texto) {
+    texto = texto.toLowerCase();
+    int palabras = 0;
+    int vocales = 0;
+    boolean dentroPalabra = false;
+    for (int i = 0; i < texto.length(); i++) {
+        char c = texto.charAt(i);
+        if (c != ' ') {
+            if (!dentroPalabra) {
+                palabras++;
+                dentroPalabra = true;
+            }
+        } else {
+            dentroPalabra = false;
+        }
+        if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') {
+            vocales++;
+        }
+    }
+    System.out.println("Palabras: " + palabras);
+    System.out.println("Vocales: " + vocales);
+
+    System.out.print("Alternando: ");
+    boolean mayuscula = false;
+    for (int i = 0; i < texto.length(); i++) {
+        char c = texto.charAt(i);
+        if (mayuscula && c != ' ') {
+            System.out.print(Character.toUpperCase(c));
+            mayuscula = false;
+        } else {
+            System.out.print(c);
+            if (c != ' ') {
+                mayuscula = true;
+            }
+        }
+    }
+    System.out.println();
+
+    String letras = texto.replace(" ", "");
+    boolean palindromo = true;
+    int izq = 0;
+    int der = letras.length() - 1;
+    while (izq < der && palindromo) {
+        if (letras.charAt(izq) != letras.charAt(der)) {
+            palindromo = false;
+        }
+        izq++;
+        der--;
+    }
+    if (palindromo) {
+        System.out.println("Es palindromo");
+    } else {
+        System.out.println("No es palindromo");
+    }
+}`,
+    salH: 'ejercicio4("Anita lava la tina")',
+    sal: 'Palabras: 4\nVocales: 8\nAlternando: aNiTa LaVa La TiNa\nEs palindromo',
+    repaso: ['texto = texto.toLowerCase(): sin guardar el resultado no cambia nada.', 'Los char se comparan con == y !=, van entre comillas simples y se pasan a mayúscula con Character.toUpperCase(c).', 'Palíndromo: quita los espacios y compara desde los dos extremos hacia el centro.']
+  }
+},
+{
+  id: 'quehace', grupo: 'u2', tag: 'Leer código · 2 puntos', top: 1,
+  t: 'Qué hace este programa y qué error tiene', sub: 'Un switch que clasifica letras',
+  enun: ['Explica qué hace la función y qué error contiene. Después, arréglala.'],
+  dado: ['El código del examen:', 'java', `public static void ejercicio5() {
+    Scanner sc = new Scanner(System.in);
+    for (int i = 0; i < 3; i++) {
+        char letra = sc.next().charAt(0);
+        switch (letra) {
+            case 'a':
+            case 'e':
+            case 'i':
+            case 'o':
+            case 'u':
+                System.out.println("Es vocal");
+                break;
+            default:
+                System.out.println("Es consonante");
+        }
+    }
+}`],
+  steps: [
+    {
+      t: 'Qué hace', kind: 'slots', task: 'Haz la traza con varias entradas.',
+      how: 'Los <code>case</code> de las vocales están vacíos a propósito: comparten el mismo bloque. Todo lo que no sea una vocal minúscula cae en el <code>default</code>.',
+      hint: "'A' y 'a' son caracteres distintos.",
+      tokens: [['Vueltas', ['2', '3', '4']], ['Mensaje', ['Es vocal', 'Es consonante', 'No muestra nada']]],
+      slots: [
+        { id: 'n', txt: '¿Cuántas letras pide?', group: 'Vueltas', expect: '3', why: 'i vale 0, 1 y 2: tres vueltas.', bad: { '4': 'i empieza en 0 y sigue mientras i < 3: vale 0, 1 y 2. Son 3 vueltas.', '2': 'Con i = 0, 1 y 2 son 3 vueltas.' } },
+        { id: 'e', txt: 'Si escribes e', group: 'Mensaje', expect: 'Es vocal', why: "'e' entra por su case y sigue hasta el break." },
+        { id: 'm', txt: 'Si escribes m', group: 'Mensaje', expect: 'Es consonante', why: 'No es ninguna vocal: va al default.' },
+        { id: 'A', txt: 'Si escribes A', group: 'Mensaje', expect: 'Es consonante', why: "La A mayúscula no coincide con ningún case: 'A' y 'a' son caracteres distintos. Es uno de los fallos.", bad: { 'Es vocal': "Los case solo tienen vocales minúsculas. 'A' no coincide con 'a' y va al default." } },
+        { id: '7', txt: 'Si escribes 7', group: 'Mensaje', expect: 'Es consonante', why: 'El default se lleva todo lo que no es vocal minúscula, también números y símbolos. Es el error de lógica.', bad: { 'No muestra nada': 'El default se ejecuta con cualquier carácter que no sea vocal minúscula: el 7 sale «Es consonante».' } }
+      ]
+    },
+    {
+      t: 'Dónde está el fallo', task: 'Separa los errores de verdad de los que no lo son.',
+      how: 'En una pregunta de «qué hace y qué error tiene» puntúa explicar <b>por qué</b> falla con un ejemplo concreto («si introduces 7 dice que es consonante») y cómo se arregla. Este código compila: los fallos son de lógica y de uso.',
+      hint: 'Mira la traza del paso anterior: ¿qué entradas daban un mensaje falso?',
+      layout: 'dos',
+      items: [
+        ['Un número o un símbolo sale «Es consonante»', 'Error de lógica: el default da por consonante cualquier cosa que no sea vocal minúscula.'],
+        ['Una vocal en mayúscula sale «Es consonante»', 'Error de lógica: los case solo tienen vocales minúsculas.'],
+        ['No avisa antes de leer: el usuario no sabe qué escribir', 'Error de uso: el programa se queda esperando sin decir nada.'],
+        ['Falta un break después del default', 'No es un error: el default es el último caso y no necesita break.'],
+        ['El for da 4 vueltas', 'Falso: con i = 0 e i < 3 da 3 vueltas.'],
+        ['Los case vacíos hacen que «a» salga dos veces', 'No: los case sin código se juntan a propósito y comparten el mismo bloque, que acaba en break.']
+      ],
+      zones: [
+        { id: 'si', label: 'Es un error', cls: 'no', expect: ['Un número o un símbolo sale «Es consonante»', 'Una vocal en mayúscula sale «Es consonante»', 'No avisa antes de leer: el usuario no sabe qué escribir'] },
+        { id: 'no', label: 'No es un error', cls: 'si', expect: ['Falta un break después del default', 'El for da 4 vueltas', 'Los case vacíos hacen que «a» salga dos veces'] }
+      ]
+    },
+    {
+      t: 'El arreglo', task: 'Arregla la función.', lang: 'java',
+      how: 'Dos cambios: pasar la letra a <b>minúscula antes</b> del switch (y guardarla: <code>letra = …</code>), y en el <code>default</code> distinguir con <code>Character.isLetter</code> si es una consonante o no es una letra. De paso, se muestra un mensaje antes de leer.',
+      hint: 'Character.toLowerCase(letra) devuelve la minúscula, pero no cambia letra si no la asignas.',
+      code: `for (int i = 0; i < 3; i++) {
+    System.out.println("Introduce una letra:");
+    char letra = sc.next().charAt(0);
+    ⟦low⟧
+    switch (letra) {
+        case 'a':
+        case 'e':
+        case 'i':
+        case 'o':
+        case 'u':
+            System.out.println("Es vocal");
+            break;
+        default:
+            if (⟦esLetra⟧) {
+                System.out.println("Es consonante");
+            } else {
+                System.out.println("No es una letra");
+            }
+    }
+}`,
+      holes: {
+        low: { ok: ['letra = Character.toLowerCase(letra);'], que: 'la línea antes del switch', why: 'Así la A entra por el case de la a.', bad: { 'Character.toLowerCase(letra);': 'Calcula la minúscula pero no la guarda: letra sigue igual. Hay que asignarla.', 'letra = letra.toLowerCase();': 'letra es un char y los char no tienen métodos: no compila.' } },
+        esLetra: { ok: ['Character.isLetter(letra)'], que: 'la condición del default', why: 'Si es una letra y no era vocal, es consonante; si no, no es una letra.', bad: { 'Character.isDigit(letra)': 'isDigit pregunta si es un número: los números saldrían «Es consonante» y las consonantes «No es una letra». Aquí se pregunta si es una letra.', "letra != ' '": 'Solo descartas el espacio (que next() ni siquiera lee): un 7 o un ? seguirían saliendo «Es consonante».' } }
+      },
+      extra: [['Character.toLowerCase(letra);', 'No guarda el resultado.'], ['letra = letra.toLowerCase();', 'Un char no tiene métodos.'], ['Character.isDigit(letra)', 'Pregunta si es un número, no si es una letra.'], ["letra != ' '", 'Solo descarta el espacio.']]
+    }
+  ],
+  final: {
+    h: 'La función arreglada', lang: 'java',
+    code: `public static void ejercicio5() {
+    Scanner sc = new Scanner(System.in);
+    for (int i = 0; i < 3; i++) {
+        System.out.println("Introduce una letra:");
+        char letra = sc.next().charAt(0);
+        letra = Character.toLowerCase(letra);
+        switch (letra) {
+            case 'a':
+            case 'e':
+            case 'i':
+            case 'o':
+            case 'u':
+                System.out.println("Es vocal");
+                break;
+            default:
+                if (Character.isLetter(letra)) {
+                    System.out.println("Es consonante");
+                } else {
+                    System.out.println("No es una letra");
+                }
+        }
+    }
+}`,
+    salH: 'Con A, m y 7 (sin los mensajes de pedir)',
+    sal: 'Es vocal\nEs consonante\nNo es una letra',
+    repaso: ['Qué hace: pide 3 palabras (con next()), se queda solo con la primera letra de cada una y dice si es vocal minúscula o, si no, «consonante».', 'Error de lógica: números, símbolos y vocales en mayúscula salen «Es consonante». Arreglo: toLowerCase antes del switch e isLetter en el default.', 'Error de uso: no muestra ningún mensaje antes de leer.']
+  }
+},
+/* =====================================================================
+   UT3 · MATRICES, ARRAYS Y TEXTO
+   ===================================================================== */
+{
+  id: 'matriz', grupo: 'u3', tag: 'Matrices · 2 puntos', top: 1,
+  t: 'pintarValores: matriz con la diagonal', sub: 'Rellenar una matriz de n por n y mostrarla',
+  enun: [
+    'Crea la función `pintarValores(int n)`. Con el número n, crea una matriz cuadrada de n por n y dibújala.',
+    'En la diagonal (fila igual a columna) pon `[*]`; en el resto de casillas pon `[fila,columna]`. Por ejemplo, con n = 3 la primera fila es `[*][0,1][0,2]`.'],
+  steps: [
+    {
+      t: 'Crear y rellenar', task: 'Crea la matriz y rellena cada casilla.', lang: 'java',
+      how: 'Una matriz de n por n se crea con <code>new String[n][n]</code>. Para recorrerla hacen falta <b>dos bucles anidados</b> (filas y columnas) que van de 0 a n - 1. En cada casilla se decide qué poner: si fila es igual a columna, la diagonal. Para meter el valor de las variables en el texto se <b>concatena</b> con <code>+</code>.',
+      hint: 'Las posiciones de una matriz de tamaño n van de 0 a n - 1.',
+      code: `public static void pintarValores(int n) {
+    String[][] matriz = ⟦crea⟧;
+    for (int fila = 0; ⟦lf⟧; fila++) {
+        for (int col = 0; ⟦lc⟧; col++) {
+            if (⟦diag⟧) {
+                matriz[fila][col] = "[*]";
+            } else {
+                matriz[fila][col] = ⟦txt⟧;
+            }
+        }
+    }
+    // mostrar la matriz (paso 2)
+}`,
+      holes: {
+        crea: { ok: ['new String[n][n]'], que: 'la creación de la matriz', why: 'n filas y n columnas de String.', bad: { 'new String[n]': 'Eso es un array de una dimensión: para una matriz hacen falta dos tamaños, [n][n].' } },
+        lf: { ok: ['fila < n'], que: 'el límite de las filas', why: 'Las filas van de 0 a n - 1.', bad: { 'fila <= n': 'Con <= n, matriz[n] se sale de la matriz: ArrayIndexOutOfBoundsException.' } },
+        lc: { ok: ['col < n'], que: 'el límite de las columnas', why: 'Las columnas también van de 0 a n - 1.', bad: { 'col <= n': 'Con <= n, matriz[fila][n] se sale: ArrayIndexOutOfBoundsException.' } },
+        diag: { ok: ['fila == col', 'col == fila'], que: 'la condición de la diagonal', why: 'La diagonal son las casillas en las que la fila es igual a la columna.',
+          bad: { 'fila = col': 'Con un solo = asignas en vez de comparar, y no compila dentro del if. Para comparar: ==.', 'fila + col == n - 1': 'Esa es la otra diagonal (de arriba a la derecha a abajo a la izquierda). Se pide fila igual a columna.' } },
+        txt: { ok: ['"[" + fila + "," + col + "]"'], que: 'el texto de las demás casillas', why: 'Se concatena el texto con los valores de fila y col.', bad: { '"[fila,col]"': 'Entre comillas, fila y col son letras: saldría «[fila,col]» en todas las casillas. Hay que concatenar las variables.' } }
+      },
+      extra: [['new String[n]', 'Es un array de una dimensión.'], ['fila <= n', 'Se sale de la matriz.'], ['col <= n', 'Se sale de la matriz.'], ['fila = col', 'Asigna en vez de comparar.'], ['fila + col == n - 1', 'Es la otra diagonal.'], ['"[fila,col]"', 'No mete los valores de las variables.'], ['col == fila', 'Es lo mismo que fila == col.']]
+    },
+    {
+      t: 'Mostrar la matriz', task: 'Recorre la matriz y muéstrala fila a fila.', lang: 'java',
+      how: 'Primero se rellena y después se imprime con otro doble bucle. Dentro de cada fila se usa <code>print</code> para que las casillas queden seguidas y, al acabar la fila, <code>println()</code>.',
+      hint: 'Una casilla es matriz[fila][col].',
+      code: `    for (int fila = 0; fila < n; fila++) {
+        for (int col = 0; col < n; col++) {
+            ⟦pr⟧
+        }
+        ⟦salto⟧
+    }`,
+      holes: {
+        pr: { ok: ['System.out.print(matriz[fila][col]);'], que: 'lo que se imprime en cada casilla', why: 'La casilla de la fila y la columna actuales, sin saltar de línea.',
+          bad: { 'System.out.println(matriz[fila][col]);': 'println salta de línea después de cada casilla: saldría todo en una columna.', 'System.out.print(matriz);': 'Imprimir la matriz de golpe saca algo como [[Ljava.lang.String;@1b6d3586, no su contenido: hay que ir casilla a casilla.', 'System.out.print(matriz[col][fila]);': 'Así recorres por columnas: en la primera fila saldría [*][1,0][2,0] en vez de [*][0,1][0,2].' } },
+        salto: { ok: ['System.out.println();'], que: 'el final de cada fila', why: 'Al acabar la fila se salta de línea.' }
+      },
+      extra: [['System.out.println(matriz[fila][col]);', 'Salta de línea en cada casilla.'], ['System.out.print(matriz);', 'No muestra el contenido.'], ['System.out.print(matriz[col][fila]);', 'Cambia filas por columnas.']]
+    },
+    {
+      t: 'Traza', kind: 'slots', task: 'Llamas a pintarValores(3). Elige cómo sale cada fila.',
+      how: 'Fila 0: columnas 0, 1 y 2. La casilla (0,0) es diagonal; las demás llevan su posición.',
+      hint: 'En la fila 1, la diagonal está en la columna 1.',
+      tokens: [['Fila', ['[*][0,1][0,2]', '[1,0][*][1,2]', '[2,0][2,1][*]', '[*][1,0][2,0]', '[1,0][1,1][1,2]']]],
+      slots: [
+        { id: 'a', txt: 'Fila 0', group: 'Fila', expect: '[*][0,1][0,2]', why: '(0,0) es diagonal; después (0,1) y (0,2).', bad: { '[*][1,0][2,0]': 'Eso sale si cambias fila por columna. En la fila 0 las posiciones son [0,1] y [0,2].' } },
+        { id: 'b', txt: 'Fila 1', group: 'Fila', expect: '[1,0][*][1,2]', why: '(1,1) es diagonal.', bad: { '[1,0][1,1][1,2]': 'La casilla (1,1) tiene fila igual a columna: es la diagonal y lleva [*].' } },
+        { id: 'c', txt: 'Fila 2', group: 'Fila', expect: '[2,0][2,1][*]', why: '(2,2) es diagonal.' }
+      ]
+    }
+  ],
+  final: {
+    h: 'La función completa', lang: 'java',
+    code: `public static void pintarValores(int n) {
+    String[][] matriz = new String[n][n];
+    for (int fila = 0; fila < n; fila++) {
+        for (int col = 0; col < n; col++) {
+            if (fila == col) {
+                matriz[fila][col] = "[*]";
+            } else {
+                matriz[fila][col] = "[" + fila + "," + col + "]";
+            }
+        }
+    }
+    for (int fila = 0; fila < n; fila++) {
+        for (int col = 0; col < n; col++) {
+            System.out.print(matriz[fila][col]);
+        }
+        System.out.println();
+    }
+}`,
+    salH: 'pintarValores(3)',
+    sal: '[*][0,1][0,2]\n[1,0][*][1,2]\n[2,0][2,1][*]',
+    repaso: ['Matriz de n por n: new String[n][n]; índices de 0 a n - 1.', 'Dos fases: rellenar con un doble bucle e imprimir con otro.', 'Diagonal: fila == col. Para meter variables en un texto, concatenar con +.']
+  }
+},
+{
+  id: 'burbuja', grupo: 'u3', tag: 'Arrays · 2 + 2 puntos', top: 1,
+  t: 'Array aleatorio, burbuja y moda', sub: 'Math.random, la burbuja con aux y hayCambio, la media y la moda',
+  enun: [
+    'Crea la función `ejercicio3()`. Crea un array de 10 enteros aleatorios entre 0 y 10 (ambos incluidos) con `Math.random()` y ordénalo de menor a mayor con el algoritmo de la burbuja.',
+    'Después di cuál es el mayor, cuál es el menor, cuánto es la media y cuál es la moda (el valor que más se repite).',
+    'En el mismo examen preguntaban para qué sirven la variable `aux` y el boolean `hayCambio` de la burbuja: también lo practicas aquí.'],
+  steps: [
+    {
+      t: 'Números aleatorios', task: 'Rellena el array con números del 0 al 10.', lang: 'java',
+      how: '<code>Math.random()</code> da un double entre 0 y 0,999…. Multiplicado por 11 da entre 0 y 10,999…, y al quitarle los decimales con <code>(int)</code> queda un entero del 0 al 10. Los <b>paréntesis</b> importan: el <code>(int)</code> tiene que afectar a toda la multiplicación.',
+      hint: 'Del 0 al 10 hay 11 valores posibles.',
+      code: `    int[] v = new int[10];
+    for (int i = 0; ⟦lim⟧; i++) {
+        v[i] = ⟦rnd⟧;
+    }`,
+      holes: {
+        lim: { ok: ['i < v.length'], que: 'el límite del for', why: 'Las posiciones van de 0 a v.length - 1.', bad: { 'i <= v.length': 'v[10] no existe (las posiciones van de 0 a 9): ArrayIndexOutOfBoundsException.' } },
+        rnd: { ok: ['(int) (Math.random() * 11)'], que: 'el número aleatorio', why: 'Entre 0 y 10,999…, sin decimales: del 0 al 10.',
+          bad: { '(int) Math.random() * 11': 'El (int) se aplica antes de multiplicar: convierte Math.random() (de 0 a 0,99…) en 0, y 0 * 11 es 0. Todos los números saldrían 0.', '(int) (Math.random() * 10)': 'Daría del 0 al 9: el 10 no saldría nunca.', 'Math.random() * 11': 'Es un double y v es de int: sin (int) no compila («possible lossy conversion»).' } }
+      },
+      extra: [['i <= v.length', 'Se sale del array.'], ['(int) Math.random() * 11', 'El (int) va antes de multiplicar: siempre da 0.'], ['(int) (Math.random() * 10)', 'Nunca sale el 10.'], ['Math.random() * 11', 'Un double no cabe en un int sin convertirlo.']]
+    },
+    {
+      t: 'La burbuja', task: 'Completa la burbuja y ordena las tres líneas del intercambio.', lang: 'java',
+      how: 'En cada pasada se comparan <b>parejas vecinas</b> y se intercambian si están al revés: el mayor de los que quedan acaba al final. Por eso el bucle de dentro puede llegar un poco menos en cada pasada (<code>- i</code>). Para intercambiar hace falta una variable <b>aux</b>: si copias <code>v[j + 1]</code> en <code>v[j]</code> sin guardarlo antes, lo pierdes.',
+      hint: 'Se intercambian cuando el de la izquierda es mayor que el de la derecha. aux guarda primero v[j].',
+      code: `    for (int i = 0; i < v.length - 1; i++) {
+        for (int j = 0; ⟦lj⟧; j++) {
+            if (⟦cmp⟧) {
+                ⟦s1⟧
+                ⟦s2⟧
+                ⟦s3⟧
+            }
+        }
+    }`,
+      holes: {
+        lj: { ok: ['j < v.length - 1 - i', 'j < v.length - 1'], que: 'el límite del bucle de dentro', why: 'Se compara v[j] con v[j + 1], así que j llega hasta la penúltima; y tras cada pasada el final ya está ordenado.', bad: { 'j < v.length': 'Con j = v.length - 1, v[j + 1] se sale del array: ArrayIndexOutOfBoundsException.' } },
+        cmp: { ok: ['v[j] > v[j + 1]'], que: 'la condición de intercambio', why: 'Si el de la izquierda es mayor, están al revés.', bad: { 'v[j] < v[j + 1]': 'Así ordenarías de mayor a menor. Se pide de menor a mayor.' } },
+        s1: { ok: ['int aux = v[j];'], que: 'la primera línea del intercambio', why: 'Primero se guarda v[j] para no perderlo.', bad: { 'v[j] = v[j + 1];': 'Si empiezas copiando v[j + 1] en v[j], pisas lo que había en v[j] antes de guardarlo. Primero se guarda en aux.', 'v[j + 1] = aux;': 'aux todavía no existe ni tiene nada: primero hay que guardar v[j] en aux.' } },
+        s2: { ok: ['v[j] = v[j + 1];'], que: 'la segunda línea del intercambio', why: 'Con v[j] ya a salvo en aux, se copia el de la derecha a la izquierda.' },
+        s3: { ok: ['v[j + 1] = aux;'], que: 'la tercera línea del intercambio', why: 'Por último, lo que había en v[j] (guardado en aux) pasa a la derecha.' }
+      },
+      extra: [['j < v.length', 'v[j + 1] se sale en la última vuelta.'], ['v[j] < v[j + 1]', 'Ordena al revés.'], ['j < v.length - 1', 'También ordena bien, pero hace comparaciones de más: tras cada pasada el mayor ya está al final.']]
+    },
+    {
+      t: 'Traza y hayCambio', kind: 'slots', task: 'Sigue la burbuja con v = {5, 2, 9, 1, 7} y contesta.',
+      how: '<b>hayCambio</b> se pone a false al empezar cada pasada y a true cada vez que hay un intercambio. Si al acabar una pasada sigue en false, no se ha movido nada: el array ya está ordenado y el <code>break</code> sale del bucle de fuera sin hacer las pasadas que quedan.',
+      hint: 'Primera pasada: 5 y 2 se cambian, 5 y 9 no, 9 y 1 sí, 9 y 7 sí.',
+      tokens: [['Array', ['2 5 1 7 9', '2 1 5 7 9', '1 2 5 7 9', '2 5 9 1 7']], ['Para qué', ['Guardar v[j] para no perderlo', 'Parar cuando una pasada no mueve nada', 'Contar cuántos intercambios hay', 'Guardar el mayor del array']]],
+      slots: [
+        { id: 'p1', txt: 'Después de la primera pasada (i = 0)', group: 'Array', expect: '2 5 1 7 9', why: 'El 9 ha ido hasta el final intercambiándose con el 1 y con el 7.', bad: { '2 5 9 1 7': 'Eso es después de la primera comparación. La pasada sigue hasta el final y el 9 acaba en la última posición.', '1 2 5 7 9': 'Ese es el resultado final; en una sola pasada solo el mayor llega a su sitio.' } },
+        { id: 'p2', txt: 'Después de la segunda pasada (i = 1)', group: 'Array', expect: '2 1 5 7 9', why: '2 y 5 no se cambian, 5 y 1 sí, 5 y 7 no.' },
+        { id: 'aux', txt: 'La variable aux sirve para…', group: 'Para qué', expect: 'Guardar v[j] para no perderlo', why: 'Sin aux, al hacer v[j] = v[j + 1] el valor de v[j] se pierde.' },
+        { id: 'hc', txt: 'hayCambio y el break sirven para…', group: 'Para qué', expect: 'Parar cuando una pasada no mueve nada', why: 'Si una pasada no intercambia nada, el array ya está ordenado y no hace falta seguir.', bad: { 'Contar cuántos intercambios hay': 'Es un boolean: solo dice si ha habido alguno, no cuántos.' } }
+      ]
+    },
+    {
+      t: 'Mayor, menor, media y moda', task: 'Con el array ya ordenado, completa los cálculos.', lang: 'java',
+      how: 'Ordenado de menor a mayor, el <b>menor</b> está en la posición 0 y el <b>mayor</b> en la última. En la <b>media</b>, si divides dos int la división es entera: hay que convertir uno a double antes. Para la <b>moda</b> se cuenta cuántas veces sale cada valor de 0 a 10 en un array de 11 contadores, usando el valor como posición (<code>veces[v[i]]++</code>), y luego se busca el contador más alto.',
+      hint: 'veces[3] guarda cuántas veces ha salido el 3.',
+      code: `    int suma = 0;
+    for (int i = 0; i < v.length; i++) {
+        suma += v[i];
+    }
+    int[] veces = new int[11];
+    for (int i = 0; i < v.length; i++) {
+        ⟦cnt⟧
+    }
+    int moda = 0;
+    for (int k = 0; k <= 10; k++) {
+        if (⟦mcmp⟧) {
+            moda = k;
+        }
+    }
+    System.out.println("Mayor: " + ⟦may⟧);
+    System.out.println("Menor: " + ⟦men⟧);
+    System.out.println("Media: " + ⟦med⟧);
+    System.out.println("Moda: " + moda);`,
+      holes: {
+        cnt: { ok: ['veces[v[i]]++;'], que: 'el recuento de cada valor', why: 'El valor de v[i] se usa como posición: si sale un 3, suma uno en veces[3].', bad: { 'veces[i]++;': 'Eso cuenta posiciones, no valores: sumaría uno a veces[0], veces[1]… veces[9], una vez cada uno.' } },
+        mcmp: { ok: ['veces[k] > veces[moda]', 'veces[k] >= veces[moda]'], que: 'la condición de la moda', why: 'Si el valor k sale más veces que la moda que llevas, pasa a ser la moda. Con > un empate se queda con el primero; con >=, con el último.', bad: { 'v[k] > v[moda]': 'Eso compara valores del array, no cuántas veces sale cada uno.' } },
+        may: { ok: ['v[v.length - 1]'], que: 'el mayor', why: 'Ordenado de menor a mayor, el mayor es el último.', bad: { 'v[v.length]': 'v[v.length] no existe: la última posición es v.length - 1.', 'v[0]': 'v[0] es el primero, que en un array ordenado de menor a mayor es el menor.' } },
+        men: { ok: ['v[0]'], que: 'el menor', why: 'El primero del array ordenado.' },
+        med: { ok: ['(double) suma / v.length'], que: 'la media', why: 'Se convierte suma a double antes de dividir, así la división no pierde los decimales.', bad: { 'suma / v.length': 'Entre dos int la división es entera: 48 / 10 da 4, no 4.8.', '(double) (suma / v.length)': 'El (double) llega tarde: primero se hace la división entera (48 / 10 = 4) y luego se convierte en 4.0.' } }
+      },
+      extra: [['veces[i]++;', 'Cuenta posiciones, no valores.'], ['v[k] > v[moda]', 'Compara valores, no repeticiones.'], ['v[v.length]', 'Se sale del array.'], ['suma / v.length', 'División entera.'], ['(double) (suma / v.length)', 'Convierte después de la división entera.'], ['veces[k] >= veces[moda]', 'También vale: si hay empate se queda con el último valor.']]
+    }
+  ],
+  final: {
+    h: 'La función completa', lang: 'java',
+    code: `public static void ejercicio3() {
+    int[] v = new int[10];
+    for (int i = 0; i < v.length; i++) {
+        v[i] = (int) (Math.random() * 11);
+    }
+    for (int i = 0; i < v.length - 1; i++) {
+        boolean hayCambio = false;
+        for (int j = 0; j < v.length - 1 - i; j++) {
+            if (v[j] > v[j + 1]) {
+                int aux = v[j];
+                v[j] = v[j + 1];
+                v[j + 1] = aux;
+                hayCambio = true;
+            }
+        }
+        if (!hayCambio) {
+            break;
+        }
+    }
+    System.out.print("Ordenado:");
+    for (int i = 0; i < v.length; i++) {
+        System.out.print(" " + v[i]);
+    }
+    System.out.println();
+    int suma = 0;
+    for (int i = 0; i < v.length; i++) {
+        suma += v[i];
+    }
+    int[] veces = new int[11];
+    for (int i = 0; i < v.length; i++) {
+        veces[v[i]]++;
+    }
+    int moda = 0;
+    for (int k = 0; k <= 10; k++) {
+        if (veces[k] > veces[moda]) {
+            moda = k;
+        }
+    }
+    System.out.println("Mayor: " + v[v.length - 1]);
+    System.out.println("Menor: " + v[0]);
+    System.out.println("Media: " + (double) suma / v.length);
+    System.out.println("Moda: " + moda);
+}`,
+    salH: 'Una ejecución (los números cambian cada vez)',
+    sal: 'Ordenado: 0 2 2 2 3 5 7 8 9 10\nMayor: 10\nMenor: 0\nMedia: 4.8\nModa: 2',
+    repaso: ['(int) (Math.random() * 11): del 0 al 10, con los paréntesis bien puestos.', 'Burbuja: comparar vecinos, intercambiar con aux y, con hayCambio, parar cuando una pasada no mueve nada.', 'Media con (double) antes de dividir; moda con un array de contadores veces[v[i]]++.']
+  }
+},
+{
+  id: 'cifrado', grupo: 'u3', tag: 'Texto · 3 puntos', top: 1,
+  t: 'Cifrado, repeticiones y mayúsculas en los extremos', sub: 'StringBuilder, charAt y Character',
+  enun: [
+    'Crea la función `ejercicio4(String texto, char letra)`. Cifra el texto cambiando a por 2, e por 3, i por 1, o por 0 y u por 4, muestra el texto cifrado, descífralo y muestra el resultado.',
+    'Muestra cuántas veces aparece `letra` en el texto (sin distinguir mayúsculas) y el texto con la primera y la última letra de cada palabra en mayúscula.',
+    'El texto no lleva tildes: hazlo como si no existieran.'],
+  steps: [
+    {
+      t: 'Cifrar', task: 'Completa la función que cifra el texto.', lang: 'java',
+      how: 'Se recorre el texto con <code>charAt</code> y se va montando el resultado en un <b>StringBuilder</b> con <code>append</code>. Cada vocal (en minúscula o en mayúscula) se cambia por su número; el resto de caracteres se copian tal cual. Al final se devuelve como String con <code>toString()</code>.',
+      hint: 'La a puede venir como a o como A: basta con que sea una de las dos.',
+      code: `static String cifrar(String texto) {
+    StringBuilder res = new StringBuilder();
+    for (int i = 0; i < texto.length(); i++) {
+        char c = texto.charAt(i);
+        if (⟦ca⟧) {
+            res.append('2');
+        } else if (c == 'e' || c == 'E') {
+            res.append('3');
+        } else if (c == 'i' || c == 'I') {
+            res.append('1');
+        } else if (c == 'o' || c == 'O') {
+            res.append('0');
+        } else if (c == 'u' || c == 'U') {
+            res.append('4');
+        } else {
+            ⟦resto⟧
+        }
+    }
+    return ⟦ret⟧;
+}`,
+      holes: {
+        ca: { ok: ["c == 'a' || c == 'A'"], que: 'la condición de la a', why: 'Vale la a minúscula o la mayúscula.', bad: { "c == 'a' && c == 'A'": 'Un carácter no puede ser a la vez a y A: no se cumpliría nunca.', 'c == "a" || c == "A"': '"a" es un String y c un char: no se pueden comparar con == y no compila.' } },
+        resto: { ok: ['res.append(c);'], que: 'lo que se hace con los demás caracteres', why: 'Lo que no es vocal se copia tal cual.', bad: { "res.append('c');": "Con comillas añadirías la letra c, no el carácter que toca: «Hola» saldría «c0c2»." } },
+        ret: { ok: ['res.toString()'], que: 'lo que se devuelve', why: 'La función devuelve un String: se convierte el StringBuilder.', bad: { 'res': 'res es un StringBuilder y la función devuelve un String: no compila.', 'texto': 'Devolverías el texto original, sin cifrar.' } }
+      },
+      extra: [["c == 'a' && c == 'A'", 'Con && no se cumple nunca.'], ['c == "a" || c == "A"', 'Compara un char con textos: no compila.'], ["res.append('c');", 'Añade siempre la letra c.'], ['res', 'Es un StringBuilder, no un String.'], ['texto', 'Es el texto sin cifrar.']]
+    },
+    {
+      t: 'Contar la letra', task: 'Cuenta la letra sin distinguir mayúsculas de minúsculas.', lang: 'java',
+      how: 'Se calculan la minúscula y la mayúscula de la letra con <code>Character</code> y se cuenta cada carácter que coincida con <b>cualquiera</b> de las dos.',
+      hint: 'Los char no tienen métodos: Character.toUpperCase(letra).',
+      code: `static int contar(String texto, char letra) {
+    int n = 0;
+    char minuscula = Character.toLowerCase(letra);
+    char mayuscula = ⟦may⟧;
+    for (int i = 0; i < texto.length(); i++) {
+        char c = texto.charAt(i);
+        if (⟦cond⟧) {
+            n++;
+        }
+    }
+    return n;
+}`,
+      holes: {
+        may: { ok: ['Character.toUpperCase(letra)'], que: 'la mayúscula de la letra', why: 'Character.toUpperCase devuelve la letra en mayúscula.', bad: { 'letra.toUpperCase()': 'letra es un char: los char no tienen métodos y no compila.' } },
+        cond: { ok: ['c == minuscula || c == mayuscula'], que: 'la condición para contar', why: 'Cuenta si coincide con la minúscula o con la mayúscula.', bad: { 'c == minuscula && c == mayuscula': 'Un carácter no puede ser a la vez minúscula y mayúscula: no contaría nada.', 'c == letra': 'Así solo cuentas la letra tal cual: si te pasan la a, las A no contarían.' } }
+      },
+      extra: [['letra.toUpperCase()', 'Un char no tiene métodos.'], ['c == minuscula && c == mayuscula', 'Con && no cuenta nunca.'], ['c == letra', 'Distingue mayúsculas.']]
+    },
+    {
+      t: 'Mayúsculas en los extremos', task: 'Pon en mayúscula la primera y la última letra de cada palabra.', lang: 'java',
+      how: 'Una letra es la <b>primera</b> de su palabra si está en la posición 0 o si antes hay un espacio; es la <b>última</b> si está al final del texto o si después hay un espacio. Ojo con el <b>orden</b> dentro del <code>||</code>: Java deja de mirar en cuanto algo se cumple, así que la comprobación de la posición va primero para que <code>charAt(i - 1)</code> nunca se pida con i = 0.',
+      hint: 'La última posición del texto es length() - 1.',
+      code: `static String mayusculas(String texto) {
+    StringBuilder res = new StringBuilder();
+    for (int i = 0; i < texto.length(); i++) {
+        char c = texto.charAt(i);
+        boolean primera = ⟦pri⟧;
+        boolean ultima = ⟦ult⟧;
+        if (primera || ultima) {
+            res.append(⟦up⟧);
+        } else {
+            res.append(c);
+        }
+    }
+    return res.toString();
+}`,
+      holes: {
+        pri: { ok: ["i == 0 || texto.charAt(i - 1) == ' '"], que: 'la condición de primera letra', why: 'Posición 0 o un espacio justo antes.', bad: { "texto.charAt(i - 1) == ' ' || i == 0": 'Con i = 0 se evalúa primero texto.charAt(-1), que da StringIndexOutOfBoundsException. Con || va primero i == 0: si se cumple, lo demás ya no se mira.' } },
+        ult: { ok: ["i == texto.length() - 1 || texto.charAt(i + 1) == ' '"], que: 'la condición de última letra', why: 'Última posición del texto o un espacio justo después.', bad: { "i == texto.length() || texto.charAt(i + 1) == ' '": 'i nunca vale length() dentro del for: en la última letra se evalúa charAt(i + 1) y se sale del texto.' } },
+        up: { ok: ['Character.toUpperCase(c)'], que: 'lo que se añade en los extremos', why: 'La letra en mayúscula.', bad: { 'c.toUpperCase()': 'c es un char y no tiene métodos: no compila.' } }
+      },
+      extra: [["texto.charAt(i - 1) == ' ' || i == 0", 'Pide charAt(-1) con la primera letra.'], ["i == texto.length() || texto.charAt(i + 1) == ' '", 'Se sale del texto en la última letra.'], ['c.toUpperCase()', 'Un char no tiene métodos.']]
+    },
+    {
+      t: 'Traza', kind: 'slots', task: 'Llamas a ejercicio4("Hola mundo", \'o\'). Elige lo que sale.',
+      how: 'Cifrar cambia las vocales por números y deja el resto igual. Descifrar hace el cambio contrario.',
+      hint: 'En «Hola mundo» hay dos o.',
+      tokens: [['Texto', ['H0l2 m4nd0', 'h0l2 m4nd0', 'Hola mundo', 'hola mundo', 'HolA MundO', 'HOLA MUNDO', 'HolA mundO']], ['Número', ['1', '2', '3']]],
+      slots: [
+        { id: 'c', txt: 'Cifrado', group: 'Texto', expect: 'H0l2 m4nd0', why: 'o → 0, a → 2, u → 4, o → 0. La H se queda igual.', bad: { 'h0l2 m4nd0': 'Cifrar no cambia las consonantes: la H mayúscula se queda como está.' } },
+        { id: 'd', txt: 'Descifrado', group: 'Texto', expect: 'Hola mundo', why: 'Cada número vuelve a su vocal: sale el texto de partida.' },
+        { id: 'n', txt: 'Veces que aparece la o', group: 'Número', expect: '2', why: 'hOla mundO.' },
+        { id: 'm', txt: 'Mayúsculas en los extremos', group: 'Texto', expect: 'HolA MundO', why: 'H y A son los extremos de «Hola»; M y O los de «mundo».', bad: { 'HolA mundO': 'La m es la primera letra de «mundo»: también va en mayúscula.' } }
+      ]
+    }
+  ],
+  final: {
+    h: 'La solución completa', lang: 'java',
+    code: `public static void ejercicio4(String texto, char letra) {
+    String cifrado = cifrar(texto);
+    System.out.println("Cifrado: " + cifrado);
+    System.out.println("Descifrado: " + descifrar(cifrado));
+    System.out.println("La letra " + letra + " aparece " + contar(texto, letra) + " veces");
+    System.out.println("Extremos en mayuscula: " + mayusculas(texto));
+}
+static String cifrar(String texto) {
+    StringBuilder res = new StringBuilder();
+    for (int i = 0; i < texto.length(); i++) {
+        char c = texto.charAt(i);
+        if (c == 'a' || c == 'A') {
+            res.append('2');
+        } else if (c == 'e' || c == 'E') {
+            res.append('3');
+        } else if (c == 'i' || c == 'I') {
+            res.append('1');
+        } else if (c == 'o' || c == 'O') {
+            res.append('0');
+        } else if (c == 'u' || c == 'U') {
+            res.append('4');
+        } else {
+            res.append(c);
+        }
+    }
+    return res.toString();
+}
+static String descifrar(String cifrado) {
+    StringBuilder res = new StringBuilder();
+    for (int i = 0; i < cifrado.length(); i++) {
+        char c = cifrado.charAt(i);
+        if (c == '2') {
+            res.append('a');
+        } else if (c == '3') {
+            res.append('e');
+        } else if (c == '1') {
+            res.append('i');
+        } else if (c == '0') {
+            res.append('o');
+        } else if (c == '4') {
+            res.append('u');
+        } else {
+            res.append(c);
+        }
+    }
+    return res.toString();
+}
+static int contar(String texto, char letra) {
+    int n = 0;
+    char minuscula = Character.toLowerCase(letra);
+    char mayuscula = Character.toUpperCase(letra);
+    for (int i = 0; i < texto.length(); i++) {
+        char c = texto.charAt(i);
+        if (c == minuscula || c == mayuscula) {
+            n++;
+        }
+    }
+    return n;
+}
+static String mayusculas(String texto) {
+    StringBuilder res = new StringBuilder();
+    for (int i = 0; i < texto.length(); i++) {
+        char c = texto.charAt(i);
+        boolean primera = i == 0 || texto.charAt(i - 1) == ' ';
+        boolean ultima = i == texto.length() - 1 || texto.charAt(i + 1) == ' ';
+        if (primera || ultima) {
+            res.append(Character.toUpperCase(c));
+        } else {
+            res.append(c);
+        }
+    }
+    return res.toString();
+}`,
+    salH: 'ejercicio4("Hola mundo", \'o\')',
+    sal: 'Cifrado: H0l2 m4nd0\nDescifrado: Hola mundo\nLa letra o aparece 2 veces\nExtremos en mayuscula: HolA MundO',
+    repaso: ['StringBuilder: append para ir añadiendo y toString() para devolver un String.', 'Los char se comparan con == y comillas simples; Character.toUpperCase y toLowerCase para cambiarlos.', 'En una condición con ||, primero la que protege la posición (i == 0) y después el charAt.']
+  }
+}
+  ]
+};
+</script>
+<script>
+/* =====================================================================
+   Motor común de los tutores paso a paso (TutorPRO y TutorLND).
+   Sale de TutorBD: mismas fichas, mismos huecos, mismo arrastrar y soltar
+   y la misma forma de corregir. Añade un tipo de paso nuevo, «code»: un
+   trozo de código con huecos que se rellenan con piezas. Si el paso es de
+   XPath o de XSLT, la respuesta se ejecuta de verdad (con el motor de
+   lnd_ut3) y vale cualquier versión que dé el mismo resultado.
+
+   Se monta con `node fuente-creadores/tutores/montar.js <asig>`, que junta
+   la cabecera de TutorBD, comun/extra.css, <asig>/datos.js, los scripts
+   extra de <asig>/montar.json (opcional) y este archivo.
+
+   FORMATO DE window.TUTOR (lo define <asig>/datos.js)
+   {
+     store: 'tutorpro.v1',            // clave de localStorage del progreso
+     temaKey: 'tutorpro.tema',        // clave del tema (light | dark)
+     eyebrow: 'Programación · …',     // etiqueta sobre el título de la portada
+     intro: 'texto de la portada',
+     grupos: [['id', 'Título del grupo', 'Descripción'], …],   // Tutor.html?grupo=id abre la portada en ese grupo
+     xml: { clave: { archivo: 'hospital.xml', xml: '…', xml2: '…' } },  // solo si hay pasos con run
+     ejercicios: [{
+       id, grupo, t: 'título', sub: 'subtítulo', tag: 'etiqueta', top: 1 (examen real, opcional),
+       enun: ['párrafo', …],          // admiten **negrita**, «mono» y `código`
+       dado: ['Te dan:', 'java', 'código'],   // opcional, se ve bajo el enunciado (dadoNum: 1 numera sus líneas)
+       xmlKey: 'clave', xmlOpen: 1,   // opcional: enseña el XML de T.xml
+       nota: 'texto',                 // opcional, al final del enunciado
+       steps: [paso, …],
+       final: { h: 'título', p: 'texto', lang, code,      // pantalla final
+                sal: 'salida por pantalla', salH: 'título de la salida',
+                xslt: 'clave' (ejecuta code como hoja con ese XML),
+                xpaths: [['pregunta', 'expresión'], …], xml: 'clave',
+                repaso: ['idea que llevarse', …] }
+     }]
+   }
+   Cada paso: { t: 'título corto', task: 'qué hay que hacer', how: 'HTML con la teoría', hint: 'pista' } y además:
+   - Clasificar (zones): items: [['ficha', 'por qué va donde va'], …],
+       zones: [{ id, label, desc, cls: 'si' | 'no', expect: ['ficha', …] }], layout: 'dos' | 'tres',
+       prose: false (fichas en letra de código), recap: ['…'] (opcional, lo que se enseña al acertar).
+   - Elegir (slots): tokens: [['Grupo', ['valor', …]], …],
+       slots: [{ id, txt: 'frase', group: 'Grupo', expect: 'valor' | ['valor', 'equivalente'],
+                 why: 'explicación', bad: { 'valor malo': 'por qué no' } }].
+   - Código con huecos (code): lang: 'java' | 'pseudo' | 'xml' | 'xpath' | 'text',
+       code: 'texto con huecos ⟦id⟧', antes: 'frase sobre el código' (opcional), prose: true (piezas en letra normal),
+       num: true (numera las líneas; también vale en final),
+       holes: { id: { ok: ['pieza buena', 'equivalente aceptada', …], que: 'qué es este hueco',
+                      why: 'por qué va esa pieza', bad: { 'pieza': 'por qué no vale aquí' },
+                      set: 'g' (huecos intercambiables: vale cualquier orden dentro del grupo) } },
+       extra: [['pieza falsa', 'por qué no vale'], …],
+       run: 'xpath' | 'xslt', xml: 'clave'  // se ejecuta: vale lo que dé el mismo resultado que la solución
+                                           // con xml y xml2 (necesita el motor de lnd_ut3 en montar.json).
+   ===================================================================== */
+(() => {
+'use strict';
+const T = window.TUTOR;
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/«([^»]+)»/g, '«<span class="mono">$1</span>»').replace(/`([^`]+)`/g, '<code class="mono">$1</code>');
+const lista = arr => arr.length <= 1 ? arr.join('') : arr.slice(0, -1).join(', ') + ' y ' + arr[arr.length - 1];
+const plano = s => String(s).split('**').join('');
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
+
+/* Barajado estable (mismo orden cada vez para el mismo paso) */
+function shuffle(arr, seed) {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+/* ---------- progreso guardado ---------- */
+const STORE = T.store;
+let DB = {};
+try { DB = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { DB = {}; }
+if (!DB || typeof DB !== 'object' || Array.isArray(DB)) DB = {};
+Object.keys(DB).forEach(k => { const v = DB[k]; if (!v || typeof v !== 'object' || !Array.isArray(v.solved) || !v.st || typeof v.st !== 'object') delete DB[k]; });
+function save() { try { localStorage.setItem(STORE, JSON.stringify(DB)); } catch (e) { /* sin almacenamiento: se sigue sin guardar */ } }
+
+/* ---------- preparación de los pasos ---------- */
+const HOLE = /⟦(\w+)⟧/g;
+const EXS = T.ejercicios;
+EXS.forEach(ex => ex.steps.forEach((s, k) => {
+  s.kind = s.kind || (s.code != null ? 'code' : s.slots ? 'slots' : 'zones');
+  if (s.kind === 'code') {
+    s.holeIds = [...s.code.matchAll(HOLE)].map(m => m[1]);
+    s.holeIds.forEach(h => { if (!s.holes[h]) throw new Error(ex.id + ' paso ' + (k + 1) + ': falta el hueco ' + h); });
+    const labels = s.holeIds.map(h => ({ label: s.holes[h].ok[0] }));
+    (s.extra || []).forEach(([label, why]) => labels.push({ label, why, extra: 1 }));
+    s.chips = shuffle(labels, ex.id + '|' + k).map((c, i) => ({ ...c, id: 'p' + i, cls: s.prose ? 'txt' : '' }));
+  } else if (s.kind === 'zones') {
+    s.chips = shuffle(s.items.map(([label, why]) => ({ label, why })), ex.id + '|' + k).map((c, i) => ({ ...c, id: 'c' + i, cls: s.prose === false ? '' : 'txt' }));
+  }
+}));
+function exState(id) {
+  /* Si cambian los pasos de un ejercicio, el progreso viejo ya no vale: se empieza de cero */
+  const ex = EXS.find(e => e.id === id), sig = ex ? ex.steps.map(s => s.t + ':' + (s.holeIds || []).join(',')).join('|') : '';
+  let E = DB[id];
+  if (!E || E.sig !== sig) E = DB[id] = { i: 0, st: {}, solved: [] };
+  E.sig = sig;
+  return E;
+}
+let cur = null;      // { ex, steps, i }
+function stState() {
+  const E = exState(cur.ex.id);
+  const s = E.st[cur.i] || (E.st[cur.i] = { place: {}, slots: {}, tries: 0 });
+  s.place = s.place || {}; s.slots = s.slots || {};
+  return s;
+}
+let res = null;      // resultado de la última comprobación (no se guarda)
+let selected = null; // ficha o etiqueta seleccionada con un toque
+
+/* ---------- XML de los ejercicios de LND (XPath y XSLT) ---------- */
+const DOCS = {};
+function doc(key, n) {
+  const k = key + '|' + n;
+  if (!DOCS[k]) DOCS[k] = new DOMParser().parseFromString(T.xml[key][n === 2 ? 'xml2' : 'xml'], 'application/xml');
+  return DOCS[k];
+}
+
+/* =====================================================================
+   PINTADO
+   ===================================================================== */
+function home(grupo) {
+  cur = null; res = null; selected = null;
+  $('#ex-name').textContent = '';
+  $('#app').innerHTML = `
+    <section class="hero">
+      <span class="eyebrow">${esc(T.eyebrow)}</span>
+      <h1>Aprende a hacer los ejercicios, paso a paso</h1>
+      <p>${esc(T.intro)}</p>
+    </section>
+    ${T.grupos.map(([g, t, d]) => `<section class="grupo" data-grupo="${esc(g)}"><h2>${esc(t)}</h2><p>${esc(d)}</p><div class="cards">${EXS.filter(e => e.grupo === g).map(cardHTML).join('')}</div></section>`).join('')}
+    <p class="ayuda-dnd" style="margin-top:36px">Tu progreso se guarda en este navegador. <button class="btn ghost" id="reset-all">Borrar todo el progreso</button></p>`;
+  document.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => openEx(c.dataset.id)));
+  const ra = $('#reset-all');
+  ra.addEventListener('click', () => {
+    if (ra.dataset.ok) { DB = {}; save(); home(); toast('Progreso borrado.'); }
+    else { ra.dataset.ok = 1; ra.textContent = 'Pulsa otra vez para confirmar'; }
+  });
+  window.scrollTo(0, 0);
+  if (grupo) irAGrupo(grupo);
+}
+/* ?grupo=<id> (lo pasa el menú de repaso): sube ese grupo arriba y lo marca un momento con una raya de cobre.
+   Con window.scrollTo y no scrollIntoView, para no mover la página que tenga el tutor dentro (embed=1). */
+function irAGrupo(id) {
+  const sec = [...document.querySelectorAll('.grupo[data-grupo]')].find(s => s.dataset.grupo === id);
+  if (!sec) return;
+  const quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Se mide cuando ya han cargado la página y las fuentes: antes, la portada aún cambia de alto y el grupo no quedaría arriba */
+  const cargada = document.readyState === 'complete' ? Promise.resolve() : new Promise(r => window.addEventListener('load', r, { once: true }));
+  cargada.then(() => document.fonts && document.fonts.ready).catch(() => {}).then(() => requestAnimationFrame(() => {
+    if (!sec.isConnected) return; // ya se ha abierto un ejercicio
+    const barra = $('.top') ? $('.top').offsetHeight : 0;
+    window.scrollTo({ top: Math.max(0, sec.getBoundingClientRect().top + window.scrollY - barra - 16), behavior: quieto ? 'auto' : 'smooth' });
+    sec.classList.add('marcado');
+    setTimeout(() => sec.classList.remove('marcado'), 2600);
+  }));
+}
+function cardHTML(e) {
+  const n = e.steps.length, d = exState(e.id).solved.length;
+  return `<button class="card ${d >= n ? 'hecho' : ''}" data-id="${e.id}">
+    <span class="tag">${esc(e.tag)}</span>${e.top ? '<span class="tag top">Examen real</span>' : ''}<h3>${esc(e.t)}</h3><span class="sub">${esc(e.sub)}</span>
+    <span class="prog"><span class="bar"><i style="width:${Math.round(100 * d / n)}%"></i></span>${d >= n ? 'Completado' : d + ' de ' + n + ' pasos'}</span></button>`;
+}
+
+function openEx(id) {
+  const ex = EXS.find(e => e.id === id);
+  const E = exState(id);
+  cur = { ex, steps: ex.steps, i: Math.min(E.i, ex.steps.length) };
+  res = null; selected = null;
+  $('#ex-name').textContent = ex.t;
+  $('#app').innerHTML = `<div class="ej"><aside class="enun" id="enun"></aside><section class="trabajo"><nav class="pasos" id="pasos" aria-label="Pasos"></nav><div id="paso"></div></section></div>`;
+  $('#enun').innerHTML = enunHTML(ex);
+  render();
+  window.scrollTo(0, 0);
+}
+
+function enunHTML(ex) {
+  let h = `<h2>Enunciado</h2>${ex.enun.map(p => `<p>${md(p)}</p>`).join('')}`;
+  if (ex.dado) h += `<p class="campos-h">${esc(ex.dado[0])}</p>${codeView(ex.dado[2], ex.dado[1], ex.dadoNum)}`;
+  if (ex.xmlKey) {
+    const x = T.xml[ex.xmlKey];
+    h += `<details class="xml-det" ${ex.xmlOpen ? 'open' : ''}><summary>${esc(x.archivo)}</summary>${codeView(x.xml, 'xml')}</details>`;
+  }
+  if (ex.nota) h += `<p class="nota-enun">${md(ex.nota)}</p>`;
+  return h;
+}
+
+function render() {
+  const { steps, i } = cur, E = exState(cur.ex.id);
+  $('#pasos').innerHTML = steps.map((s, j) => {
+    const done = E.solved.includes(j), can = j <= i || done || E.solved.includes(j - 1);
+    return `<button class="paso-btn ${done ? 'hecho' : ''} ${j === i ? 'actual' : ''}" data-j="${j}" ${can ? '' : 'disabled'}><span class="n">${done ? '✓' : j + 1}</span><span class="t">${esc(s.t)}</span></button>`;
+  }).join('') + `<button class="paso-btn ${i === steps.length ? 'actual' : ''}" data-j="${steps.length}" ${E.solved.length >= steps.length ? '' : 'disabled'}><span class="n">★</span><span class="t">Resultado</span></button>`;
+  document.querySelectorAll('.paso-btn').forEach(b => b.addEventListener('click', () => { cur.i = +b.dataset.j; E.i = cur.i; save(); res = null; selected = null; render(); }));
+  if (i >= steps.length) return renderFinal();
+  $('.ej').classList.remove('fin');
+  const s = steps[i], st = stState();
+  const solved = E.solved.includes(i);
+  let body = '';
+  if (s.kind === 'slots') body = `<div class="pool-wrap">${tokensHTML(s)}</div>` + slotsHTML(s, st);
+  else if (s.kind === 'code') body = `<div class="pool-wrap">${poolHTML(s, st)}</div>${s.antes ? `<p class="antes">${md(s.antes)}</p>` : ''}${codeHTML(s, st)}${runHTML(s, st)}`;
+  else body = `<div class="pool-wrap">${poolHTML(s, st)}</div>` + zonesHTML(s, st);
+  $('#paso').innerHTML = `<article class="paso">
+    <span class="eyebrow">Paso ${i + 1} de ${steps.length}</span>
+    <h2>${esc(s.t)}</h2>
+    <p class="tarea">${md(s.task)}</p>
+    <div class="como">${s.how}</div>
+    ${st.hint ? `<div class="pista"><b>Pista:</b> ${md(s.hint)}</div>` : ''}
+    <p class="ayuda-dnd">Arrastra con el ratón o el dedo. También puedes tocar una ficha y después tocar dónde va. Toca una ficha ya colocada para devolverla.</p>
+    ${body}
+    <div class="acciones">
+      <button class="btn pri" id="b-check">Comprobar</button>
+      ${st.hint ? '' : '<button class="btn" id="b-hint">Pista</button>'}
+      ${st.tries > 0 && !solved ? '<button class="btn ghost" id="b-sol">Ver solución</button>' : ''}
+      <span class="sp"></span>
+      <button class="btn ghost" id="b-reset">Empezar el paso de nuevo</button>
+      ${solved ? `<button class="btn pri" id="b-next">${i + 1 < steps.length ? 'Siguiente paso →' : 'Ver resultado →'}</button>` : ''}
+    </div>
+    <div id="fb">${fbHTML(s)}</div>
+  </article>`;
+  $('#b-check').onclick = () => check(true);
+  const bh = $('#b-hint'); if (bh) bh.onclick = () => { st.hint = 1; save(); render(); };
+  const bs = $('#b-sol'); if (bs) bs.onclick = () => showSolution();
+  $('#b-reset').onclick = () => { E.st[i] = { place: {}, slots: {}, tries: st.tries, hint: st.hint }; save(); res = null; selected = null; render(); };
+  const bn = $('#b-next'); if (bn) bn.onclick = () => { cur.i = i + 1; E.i = cur.i; save(); res = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+}
+
+function chipHTML(c, st, opts = {}) {
+  const bad = res && res.bad.has(c.id), good = res && res.ok && !opts.noGood;
+  return `<button type="button" class="chip ${c.cls || ''} ${bad ? 'mal' : ''} ${good ? 'bien' : ''} ${selected === 'c|' + c.id ? 'sel' : ''}" data-drag="c|${esc(c.id)}" data-chip="${esc(c.id)}"><span>${esc(c.label)}</span></button>`;
+}
+function tokHTML(group, v) {
+  const key = 't|' + group + '|' + v;
+  return `<button type="button" class="chip tok ${selected === key ? 'sel' : ''}" data-drag="${esc(key)}">${esc(v)}</button>`;
+}
+function tokensHTML(s) {
+  return `<div class="tokens">${s.tokens.map(([g, vals]) => `<div class="tok-grupo"><span class="pool-lbl">${esc(g)}</span>${vals.map(v => tokHTML(g, v)).join('')}</div>`).join('')}</div>`;
+}
+function poolHTML(s, st) {
+  const inPool = s.chips.filter(c => !st.place[c.id]);
+  const vacio = s.kind === 'code' ? 'Todas las piezas colocadas. Pulsa «Comprobar».' : 'Todas las fichas colocadas. Pulsa «Comprobar».';
+  return `<div class="pool-lbl">${s.kind === 'code' ? 'Piezas' : 'Fichas'}</div><div tabindex="0" role="button" aria-label="Devolver al montón" class="pool dz ${inPool.length ? '' : 'vacio'}" data-vacio="${esc(vacio)}" data-zone="pool">${inPool.map(c => chipHTML(c, st, { noGood: 1 })).join('')}</div>`;
+}
+function zonesHTML(s, st) {
+  return `<div class="zonas ${s.layout || ''}">${s.zones.map(z => {
+    const inside = s.chips.filter(c => st.place[c.id] === z.id);
+    return `<div tabindex="0" role="button" aria-label="Soltar en ${esc(z.label)}" class="zona dz ${z.cls || ''} ${res && res.badZones.has(z.id) ? 'mal-z' : ''}" data-zone="${esc(z.id)}">
+      <h4 class="${z.mono ? 'mono' : ''}">${esc(z.label)}</h4>${z.desc ? `<div class="desc">${esc(z.desc)}</div>` : ''}
+      <div class="dentro">${inside.map(c => chipHTML(c, st)).join('')}</div></div>`;
+  }).join('')}</div>`;
+}
+function slotHTML(id, st, group, ph, cls = '') {
+  const v = st.slots[id];
+  const bad = res && res.bad.has(id), good = res && res.ok;
+  return `<span tabindex="0" role="button" aria-label="Hueco" class="slot dz ${v ? 'lleno' : ''} ${bad ? 'mal' : ''} ${good ? 'bien' : ''} ${cls}" data-zone="${esc(id)}" data-group="${esc(group)}">${v ? `<button type="button" class="chip tok" data-clear="${esc(id)}" title="Quitar">${esc(v)}</button>` : esc(ph)}</span>`;
+}
+function slotsHTML(s, st) {
+  return `<div class="escenarios">${s.slots.map(sl => `<div class="esc"><span>${md(sl.txt)}</span>${slotHTML(sl.id, st, sl.group, 'Suelta aquí', 'ancho')}</div>`).join('')}</div>`;
+}
+
+/* ---------- código con huecos ---------- */
+const KW = {
+  java: /\b(?:public|private|static|void|int|long|double|boolean|char|String|if|else|for|while|do|switch|case|break|default|return|new|true|false|null|enum)\b/,
+  pseudo: /\b(?:PROGRAMA|ENTORNO|INICIO|FIN|MIENTRAS|HACER|HASTA|QUE|SI|NO|ENTONCES|MOSTRAR|LEER|PARA|DESDE|INCREMENTANDO|DECREMENTANDO|EN|MOD|Y|O|VERDADERO|FALSO|entero|real|cadena|logico)\b/
+};
+function hl(t, lang) {
+  if (!t) return '';
+  if (lang === 'xml') {
+    return t.split(/(<!--[\s\S]*?-->|"[^"\n]*"|'[^'\n]*'|<\/?[\w:.!?-]+|\/?>|\?>)/).map((p, k) => {
+      if (k % 2 === 0 || !p) return esc(p);
+      if (p.startsWith('<!--')) return `<span class="hl-com">${esc(p)}</span>`;
+      if (p[0] === '"' || p[0] === "'") return `<span class="hl-str">${esc(p)}</span>`;
+      return `<span class="hl-tag">${esc(p)}</span>`;
+    }).join('');
+  }
+  if (lang === 'java' || lang === 'pseudo') {
+    const re = new RegExp('(//.*$|"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|' + KW[lang].source + ')', 'g');
+    return t.split(re).filter(p => p !== undefined).map((p, k, a) => {
+      if (!p) return '';
+      if (p.startsWith('//')) return `<span class="hl-com">${esc(p)}</span>`;
+      if (p[0] === '"' || p[0] === "'") return `<span class="hl-str">${esc(p)}</span>`;
+      if (new RegExp('^' + KW[lang].source + '$').test(p)) return `<span class="hl-kw">${esc(p)}</span>`;
+      return esc(p);
+    }).join('');
+  }
+  return esc(t);
+}
+function codeLines(code, lang, hole) {
+  return code.split('\n').map(line => {
+    const ind = line.match(/^ */)[0].length;
+    const body = line.slice(ind).split(/(⟦\w+⟧)/).map(part => {
+      const m = part.match(/^⟦(\w+)⟧$/);
+      return m && hole ? hole(m[1]) : hl(part, lang);
+    }).join('');
+    return `<div class="ln" style="--ind:${ind}">${body || '&#8203;'}</div>`;
+  }).join('');
+}
+function codeView(code, lang, num) { return `<div class="codigo lang-${lang} ${num ? 'con-num' : ''}">${codeLines(code, lang)}</div>`; }
+function codeHTML(s, st) {
+  const hole = h => {
+    const c = s.chips.find(c => st.place[c.id] === 'h:' + h);
+    const bad = res && res.badZones.has('h:' + h), good = res && res.ok;
+    return `<span tabindex="0" role="button" aria-label="Hueco" class="slot hueco dz ${c ? 'lleno' : ''} ${bad ? 'mal' : ''} ${good ? 'bien' : ''}" data-zone="h:${h}">${c ? chipHTML(c, st, { noGood: 1 }) : '&nbsp;'}</span>`;
+  };
+  return `<div class="codigo lang-${s.lang} ${s.num ? 'con-num' : ''}">${codeLines(s.code, s.lang, hole)}</div>`;
+}
+/* Texto del código con lo que haya en cada hueco (o lo correcto, si sol) */
+function filled(s, st, sol) {
+  return s.code.replace(HOLE, (m, h) => {
+    if (sol) return s.holes[h].ok[0];
+    const c = s.chips.find(c => st.place[c.id] === 'h:' + h);
+    return c ? c.label : '';
+  });
+}
+const allFilled = (s, st) => s.holeIds.every(h => s.chips.some(c => st.place[c.id] === 'h:' + h));
+
+/* Ejecución de XPath y XSLT (motor de lnd_ut3) */
+function nodoTxt(n) {
+  if (n.nodeType === 2) return n.name + '="' + n.value + '"';
+  if (n.nodeType === 3 || n.nodeType === 4) return '«' + n.nodeValue.trim() + '»';
+  if (n.nodeType === 9) return 'el documento entero';
+  const at = [...n.attributes].map(a => ' ' + a.name + '="' + a.value + '"').join('');
+  const hijos = [...n.childNodes].some(x => x.nodeType === 1);
+  return hijos ? '<' + n.nodeName + at + '>…' : '<' + n.nodeName + at + '>' + n.textContent.trim() + '</' + n.nodeName + '>';
+}
+function xpRes(expr, key, n) { return probarXPath(expr, doc(key, n)); }
+function resTxt(r) {
+  if (r.error) return { err: r.error };
+  if (r.tipo === 'nodos') return { n: r.nodos.length, items: r.nodos.slice(0, 10).map(nodoTxt), mas: r.nodos.length > 10 ? r.nodos.length - 10 : 0 };
+  return { val: r.tipo === 'num' ? String(r.v).replace('.', ',') : r.tipo === 'bool' ? (r.v ? 'verdadero (true)' : 'falso (false)') : '«' + r.v + '»' };
+}
+function xsltRun(sheet, key, n) {
+  try { return { caja: transformar(doc(key, n), sheet) }; }
+  catch (e) { return { err: e instanceof ErrorHoja ? e.message : 'La hoja da un error: ' + e.message }; }
+}
+function runHTML(s, st) {
+  if (!s.run) return '';
+  if (!allFilled(s, st)) return `<div class="salida vacia"><span class="salida-h">${s.run === 'xpath' ? 'Resultado de tu expresión' : 'Lo que sale con tu hoja'}</span><p>Cuando rellenes todos los huecos, aquí verás lo que devuelve con ${esc(T.xml[s.xml].archivo)}.</p></div>`;
+  const txt = filled(s, st);
+  if (s.run === 'xpath') {
+    const r = resTxt(xpRes(txt, s.xml, 1));
+    return `<div class="salida"><span class="salida-h">Resultado de tu expresión con ${esc(T.xml[s.xml].archivo)}</span><div class="expr mono">${esc(txt)}</div>${r.err ? `<p class="salida-err">${esc(r.err)}</p>` : r.val != null ? `<p>Devuelve ${esc(r.val)}.</p>` : `<p>${r.n === 0 ? 'No devuelve ningún nodo.' : 'Devuelve ' + r.n + (r.n === 1 ? ' nodo:' : ' nodos:')}</p>${r.n ? `<ul class="nodos">${r.items.map(t => `<li class="mono">${esc(t)}</li>`).join('')}${r.mas ? `<li>… y ${r.mas} más</li>` : ''}</ul>` : ''}`}</div>`;
+  }
+  const r = xsltRun(txt, s.xml, 1);
+  return `<div class="salida"><span class="salida-h">Lo que sale con tu hoja (${esc(T.xml[s.xml].archivo)})</span>${r.err ? `<p class="salida-err">${esc(r.err)}</p>` : `<div class="html-out">${r.caja.innerHTML}</div>`}</div>`;
+}
+
+function fbHTML(s) {
+  if (!res) {
+    const E = exState(cur.ex.id);
+    if (E.solved.includes(cur.i)) return `<div class="fb ok"><h3>Paso superado</h3><p style="margin:0;color:var(--text-2)">Puedes repasarlo o seguir con el siguiente.</p></div>`;
+    return '';
+  }
+  if (res.sol) return `<div class="fb sol"><h3>Solución de este paso</h3><ul>${res.items.map(t => `<li>${md(t)}</li>`).join('')}</ul></div>`;
+  if (res.ok) return `<div class="fb ok"><h3>¡Correcto!</h3><ul>${res.items.map(t => `<li>${md(t)}</li>`).join('')}</ul></div>`;
+  return `<div class="fb mal"><h3>${res.items.length === 1 ? 'Hay una cosa que corregir' : 'Hay ' + res.items.length + ' cosas que corregir'}</h3><ul>${res.items.map(t => `<li>${md(t)}</li>`).join('')}</ul></div>`;
+}
+
+function renderFinal() {
+  const ex = cur.ex, f = ex.final;
+  const idx = EXS.indexOf(ex), next = EXS[idx + 1];
+  $('.ej').classList.add('fin');
+  let salida = '';
+  if (f.sal) salida = `<h3 class="fin-h">${esc(f.salH || 'Lo que muestra por pantalla')}</h3><pre class="consola">${esc(f.sal)}</pre>`;
+  if (f.xslt) { const r = xsltRun(f.code, f.xslt, 1); salida = `<h3 class="fin-h">Lo que sale con ${esc(T.xml[f.xslt].archivo)}</h3><div class="salida"><div class="html-out">${r.err ? esc(r.err) : r.caja.innerHTML}</div></div>`; }
+  if (f.xpaths) salida = `<h3 class="fin-h">Las expresiones del ejercicio</h3><div class="xp-res">${f.xpaths.map(([q, e]) => { const r = resTxt(xpRes(e, f.xml, 1)); return `<div><p>${md(q)}</p><div class="expr mono">${esc(e)}</div><p class="xp-r">${r.err ? esc(r.err) : r.val != null ? 'Devuelve ' + esc(r.val) : r.n === 0 ? 'Ningún nodo' : esc(r.items.join(' · ')) + (r.mas ? ' … y ' + r.mas + ' más' : '')}</p></div>`; }).join('')}</div>`;
+  $('#paso').innerHTML = `<article class="paso final">
+    <span class="eyebrow">Ejercicio completado</span>
+    <h2>Has resuelto <span class="grad">${esc(ex.t)}</span></h2>
+    ${f.code && !f.xpaths ? `<h3 class="fin-h">${esc(f.h)}</h3>${f.p ? `<p class="fin-p">${md(f.p)}</p>` : ''}${codeView(f.code, f.lang, f.num)}` : ''}
+    ${salida}
+    ${f.repaso ? `<h3 class="fin-h">Lo que tienes que llevarte</h3><ul class="fin-l">${f.repaso.map(t => `<li>${md(t)}</li>`).join('')}</ul>` : ''}
+    <div class="acciones" style="justify-content:center">
+      <button class="btn" id="f-home">Volver al inicio</button>
+      <button class="btn ghost" id="f-again">Repetir este ejercicio</button>
+      ${next ? `<button class="btn pri" id="f-next">Siguiente: ${esc(next.t)} →</button>` : ''}
+    </div></article>`;
+  $('#f-home').onclick = home;
+  $('#f-again').onclick = () => { delete DB[ex.id]; exState(ex.id); save(); openEx(ex.id); };
+  if (next) $('#f-next').onclick = () => openEx(next.id);
+}
+
+/* =====================================================================
+   COMPROBACIÓN
+   ===================================================================== */
+function evaluate(s, st) {
+  return s.kind === 'slots' ? checkSlots(s, st) : s.kind === 'code' ? checkCode(s, st) : checkZones(s, st);
+}
+function check(user) {
+  const s = cur.steps[cur.i], st = stState();
+  const r = evaluate(s, st);
+  res = r;
+  const E = exState(cur.ex.id);
+  if (r.ok) {
+    if (!E.solved.includes(cur.i)) E.solved.push(cur.i);
+    if (!r.items.length) r.items = ['Todo en su sitio.'];
+  } else if (user) st.tries++;
+  save(); render();
+  const fb = $('#fb'); if (fb && user) fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function checkZones(s, st) {
+  const items = [], bad = new Set(), badZones = new Set();
+  s.zones.forEach(z => {
+    const inside = s.chips.filter(c => st.place[c.id] === z.id);
+    const need = z.expect.slice();
+    inside.forEach(c => {
+      const k = need.indexOf(c.label);
+      if (k >= 0) need.splice(k, 1);
+      else { bad.add(c.id); badZones.add(z.id); items.push('**' + c.label + '** no va en «' + z.label + '». ' + (c.why || '')); }
+    });
+  });
+  const pool = s.chips.filter(c => !st.place[c.id]);
+  if (pool.length) items.push('Te quedan ' + pool.length + ' ficha' + (pool.length > 1 ? 's' : '') + ' sin colocar' + (pool.length <= 6 ? ': ' + pool.map(c => '«' + c.label + '»').join(', ') : '') + '.');
+  const ok = !items.length;
+  if (ok) items.push(...(s.recap || s.chips.filter(c => c.why).map(c => '**' + c.label + '**: ' + c.why)));
+  return { ok, items, bad, badZones };
+}
+
+function slotOk(sl, v) { return Array.isArray(sl.expect) ? sl.expect.includes(v) : v === sl.expect; }
+function checkSlots(s, st) {
+  const items = [], bad = new Set();
+  s.slots.forEach(sl => {
+    const v = st.slots[sl.id];
+    if (!v) { bad.add(sl.id); items.push('Falta poner una ficha en: «' + plano(sl.txt) + '»'); }
+    else if (!slotOk(sl, v)) { bad.add(sl.id); items.push((sl.bad && sl.bad[v]) || ('«' + plano(sl.txt) + '»: no es **' + v + '**. ' + (sl.why || ''))); }
+  });
+  const ok = !items.length;
+  if (ok) s.slots.forEach(sl => items.push('**' + st.slots[sl.id] + '**: ' + (sl.why || plano(sl.txt))));
+  return { ok, items, bad, badZones: new Set() };
+}
+
+/* Huecos de código. Si el paso se ejecuta (XPath o XSLT), lo que manda es el resultado. */
+function holeVerdicts(s, st) {
+  const out = {};
+  const sets = {};
+  s.holeIds.forEach(h => {
+    const c = s.chips.find(c => st.place[c.id] === 'h:' + h);
+    const H = s.holes[h];
+    if (!c) { out[h] = { empty: true }; return; }
+    if (H.set) { (sets[H.set] = sets[H.set] || []).push([h, c]); return; }
+    out[h] = { c, ok: H.ok.includes(c.label) };
+  });
+  /* Huecos intercambiables: vale cualquier orden de las piezas del grupo */
+  Object.values(sets).forEach(arr => {
+    const need = arr.map(([h]) => s.holes[h].ok[0]);
+    arr.forEach(([h, c]) => { const k = need.indexOf(c.label); if (k >= 0) { need.splice(k, 1); out[h] = { c, ok: true }; } else out[h] = { c, ok: false }; });
+  });
+  return out;
+}
+function holeMsg(s, h, c) {
+  const H = s.holes[h];
+  const where = s.holeIds.find(o => o !== h && (s.holes[o].ok.includes(c.label)));
+  let why = (H.bad && H.bad[c.label]) || '';
+  if (!why && where) why = 'Esta pieza es buena, pero va en ' + s.holes[where].que + '.';
+  /* Pieza falsa pensada para otro hueco: su explicación no sirve aquí */
+  const otro = !why && s.holeIds.find(o => o !== h && s.holes[o].bad && s.holes[o].bad[c.label]);
+  if (otro) why = 'Esta pieza no es para este hueco: aquí va ' + H.que + '.';
+  if (!why) why = c.why || 'No encaja en este hueco.';
+  return '**' + cap(H.que) + '**: «' + c.label + '» no vale. ' + why;
+}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function checkCode(s, st) {
+  const items = [], bad = new Set(), badZones = new Set();
+  const V = holeVerdicts(s, st);
+  const empty = s.holeIds.filter(h => V[h].empty);
+  let ok;
+  if (s.run && !empty.length) {
+    /* Se ejecuta con el XML de pantalla y con otro oculto: tiene que dar lo mismo que la solución con los dos */
+    const mine = filled(s, st), sol = filled(s, st, true);
+    let same = true, err = '';
+    for (const n of [1, 2]) {
+      if (s.run === 'xpath') {
+        const a = xpRes(mine, s.xml, n), b = xpRes(sol, s.xml, n);
+        if (a.error) { same = false; err = a.error; break; }
+        if (!mismoResultado(a, b)) { same = false; break; }
+      } else {
+        const a = xsltRun(mine, s.xml, n), b = xsltRun(sol, s.xml, n);
+        if (a.err) { same = false; err = a.err; break; }
+        if (canon(a.caja) !== canon(b.caja)) { same = false; break; }
+      }
+    }
+    ok = same;
+    if (!ok) {
+      if (err) items.push(s.run === 'xpath' ? 'Tu expresión no se puede ejecutar: ' + err : 'Tu hoja no se puede ejecutar: ' + err);
+      s.holeIds.forEach(h => { if (!V[h].ok) { badZones.add('h:' + h); bad.add(V[h].c.id); items.push(holeMsg(s, h, V[h].c)); } });
+      if (!err && items.length === 0) items.push(s.run === 'xpath' ? 'Tu expresión no devuelve lo que se pide. Compara el resultado de abajo con la pregunta.' : 'Tu hoja no saca lo mismo que la solución. Compara la tabla de abajo con lo que pide el enunciado.');
+    } else if (s.holeIds.some(h => !V[h].ok)) {
+      items.push('Tu versión no es igual que la de la solución, pero da el mismo resultado con los dos XML de prueba: vale.');
+    }
+  } else {
+    if (empty.length) { empty.forEach(h => badZones.add('h:' + h)); items.push(empty.length === 1 ? 'Te queda un hueco vacío: ' + s.holes[empty[0]].que + '.' : 'Te quedan ' + empty.length + ' huecos vacíos.'); }
+    s.holeIds.forEach(h => { if (!V[h].empty && !V[h].ok) { badZones.add('h:' + h); bad.add(V[h].c.id); items.push(holeMsg(s, h, V[h].c)); } });
+    ok = !items.length;
+  }
+  if (ok) items.push(...codeRecap(s));
+  return { ok, items, bad, badZones };
+}
+function codeRecap(s) {
+  if (s.recap) return s.recap;
+  const seen = new Set(), out = [];
+  s.holeIds.forEach(h => {
+    const H = s.holes[h], k = H.set || h;
+    if (!H.why || seen.has(k)) return;
+    seen.add(k);
+    out.push('**' + cap(H.que) + '** → «' + H.ok[0] + '». ' + H.why);
+  });
+  return out;
+}
+
+/* Solución: coloca todo bien y explica */
+function showSolution() {
+  const s = cur.steps[cur.i], st = stState();
+  st.place = {}; st.slots = {};
+  if (s.kind === 'slots') s.slots.forEach(sl => (st.slots[sl.id] = Array.isArray(sl.expect) ? sl.expect[0] : sl.expect));
+  else if (s.kind === 'code') {
+    const used = new Set();
+    s.holeIds.forEach(h => { const c = s.chips.find(c => c.label === s.holes[h].ok[0] && !used.has(c.id)); used.add(c.id); st.place[c.id] = 'h:' + h; });
+  } else {
+    const used = new Set();
+    s.zones.forEach(z => z.expect.forEach(l => { const c = s.chips.find(c => c.label === l && !used.has(c.id)); if (c) { used.add(c.id); st.place[c.id] = z.id; } }));
+  }
+  const r = evaluate(s, st);
+  const E = exState(cur.ex.id);
+  if (!E.solved.includes(cur.i)) E.solved.push(cur.i);
+  res = { ...r, sol: true, ok: true };
+  save(); render();
+  toast('Solución puesta. Léela con calma y sigue cuando quieras.');
+}
+
+/* =====================================================================
+   ARRASTRAR Y SOLTAR (puntero, táctil, clic y teclado), como en TutorBD
+   ===================================================================== */
+let drag = null, ghost = null, justDragged = false, hoverEl = null;
+
+document.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || !cur) return;
+  if (e.target.closest('[data-clear]')) return;
+  const d = e.target.closest('[data-drag]');
+  if (!d) return;
+  drag = { el: d, x: e.clientX, y: e.clientY, moved: false, payload: d.dataset.drag };
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.moved) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    drag.moved = true;
+    const o = drag.el.getBoundingClientRect();
+    drag.ox = drag.x - o.left; drag.oy = drag.y - o.top;
+    ghost = drag.el.cloneNode(true);
+    ghost.classList.add('fantasma'); ghost.classList.remove('sel');
+    ghost.style.width = o.width + 'px';
+    ghost.style.transform = `translate(${o.left}px, ${o.top}px)`;
+    document.body.append(ghost);
+    if (!drag.payload.startsWith('t|')) drag.el.classList.add('origen');
+    document.body.style.cursor = 'grabbing';
+  }
+  e.preventDefault();
+  drag.vy = e.clientY < 90 ? -14 : e.clientY > innerHeight - 70 ? 14 : 0;
+  if (drag.vy && !drag.auto) drag.auto = setInterval(() => { if (drag && drag.vy) scrollBy(0, drag.vy); }, 16);
+  ghost.style.transform = `translate(${e.clientX - drag.ox}px, ${e.clientY - drag.oy}px)`;
+  const t = targetAt(e.clientX, e.clientY);
+  const el = t ? t.zoneEl : null;
+  if (hoverEl !== el) { if (hoverEl) hoverEl.classList.remove('hover-dz'); hoverEl = el; if (el) el.classList.add('hover-dz'); }
+}, { passive: false });
+document.addEventListener('pointerup', e => {
+  if (!drag) return;
+  clearInterval(drag.auto);
+  if (drag.moved) {
+    const t = targetAt(e.clientX, e.clientY);
+    ghost.remove(); ghost = null; document.body.style.cursor = '';
+    if (hoverEl) hoverEl.classList.remove('hover-dz'); hoverEl = null;
+    drag.el.classList.remove('origen');
+    justDragged = true; setTimeout(() => (justDragged = false), 50);
+    const p = drag.payload; drag = null;
+    if (t) doDrop(p, t); else render();
+  } else drag = null;
+});
+document.addEventListener('pointercancel', () => { if (drag) clearInterval(drag.auto); if (ghost) ghost.remove(); ghost = null; if (drag) drag.el.classList.remove('origen'); drag = null; document.body.style.cursor = ''; if (hoverEl) hoverEl.classList.remove('hover-dz'); hoverEl = null; });
+
+function targetAt(x, y) {
+  const el = document.elementFromPoint(x, y);
+  if (!el) return null;
+  const chipEl = el.closest('[data-chip]');
+  const zoneEl = el.closest('[data-zone]');
+  if (!zoneEl) return null;
+  return { chipEl, zoneEl, chip: chipEl && chipEl.dataset.chip, zone: zoneEl.dataset.zone, group: zoneEl.dataset.group };
+}
+
+/* Teclado: las zonas y huecos se enfocan con Tab; Enter o Espacio sueltan ahí lo seleccionado */
+document.addEventListener('keydown', e => {
+  if (!cur || (e.key !== 'Enter' && e.key !== ' ')) return;
+  const z = e.target.closest && e.target.closest('[data-zone]');
+  if (!z || e.target !== z) return;
+  e.preventDefault();
+  if (selected) doDrop(selected, { zone: z.dataset.zone, group: z.dataset.group });
+  else toast('Primero elige una ficha (Tab hasta ella y Enter).');
+});
+
+document.addEventListener('click', e => {
+  if (!cur || justDragged) return;
+  const cl = e.target.closest('[data-clear]');
+  if (cl) {
+    if (selected && selected.startsWith('t|')) { const z = cl.closest('[data-zone]'); doDrop(selected, { zone: z.dataset.zone, group: z.dataset.group }); return; }
+    const st = stState(); delete st.slots[cl.dataset.clear]; changed(); return;
+  }
+  const d = e.target.closest('[data-drag]');
+  const chipEl = e.target.closest('[data-chip]');
+  const zoneEl = e.target.closest('[data-zone]');
+  if (d && d.dataset.drag.startsWith('t|')) { selected = selected === d.dataset.drag ? null : d.dataset.drag; render(); if (selected) toast('Ahora toca el hueco donde va.'); return; }
+  if (chipEl) {
+    const id = chipEl.dataset.chip, st = stState();
+    if (selected && selected !== 'c|' + id && zoneEl && zoneEl.dataset.zone !== 'pool') { doDrop(selected, { zone: zoneEl.dataset.zone }); return; }
+    if (st.place[id]) { delete st.place[id]; selected = null; changed(); return; }
+    selected = selected === 'c|' + id ? null : 'c|' + id; render();
+    if (selected) toast(cur.steps[cur.i].kind === 'code' ? 'Ahora toca el hueco donde va.' : 'Ahora toca el recuadro donde va.');
+    return;
+  }
+  if (zoneEl && selected) doDrop(selected, { zone: zoneEl.dataset.zone, group: zoneEl.dataset.group });
+});
+
+function doDrop(payload, t) {
+  const s = cur.steps[cur.i], st = stState();
+  selected = null;
+  if (payload.startsWith('c|')) {
+    const id = payload.slice(2), zone = t.zone;
+    if (!zone) return render();
+    if (zone === 'pool') { delete st.place[id]; return changed(); }
+    if (zone.startsWith('h:')) {
+      if (s.kind !== 'code') return render();
+      /* Un hueco guarda una sola pieza: la que hubiera vuelve al montón (o al hueco de donde venía la nueva) */
+      const prev = s.chips.find(c => st.place[c.id] === zone && c.id !== id);
+      const from = st.place[id];
+      if (prev) { if (from && from.startsWith('h:')) st.place[prev.id] = from; else delete st.place[prev.id]; }
+      st.place[id] = zone;
+      return changed();
+    }
+    if (!(s.zones || []).some(z => z.id === zone)) { toast('Esa ficha va dentro de un recuadro.'); return render(); }
+    st.place[id] = zone;
+    return changed();
+  }
+  /* t|grupo|valor: el valor puede llevar | (como «(telefono | email)»), así que se corta solo en las dos primeras */
+  const [, group, ...resto] = payload.split('|'), v = resto.join('|');
+  if (t.zone && t.group) {
+    if (t.group !== group) { toast('Ahí va una ficha de «' + t.group + '».'); return render(); }
+    st.slots[t.zone] = v;
+    return changed();
+  }
+  toast('Suelta la ficha en un hueco.');
+  render();
+}
+function changed() { res = null; save(); render(); }
+
+/* =====================================================================
+   ARRANQUE
+   ===================================================================== */
+/* Tema: ?tema=light|dark (lo pasa el menú de repaso) > elección guardada > claro */
+const IC_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const IC_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+let tema = (() => {
+  const q = new URLSearchParams(location.search).get('tema');
+  if (q === 'light' || q === 'dark') return q;
+  try { const s = localStorage.getItem(T.temaKey); if (s === 'light' || s === 'dark') return s; } catch (e) { /* sin almacenamiento */ }
+  return 'light';
+})();
+function aplicarTema() {
+  document.documentElement.dataset.tema = tema === 'light' ? 'claro' : 'oscuro';
+  const b = $('#tema-btn');
+  b.innerHTML = tema === 'light' ? IC_MOON : IC_SUN;
+  b.title = tema === 'light' ? 'Pasar a tema oscuro' : 'Pasar a tema claro';
+}
+$('#tema-btn').addEventListener('click', () => {
+  tema = tema === 'light' ? 'dark' : 'light';
+  try { localStorage.setItem(T.temaKey, tema); } catch (e) { /* sin almacenamiento */ }
+  aplicarTema();
+});
+aplicarTema();
+
+$('#home-btn').addEventListener('click', () => home());
+/* Para las pruebas automáticas: lo justo para recorrer los pasos sin tocar el estado por dentro */
+window.__tutor = { EXS, filled, xpRes, xsltRun, evaluate, holeVerdicts };
+/* ?grupo=<id>: si existe ese grupo, la portada se abre en él. Otros parámetros (v, embed…) no cambian nada. */
+const grupoURL = new URLSearchParams(location.search).get('grupo');
+home(T.grupos.some(([g]) => g === grupoURL) ? grupoURL : null);
+})();
+</script>
+</body>
+</html>
