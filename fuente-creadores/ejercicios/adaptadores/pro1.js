@@ -38,7 +38,7 @@
     if (!PX.activo) return;
     const cta = document.querySelector('[data-cta]');
     if (cta && !cta.querySelector('[data-px]')) {
-      if (esPr()) cta.innerHTML = B('data-px="lista"', 'Ejercicios', 'btn--ghost') + B('data-px="otro"', 'Otro ejercicio') + B('data-cmd="submit"', 'Comprobar', 'btn--primary');
+      if (esPr()) cta.innerHTML = B('data-px="lista"', 'Ejercicios', 'btn--ghost') + B('data-px="otro"', 'Otro ejercicio') + B('data-px="solucion"', 'Ver la solución') + B('data-cmd="submit"', 'Comprobar', 'btn--primary');
       else if (enRes) cta.innerHTML = B('data-px="lista"', 'Ejercicios', 'btn--ghost') + B('data-px="repetir"', 'Intentar otra vez') + B('data-px="otro"', 'Otro ejercicio', 'btn--primary');
     }
     if (enRes) { const eb = document.querySelector('.rep-head .eyebrow'); if (eb && /^Examen/.test(eb.textContent)) eb.textContent = eb.textContent.replace(/^Examen/, 'Práctica'); }
@@ -56,7 +56,8 @@
   addEventListener('pagehide', restaurar);
   PX.registrar({
     lista, abrir,
-    accion(a) { if (a === 'repetir') abrir(PX.id, ultimo); },
+    // «Ver la solución» sin haber respondido: corrige lo que haya, y la corrección enseña la solución
+    accion(a) { if (a === 'repetir') abrir(PX.id, ultimo); else if (a === 'solucion' && esPr()) comprobar(); },
     salir() { restaurar(); enRes = false; }
   });
   const raiz = document.getElementById('app');
