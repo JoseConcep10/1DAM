@@ -886,6 +886,8 @@ if (new URLSearchParams(location.search).get('modo') === 'fallos' && Object.keys
     ir(id) {
       PX.id = id; PX.activo = true;
       try { const u = new URL(location.href); u.searchParams.set('ejercicio', id); history.replaceState(history.state, '', u); } catch (e) { /* sin URL: no pasa nada */ }
+      // Dentro del menú, su enlace sigue al ejercicio que se ve (sin recargar el visor: replaceState no dispara hashchange)
+      if (enMenu()) try { const p = window.parent, h = p.location.hash, k = h.indexOf('/ejercicio/'); if (k >= 0) p.history.replaceState(p.history.state, '', h.slice(0, k) + '/ejercicio/' + encodeURIComponent(id)); } catch (e) { /* otro origen: no pasa nada */ }
       PX.ad.abrir(id);
     },
     arrancar() {

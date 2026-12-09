@@ -4649,6 +4649,8 @@ window.__CEX = { get D() { return D; }, go, startExam, submitExam, gradeQuestion
     ir(id) {
       PX.id = id; PX.activo = true;
       try { const u = new URL(location.href); u.searchParams.set('ejercicio', id); history.replaceState(history.state, '', u); } catch (e) { /* sin URL: no pasa nada */ }
+      // Dentro del menú, su enlace sigue al ejercicio que se ve (sin recargar el visor: replaceState no dispara hashchange)
+      if (enMenu()) try { const p = window.parent, h = p.location.hash, k = h.indexOf('/ejercicio/'); if (k >= 0) p.history.replaceState(p.history.state, '', h.slice(0, k) + '/ejercicio/' + encodeURIComponent(id)); } catch (e) { /* otro origen: no pasa nada */ }
       PX.ad.abrir(id);
     },
     arrancar() {
@@ -4734,7 +4736,7 @@ window.__CEX = { get D() { return D; }, go, startExam, submitExam, gradeQuestion
     if (!PX.activo) return;
     const cta = document.querySelector('[data-cta]');
     if (cta && !cta.querySelector('[data-px]')) {
-      if (esPr()) cta.innerHTML = B('data-px="lista"', 'Ejercicios', 'btn--ghost') + B('data-px="otro"', 'Otro ejercicio') + B('data-cmd="submit"', 'Comprobar', 'btn--primary');
+      if (esPr()) cta.innerHTML = B('data-px="lista"', 'Ejercicios', 'btn--ghost') + B('data-px="otro"', 'Otro ejercicio') + B('data-px="solucion"', 'Ver la solución') + B('data-cmd="submit"', 'Comprobar', 'btn--primary');
       else if (enRes) cta.innerHTML = B('data-px="lista"', 'Ejercicios', 'btn--ghost') + B('data-px="repetir"', 'Intentar otra vez') + B('data-px="otro"', 'Otro ejercicio', 'btn--primary');
     }
     if (enRes) { const eb = document.querySelector('.rep-head .eyebrow'); if (eb && /^Examen/.test(eb.textContent)) eb.textContent = eb.textContent.replace(/^Examen/, 'Práctica'); }
@@ -4752,7 +4754,8 @@ window.__CEX = { get D() { return D; }, go, startExam, submitExam, gradeQuestion
   addEventListener('pagehide', restaurar);
   PX.registrar({
     lista, abrir,
-    accion(a) { if (a === 'repetir') abrir(PX.id, ultimo); },
+    // «Ver la solución» sin haber respondido: corrige lo que haya, y la corrección enseña la solución
+    accion(a) { if (a === 'repetir') abrir(PX.id, ultimo); else if (a === 'solucion' && esPr()) comprobar(); },
     salir() { restaurar(); enRes = false; }
   });
   const raiz = document.getElementById('app');
