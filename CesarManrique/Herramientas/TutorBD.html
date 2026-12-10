@@ -297,6 +297,23 @@ html:not([data-tema="claro"]) .erd .tbh { fill: #24432C; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--surface-3); border: 1px solid var(--border-strong); padding: 10px 16px; border-radius: var(--r-md); font-size: 13.5px; transition: opacity .2s, transform .25s var(--ease-out); z-index: 200; pointer-events: none; max-width: calc(100vw - 32px); }
 .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
 .ayuda-dnd { font-size: 12.5px; color: var(--text-3); margin: 0 0 8px; }
+/* Marcar en el enunciado (pasos 1 y 2 del E-R) */
+.enun .texto { padding: 0 8px 0 2px; }
+.enun .texto p { color: var(--text); }
+.enun .texto.marcando p { font-size: 15px; line-height: 2.1; }
+.enun .w[data-w] { cursor: pointer; border-radius: 4px; padding: 1px 0; }
+.enun .w[data-w]:hover { background: var(--surface-3); }
+.enun .w[data-w]:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.subr { text-decoration: underline; text-decoration-color: var(--c-azul); text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+html:not([data-tema="claro"]) .subr { text-decoration-color: #4D86FF; }
+.redondel { border: 2px solid var(--c-rosa); border-radius: 999px; padding: 0 6px; margin: 0 1px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.enun .w.mal { color: var(--error); background: rgba(255,46,147,.12); }
+.marca-aviso { font-size: 13px !important; color: var(--accent-text) !important; margin-bottom: 6px !important; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--text-3); margin-top: 4px; }
+.marcar-panel { display: grid; gap: 8px; margin: 4px 0 6px; }
+.marcar-panel .muestra { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 12px 14px; font-size: 14px; color: var(--text-2); }
+.marcar-panel .muestra > span:first-child { font-size: 15px; color: var(--text); white-space: nowrap; }
+.marcar-cuenta { margin: 0; font-size: 13px; color: var(--text-3); }
 
 @media (max-width: 900px) {
   .ej { grid-template-columns: minmax(0, 1fr); }
@@ -346,6 +363,7 @@ const at = (n, o = {}) => ({ n, ...o });
 const ER = [
 {
   id: 'e16', num: 16, top: 1, t: 'Liga de fútbol', sub: 'Jugadores, equipos, partidos, goles y presidentes',
+  mk: { at: { 'pre.anio_eleccion': 'año elegido', 'gol.cod_gol': 0 }, tr: { equipo_presidido: '5:equipo preside', equipo_del_jugador: '2:solo equipo', equipo_local: 0, goleador: 0 } },
   enun: [
     'La liga de fútbol profesional quiere una base de datos con la información de los partidos que se juegan.',
     'Jugadores: de cada uno se guarda su nombre, su fecha de nacimiento y la posición en la que juega (portero, defensa…). Cada jugador tiene un código que lo identifica.',
@@ -394,6 +412,7 @@ const ER = [
 },
 {
   id: 'e1', num: 1, t: 'Clientes, productos y proveedores', sub: 'Compras y suministro',
+  mk: { tr: { proveedor_del_producto: '2:unico proveedor' } },
   enun: [
     'Una empresa vende productos a sus clientes. De cada cliente se guarda nombre, apellidos, DNI, dirección y fecha de nacimiento.',
     'Cada producto tiene un código, un nombre y un precio unitario. Un cliente puede comprar varios productos y un mismo producto lo pueden comprar varios clientes.',
@@ -422,6 +441,7 @@ const ER = [
 },
 {
   id: 'e2', num: 2, t: 'Empresa de transportes', sub: 'Camioneros, paquetes, provincias y camiones',
+  mk: { tr: { camionero_del_paquete: '1:solo camionero' } },
   enun: [
     'Una empresa de transportes reparte paquetes por toda España. Los paquetes los llevan camioneros, de los que se guarda DNI, nombre, teléfono, dirección, salario y población.',
     'De cada paquete se guarda su código, una descripción, el destinatario y la dirección del destinatario. Un camionero reparte muchos paquetes y cada paquete lo reparte un solo camionero.',
@@ -493,6 +513,7 @@ const ER = [
 },
 {
   id: 'e4', num: 4, t: 'Venta de automóviles', sub: 'Coches, clientes y revisiones',
+  mk: { at: { 'rev.cambio_filtro': 'filtro', 'rev.cambio_aceite': 'aceite', 'rev.cambio_frenos': 'frenos', 'rev.otros': 'otras cosas' }, tr: { comprador: '1:solo cliente', coche_revisado: 0 } },
   enun: [
     'Una empresa vende coches. De cada coche se guarda matrícula, marca, modelo, color y precio de venta.',
     'De cada cliente se guarda NIF, nombre, dirección, ciudad y teléfono. Además, la empresa da a cada cliente un código interno que aumenta solo al darlo de alta. Un cliente puede comprar todos los coches que quiera, pero cada coche lo compra un solo cliente.',
@@ -523,6 +544,7 @@ const ER = [
 },
 {
   id: 'e5', num: 5, t: 'Clínica', sub: 'Pacientes, médicos e ingresos',
+  mk: { tr: { medico_que_atiende: '3:unico medico', paciente_ingresado: '2:paciente' } },
   enun: [
     'Una clínica quiere controlar sus pacientes y médicos. Del paciente se guarda código, nombre, apellidos, dirección, población, provincia, código postal, teléfono y fecha de nacimiento.',
     'Del médico se guarda código, nombre, apellidos, teléfono y especialidad.',
@@ -582,6 +604,7 @@ const ER = [
 },
 {
   id: 'e13', num: 13, t: 'Persona tiene hijos', sub: 'Relación reflexiva',
+  mk: { tr: { dni_progenitor: 'hija' } },
   enun: [
     'Hay una única entidad, PERSONA, con DNI, nombre, dirección y teléfono.',
     'Una persona puede tener muchos hijos o ninguno, y toda persona es hija de otra persona.',
@@ -601,6 +624,7 @@ const ER = [
 },
 {
   id: 'e14', num: 14, t: 'Biblioteca', sub: 'Autores, libros, ejemplares, usuarios y préstamos',
+  mk: { at: { 'presta.fecha_devolucion': 'devolucion' }, tr: { libro_del_ejemplar: 'solo libro' } },
   enun: [
     'La biblioteca del centro tiene fichas de autores (código y nombre) y de libros (código, título, ISBN, editorial y número de páginas). Un autor puede escribir varios libros y un libro puede tener varios autores.',
     'Cada libro tiene muchos ejemplares, y cada ejemplar es de un solo libro. Del ejemplar se guarda un código y su localización.',
@@ -638,6 +662,7 @@ const ER = [
 },
 {
   id: 'e15', num: 15, t: 'Concesionario y taller', sub: 'Coches nuevos y usados (jerarquía), clientes y mecánicos',
+  mk: { es: { nue: ['nuevo'], usa: ['usado'] }, home: { nue: [2], usa: [2] }, tr: { comprador: '0:comprar' } },
   enun: [
     'A un concesionario llegan clientes a comprar coches. De cada coche se guarda matrícula, modelo, marca y color. Un cliente puede comprar varios coches.',
     'Cuando un cliente compra, se le hace una ficha con DNI, nombre, apellidos, dirección y teléfono.',
@@ -677,6 +702,7 @@ const ER = [
 },
 {
   id: 'e17', num: 17, t: 'Centro de enseñanza', sub: 'Alumnos, profesores, asignaturas, cursos, aulas y tutores',
+  mk: { at: { 'alu.nombre': '0:nombre' } },
   enun: [
     'Un centro de enseñanza quiere controlar alumnos y profesores. De los dos se guarda nombre, apellidos, dirección, población, DNI, fecha de nacimiento, código postal y teléfono.',
     'Los alumnos se matriculan en una o más asignaturas (código, nombre y horas a la semana). Por cada alumno y asignatura se guarda la nota y las incidencias. Un profesor puede dar varias asignaturas, pero cada asignatura la da un solo profesor.',
@@ -724,6 +750,7 @@ const ER = [
 },
 {
   id: 'e18', num: 18, t: 'Organización de una empresa', sub: 'Departamentos, centros, empleados, hijos y habilidades',
+  mk: { tr: { director_del_centro: 'dirige', departamento_del_empleado: '1:unico departamento' } },
   enun: [
     'Una empresa se organiza en departamentos (código, nombre y presupuesto anual). Cada departamento está en un único centro de trabajo, y un centro tiene uno o más departamentos. Del centro se guarda código, nombre, población y dirección.',
     'De cada empleado se guarda teléfono, fecha de alta, NIF, nombre, número de hijos y salario. Cada empleado está en un único departamento y un departamento tiene uno o más empleados.',
@@ -767,6 +794,7 @@ const ER = [
 },
 {
   id: 'e19', num: 19, t: 'Cadena de hoteles', sub: 'Hoteles, categorías, habitaciones y reservas (jerarquía)',
+  mk: { home: { cli: [3] }, at: { 'hot.nombre_hotel': '0:nombre', 'hab.num_habitacion': 'numero', 'reserva.nombre_huesped': 'nombre persona' } },
   enun: [
     'Una cadena de hoteles quiere su base de datos. De cada hotel se guarda nombre, dirección, teléfono y año de construcción. Cada hotel está siempre en una categoría (por ejemplo, tres estrellas), aunque puede cambiar de categoría.',
     'De cada categoría se guarda el tipo de IVA que le corresponde y una descripción.',
@@ -811,6 +839,7 @@ const ER = [
 },
 {
   id: 'e20', num: 20, t: 'Agencia de seguros', sub: 'Personas, vehículos, accidentes y multas',
+  mk: { at: { 'acc.num_accidente': 'numero referencia', 'mul.num_multa': 'numero referencia' }, tr: { conductor_multado: 'conductor', vehiculo_multado: '3:vehiculo' } },
   enun: [
     'Una agencia de seguros quiere controlar accidentes y multas. Se registran las personas con vehículo: nombre, apellidos, dirección, población, teléfono y DNI.',
     'De cada vehículo se guarda matrícula, marca y modelo. Una persona puede tener varios vehículos y un vehículo puede ser de varias personas a la vez.',
@@ -853,6 +882,7 @@ const ER = [
 },
 {
   id: 'e21', num: 21, t: 'Agencia de viajes', sub: 'Viajeros, viajes y lugares de origen y destino',
+  mk: { tr: { viajero_del_viaje: '1:solo viajero' } },
   enun: [
     'Una agencia de viajes quiere guardar los viajeros (DNI, nombre, dirección y teléfono) y los viajes que hacen.',
     'De cada viaje se guarda código, número de plazas, fecha y otros datos. Un viajero puede hacer todos los viajes que quiera, pero cada viaje lo cubre un solo viajero.',
@@ -885,6 +915,7 @@ const ER = [
 },
 {
   id: 'e22', num: 22, t: 'Proyectos de una empresa', sub: 'Proyectos, clientes, colaboradores y pagos',
+  mk: { at: { 'pag.fecha_pago': 'fecha' }, tr: { cliente_del_proyecto: '1:solo cliente', colaborador_pagado: '3:colaboradores' } },
   enun: [
     'Una empresa quiere guardar sus proyectos: código, descripción, cuantía, fecha de inicio y fecha de fin.',
     'Los proyectos los encargan clientes (código, teléfono, domicilio y razón social). Un cliente puede encargar varios proyectos, pero cada proyecto es de un solo cliente.',
@@ -1178,45 +1209,273 @@ function chipsFrom(labels, prefix, extra = {}) {
   return labels.map((l, i) => ({ id: prefix + i, label: l, ...extra }));
 }
 
+/* =====================================================================
+   MARCAR EN EL ENUNCIADO (pasos 1 y 2 del E-R, como en el examen en papel):
+   se subrayan las entidades y se redondean los atributos tocando palabras.
+   Las entidades y los atributos se localizan en el texto a partir de sus nombres;
+   ex.mk corrige los casos que no salen solos.
+   ===================================================================== */
+const normW = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const formas = w => { w = normW(w); const f = [w]; if (w.length > 3 && w.endsWith('s')) f.push(w.slice(0, -1)); if (w.length > 4 && w.endsWith('es')) f.push(w.slice(0, -2)); return f; };
+const sameW = (a, b) => { const fb = formas(b); return formas(a).some(x => fb.includes(x)); };
+const ABR = { cod: 'codigo', num: 'numero', anio: 'año' };
+const STOPW = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'su', 'sus', 'y', 'o', 'u', 'a', 'en', 'un', 'una', 'que', 'por', 'se', 'lo', 'le', 'al', 'con', 'para', 'e']);
+
+/* Parte cada párrafo en palabras (id «párrafo.palabra», con su frase) y separadores */
+function tokenizar(enun) {
+  return enun.map((p, pi) => {
+    const out = []; let wi = 0, fr = 0;
+    p.split(/([A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]+)/).forEach((t, k) => {
+      if (!t) return;
+      if (k % 2) out.push({ w: t, id: pi + '.' + (wi++), fr });
+      else { out.push({ s: t }); if (/[.:;?!]/.test(t)) fr++; }
+    });
+    return out;
+  });
+}
+
+/* Palabras clave de un atributo (cod_jugador → código; fecha_nacimiento → fecha, nacimiento) */
+function clavesAt(n, ent) {
+  const parts = n.split('_');
+  if (parts[0] === 'cod' && parts.length === 2 && ent && sameW(parts[1], normW(ent.n.split('_')[0]))) return ['codigo'];
+  return parts.map(p => ABR[p] || p).filter(p => !STOPW.has(p));
+}
+/* Ventana más corta de una frase que empieza por la primera clave y contiene todas (máx. 7 palabras) */
+function ventanas(words, keys) {
+  const out = [];
+  for (let i = 0; i < words.length; i++) {
+    if (!sameW(words[i].w, keys[0])) continue;
+    const need = keys.slice();
+    for (let j = i; j < words.length && j < i + 7 && words[j].fr === words[i].fr; j++) {
+      for (let k = need.length - 1; k >= 0; k--) if (sameW(words[j].w, need[k])) need.splice(k, 1);
+      if (!need.length) { out.push(words.slice(i, j + 1)); break; }
+    }
+  }
+  return out;
+}
+
+function mapaMarcas(ex) {
+  if (ex._mapa) return ex._mapa;
+  const toks = tokenizar(ex.enun), W = toks.map(t => t.filter(x => x.w));
+  const mk = ex.mk || {}, E = ex.ent, ids = Object.keys(E);
+  const entStems = {};
+  ids.forEach(i => { entStems[i] = (mk.es && mk.es[i]) || [normW((E[i].w || E[i].n.toLowerCase()).split(/[ _]/)[0])]; });
+  const entOf = w => ids.filter(i => entStems[i].some(s => sameW(w, s)));
+  const todos = W.map((_, p) => p);
+  const home = {};
+  ids.forEach(i => { home[i] = (mk.home && mk.home[i]) || todos.filter(p => W[p].some(x => entOf(x.w).includes(i))); });
+  const usadas = new Set();
+  /* Busca la ventana: primero una que no use palabras ya asignadas, después cualquiera */
+  const buscar = (ov, defKeys, pars) => {
+    let keys = defKeys;
+    if (ov) { const m = /^(\d+):(.*)$/.exec(ov); if (m) { pars = [+m[1]]; ov = m[2]; } keys = ov.split(' '); }
+    const cands = pars.flatMap(p => ventanas(W[p] || [], keys));
+    const v = cands.find(c => !c.some(x => usadas.has(x.id))) || cands[0];
+    if (!v) return null;
+    return { ids: v.map(x => x.id), keyIds: v.filter(x => keys.some(k => sameW(x.w, k))).map(x => x.id), keys };
+  };
+  const atrib = [];
+  ids.forEach(i => E[i].a.forEach(a => {
+    const ov = mk.at && mk.at[i + '.' + a.n];
+    const o = ov === 0 ? null : buscar(ov, clavesAt(a.n, E[i]), home[i]);
+    if (o) o.ids.forEach(x => usadas.add(x));
+    atrib.push({ n: a.n, ent: i, o });
+  }));
+  ex.rels.filter(r => r.at).forEach(r => r.at.forEach(an => {
+    const ov = mk.at && mk.at[r.n + '.' + an];
+    const o = buscar(ov, clavesAt(an), todos);
+    if (o) o.ids.forEach(x => usadas.add(x));
+    atrib.push({ n: an, rel: r.n, o });
+  }));
+  const relAt = new Set(ex.rels.flatMap(r => r.at || []));
+  const trampas = [];
+  ex.noAt.forEach(([n, why]) => {
+    if (relAt.has(n)) return;
+    const ov = mk.tr && mk.tr[n];
+    if (ov === 0) return;
+    const o = buscar(ov, clavesAt(n), todos);
+    if (o) trampas.push({ n, why, o });
+  });
+  /* Primera mención de cada entidad (para la solución) */
+  /* Una palabra de entidad dentro de un atributo («los goles del equipo de casa», «número de hijos») cuenta como atributo */
+  const enAtr = new Set(atrib.flatMap(a => a.o ? a.o.keyIds : []));
+  const entsDe = x => enAtr.has(x.id) ? [] : entOf(x.w);
+  /* Palabras que forman parte del nombre de una entidad («centro de trabajo», «tipo de pago») */
+  const nombreEnt = ids.flatMap(i => normW(E[i].w || E[i].n.replace(/_/g, ' ')).split(/[ _]/)).filter(p => !STOPW.has(p));
+  const primera = {};
+  W.flat().forEach(x => entsDe(x).forEach(i => { if (!primera[i]) primera[i] = x.id; }));
+  const wById = {}; W.flat().forEach(x => (wById[x.id] = x));
+  return (ex._mapa = { toks, W, wById, entStems, entOf, entsDe, enAtr, nombreEnt, atrib, trampas, primera });
+}
+
+/* Grupos de palabras marcadas seguidas (separadas solo por espacios): cada uno es un subrayado o un redondel */
+function runsOf(ex, sel) {
+  const out = [];
+  mapaMarcas(ex).toks.forEach(tk => {
+    let run = null;
+    tk.forEach(t => {
+      if (t.w) { if (sel[t.id]) { if (!run) out.push(run = []); run.push(t); } else run = null; }
+      else if (!/^\s+$/.test(t.s)) run = null;
+    });
+  });
+  return out;
+}
+const runTxt = r => r.map(w => w.w).join(' ');
+const ownerName = (ex, a) => a.ent ? ex.ent[a.ent].n : 'la relación «' + a.rel + '»';
+function selDe(E, j) { return (E.st[j] && E.st[j].sel) || {}; }
+
+/* Enunciado con las marcas del alumno: subrayado (paso 1) y redondel (paso 2) */
+function enunMarcado(ex) {
+  const m = mapaMarcas(ex), E = exState(ex.id);
+  const s = cur && cur.ex === ex && cur.steps[cur.i];
+  const modo = s && s.kind === 'marcar' ? s.modo : null;
+  const sub = selDe(E, 0), red = selDe(E, 1);
+  const bad = modo && res && res.bad ? res.bad : new Set();
+  const html = m.toks.map(tk => {
+    let h = '', open = false;
+    tk.forEach((t, k) => {
+      if (t.w) {
+        if (red[t.id] && !open) { h += '<span class="redondel">'; open = true; }
+        const cls = ['w', sub[t.id] ? 'subr' : '', bad.has(t.id) ? 'mal' : ''].filter(Boolean).join(' ');
+        h += modo ? `<span class="${cls}" data-w="${t.id}" role="button" tabindex="0" aria-pressed="${(modo === 'sub' ? sub : red)[t.id] ? 'true' : 'false'}">${esc(t.w)}</span>` : `<span class="${cls}">${esc(t.w)}</span>`;
+        const nx = tk[k + 1], nw = tk[k + 2];
+        if (open && !(nx && /^\s+$/.test(nx.s) && nw && red[nw.id])) { h += '</span>'; open = false; }
+      } else {
+        const prev = tk[k - 1], nxt = tk[k + 1];
+        const unido = /^\s+$/.test(t.s) && prev && nxt && sub[prev.id] && sub[nxt.id];
+        h += unido ? `<span class="subr">${esc(t.s)}</span>` : esc(t.s);
+      }
+    });
+    return `<p>${h}</p>`;
+  }).join('');
+  const ley = (Object.keys(sub).length || Object.keys(red).length || modo) ? `<div class="leyenda"><span><span class="subr">entidad</span> subrayada</span><span><span class="redondel">atributo</span> redondeado</span></div>` : '';
+  return `<h2>Enunciado</h2>${modo ? `<p class="marca-aviso">${modo === 'sub' ? 'Toca las palabras para <b>subrayar</b> las entidades.' : 'Toca las palabras para <b>redondear</b> los atributos.'}</p>` : ''}<div class="texto ${modo ? 'marcando' : ''}">${html}</div>${ley}`;
+}
+
+function checkMarcar(s, st) {
+  const ex = s.ex, m = mapaMarcas(ex), sel = st.sel || {};
+  const items = [], bad = new Set(), runs = runsOf(ex, sel);
+  const enRun = (r, ids) => r.some(w => ids.includes(w.id));
+  if (s.modo === 'sub') {
+    const vistas = new Set();
+    const sobran = [];
+    runs.forEach(r0 => {
+      const ents = [...new Set(r0.flatMap(w => m.entsDe(w)))];
+      let r = r0;
+      if (ents.length) {
+        ents.forEach(i => vistas.add(i));
+        /* Dentro del subrayado solo valen la entidad, las palabras de su nombre y los artículos o preposiciones entre ellas */
+        const vale = w => m.entsDe(w).length || (!m.enAtr.has(w.id) && m.nombreEnt.some(p => sameW(w.w, p)));
+        const ini = r0.findIndex(vale), fin = r0.length - 1 - [...r0].reverse().findIndex(vale);
+        r0.forEach((w, k) => { if (!vale(w) && STOPW.has(normW(w.w))) { if (k < ini || k > fin) { bad.add(w.id); sobran.push(w.w); } } });
+        r = r0.filter(w => !vale(w) && !STOPW.has(normW(w.w)));
+        if (!r.length) return;
+      }
+      r.forEach(w => bad.add(w.id));
+      const txt = runTxt(r);
+      const ne = ex.noEnt.find(([n]) => r.some(w => sameW(w.w, n)));
+      const at = m.atrib.find(a => a.o && enRun(r, a.o.keyIds));
+      if (ne) items.push('**' + txt + '** no es una entidad. ' + ne[1]);
+      else if (at) items.push('**' + txt + '** es un dato (atributo) de ' + ownerName(ex, at) + ': no se subraya. Lo redondearás en el paso 2.');
+      else items.push('**' + txt + '** no es una entidad: no hay muchos ejemplares de eso de los que se guarden datos propios.');
+    });
+    if (sobran.length) items.push('Subraya solo la palabra de la entidad: ' + lista(sobran.map(w => '«' + w + '»')) + ' sobra' + (sobran.length > 1 ? 'n' : '') + '.');
+    const faltan = Object.keys(ex.ent).filter(i => m.primera[i] && !vistas.has(i)).length;
+    if (faltan) items.push('Te falta' + (faltan > 1 ? 'n' : '') + ' por subrayar ' + faltan + ' entidad' + (faltan > 1 ? 'es' : '') + '.');
+  } else {
+    const okRuns = [], dichas = new Set();
+    runs.forEach(r => {
+      const txt = runTxt(r);
+      const tr = m.trampas.find(t => enRun(r, t.o.keyIds));
+      if (tr) { r.forEach(w => bad.add(w.id)); if (!dichas.has(tr.n)) { dichas.add(tr.n); items.push('**' + tr.o.ids.map(id => m.wById[id].w).join(' ') + '** no se redondea: ' + tr.why); } return; }
+      if (m.atrib.some(a => a.o && enRun(r, a.o.keyIds)) || m.atrib.some(a => a.o && a.o.keys.every(k => r.some(w => sameW(w.w, k))))) { okRuns.push(r); return; }
+      r.forEach(w => bad.add(w.id));
+      if (r.some(w => m.entOf(w.w).length)) items.push('**' + txt + '** es una entidad (la subrayaste en el paso 1). Las entidades no se redondean: se dibujan como un rectángulo.');
+      else items.push('**' + txt + '** no es un dato que se guarde. Redondea solo lo que el enunciado dice que se guarda o se apunta.');
+    });
+    const hecho = a => okRuns.some(r => enRun(r, a.o.keyIds));
+    const falta = m.atrib.filter(a => a.o && !hecho(a));
+    const nF = new Set(falta.map(a => a.o.ids.join())).size;
+    if (nF) items.push('Te falta' + (nF > 1 ? 'n' : '') + ' por redondear ' + nF + ' dato' + (nF > 1 ? 's' : '') + ' (de ' + lista([...new Set(falta.map(a => ownerName(ex, a)))]) + ').');
+  }
+  const ok = !items.length;
+  if (ok) items.push(...recapMarcar(s));
+  return { ok, items, bad, badZones: new Set() };
+}
+
+function recapMarcar(s) {
+  const ex = s.ex, m = mapaMarcas(ex), out = [];
+  if (s.modo === 'sub') {
+    out.push('Entidades: ' + s.names.join(', ') + '. En el diagrama se escriben en mayúsculas y en singular.');
+    Object.keys(ex.ent).filter(i => !m.primera[i]).forEach(i => out.push('**' + ex.ent[i].n + '** no aparece como palabra en el texto: sale al modelar (por ejemplo, como supertipo de una jerarquía).'));
+    return out;
+  }
+  Object.keys(ex.ent).forEach(i => {
+    const as = m.atrib.filter(a => a.ent === i);
+    if (as.length) out.push('**' + ex.ent[i].n + '**: ' + as.map(a => a.o ? a.n : a.n + ' (no sale en el texto: lo añades tú)').join(', ') + '.');
+  });
+  const rel = {}; m.atrib.filter(a => a.rel).forEach(a => (rel[a.rel] = rel[a.rel] || []).push(a.n));
+  Object.keys(rel).forEach(r => out.push('**Relación «' + r + '»**: ' + rel[r].join(', ') + (rel[r].length > 1 ? '. Dependen de las dos entidades a la vez: los colgarás' : '. Depende de las dos entidades a la vez: lo colgarás') + ' del rombo en el paso 4.'));
+  out.push('En el paso 3 ya los verás dentro de su entidad.');
+  return out;
+}
+
+function solucionMarcar(s) {
+  const ex = s.ex, m = mapaMarcas(ex), out = [];
+  if (s.modo === 'sub') {
+    Object.keys(ex.ent).forEach(i => { if (m.primera[i]) out.push('**' + m.wById[m.primera[i]].w + '** → ' + ex.ent[i].n + '. Hay muchos y de cada uno se guardan varios datos: es una entidad.'); });
+    ex.noEnt.filter(([n]) => m.W.flat().some(x => sameW(x.w, n))).forEach(([n, why]) => out.push('**' + n + '** no se subraya. ' + why));
+    return out.concat(recapMarcar(s).slice(1));
+  }
+  m.trampas.forEach(t => out.push('**' + t.o.ids.map(id => m.wById[id].w).join(' ') + '** no se redondea: ' + t.why));
+  return out.concat(recapMarcar(s));
+}
+
+function solSelMarcar(s) {
+  const m = mapaMarcas(s.ex), sel = {};
+  if (s.modo === 'sub') Object.values(m.primera).forEach(id => (sel[id] = 1));
+  else m.atrib.forEach(a => a.o && a.o.ids.forEach(id => (sel[id] = 1)));
+  return sel;
+}
+
+function toggleWord(id) {
+  const s = cur.steps[cur.i]; if (!s || s.kind !== 'marcar') return;
+  const st = stState(); st.sel = st.sel || {};
+  if (st.sel[id]) delete st.sel[id]; else st.sel[id] = 1;
+  res = null; save(); render();
+  const el = document.querySelector('[data-w="' + id + '"]'); if (el && document.activeElement !== el && kbdWord) el.focus();
+}
+let kbdWord = false;
+
 function buildER(ex) {
   const E = ex.ent, ids = Object.keys(E);
   const names = ids.map(i => E[i].n);
   const steps = [];
 
-  /* 1. Entidades */
-  const words = ids.map(i => E[i].w || E[i].n.toLowerCase());
+  /* 1. Entidades: se subrayan en el enunciado */
   const RELS = ex.rels.filter(r => !r.isa), ISA = ex.rels.filter(r => r.isa);
-  const s1chips = [...words.map((w, k) => ({ label: w, n: names[k] })).map(({ label, n }) => ({ label, why: label + ' (' + n + '): hay muchos y de cada uno se guardan varios datos, con un identificador propio. Es una entidad.' })),
-    ...ex.noEnt.map(([n, w]) => ({ label: n, why: w }))]
-    .sort((a, b) => a.label.localeCompare(b.label, 'es')).map((c, i) => ({ ...c, id: 'e' + i, cls: 'txt' }));
+  const mapa = mapaMarcas(ex);
+  const nEnt = ids.filter(i => mapa.primera[i]).length;
   steps.push({
-    t: 'Entidades', task: 'Arrastra cada palabra del enunciado a su sitio: ¿es una entidad o no?',
-    how: '<b>Cómo pensarlo:</b> una entidad es algo de lo que habrá <b>muchos ejemplares</b> (muchos clientes, muchas ventas) y de lo que se guardan <b>varios datos</b>. Si la palabra es solo un dato de otra cosa (la dirección de un cliente), es un atributo. Si es quien encarga el sistema, tampoco es entidad.',
-    hint: 'Hay ' + names.length + ' entidades. Busca los sustantivos que llevan detrás «de los que sabemos…», «se modela con…» o «nos interesa…».',
-    chips: s1chips,
-    zones: [{ id: 'si', label: 'Es entidad', cls: 'si', expect: words, names, desc: 'Se dibuja como un rectángulo.' },
-            { id: 'no', label: 'No es entidad', cls: 'no', expect: ex.noEnt.map(x => x[0]), desc: 'Atributo, dato suelto o quien encarga el sistema.' }],
-    layout: 'dos'
+    t: 'Entidades', kind: 'marcar', modo: 'sub', ex,
+    task: 'Subraya en el enunciado cada palabra que sea una entidad, como harías en el examen en papel. Toca una palabra para subrayarla y vuelve a tocarla para quitar la raya.',
+    how: '<b>Cómo pensarlo:</b> una entidad es algo de lo que habrá <b>muchos ejemplares</b> (muchos clientes, muchas ventas) y de lo que se guardan <b>varios datos</b>. Si la palabra es solo un dato de otra cosa (la dirección de un cliente), es un atributo: no la subrayes, la redondearás en el paso 2. Si es quien encarga el sistema (la empresa, la liga), tampoco es entidad. Basta con subrayar cada entidad <b>una vez</b>, la primera vez que aparece.',
+    hint: 'Hay ' + nEnt + ' entidad' + (nEnt === 1 ? '' : 'es') + ' que subrayar. Busca los sustantivos de los que el texto dice «se guarda…», «de cada… se apunta…» o «tienen ficha con…».',
+    names
   });
 
-  /* 2. Atributos */
-  const owners = {};
-  ids.forEach(i => E[i].a.forEach(a => (owners[a.n] = owners[a.n] || []).push(E[i].n)));
-  const s2labels = [];
-  ids.forEach(i => E[i].a.forEach(a => s2labels.push({ label: a.n, why: '«' + a.n + '» es un dato de ' + lista(owners[a.n]) + '.' })));
-  ex.noAt.forEach(([n, w]) => s2labels.push({ label: n, why: w }));
-  const s2chips = shuffle(s2labels, ex.id + 'a').map((c, i) => ({ ...c, id: 'a' + i }));
+  /* 2. Atributos: se redondean en el enunciado */
+  const nAt = new Set(mapa.atrib.filter(a => a.o).map(a => a.o.ids.join())).size;
   steps.push({
-    t: 'Atributos', task: 'Mete cada dato dentro de la entidad a la que pertenece. Lo que no sea un dato propio de una entidad, al recuadro de la derecha.',
-    how: '<b>Cómo pensarlo:</b> cada cosa que el enunciado dice que «se sabe», «se guarda» o «interesa» de una entidad es, en principio, un atributo suyo. Antes de meterlo, hazle estas preguntas en orden:' +
-      '<ol><li><b>¿El dato es otra entidad del ejercicio?</b> (el equipo que preside, el médico del ingreso, el proveedor del producto) → <b>no es atributo</b>: es una <b>relación</b> entre las dos. Va a «No va en ninguna entidad».</li>' +
-      '<li><b>¿Solo tiene sentido si juntas dos entidades?</b> (la nota de un alumno <i>en</i> una asignatura, la fecha de préstamo de un usuario <i>con</i> un ejemplar) → es un <b>atributo de la relación</b>. También va a «No va en ninguna entidad».</li>' +
-      '<li><b>Si no</b> → atributo normal de la entidad (nombre, aforo, fecha de nacimiento…).</li></ol>' +
+    t: 'Atributos', kind: 'marcar', modo: 'red', ex,
+    task: 'Redondea en el enunciado cada dato que se guarda (los atributos). Toca una palabra para redondearla; si el dato tiene varias palabras («fecha de nacimiento»), tócalas todas y quedan dentro del mismo redondel.',
+    how: '<b>Cómo pensarlo:</b> cada cosa que el enunciado dice que «se sabe», «se guarda» o «interesa» de una entidad es, en principio, un atributo suyo. Antes de redondearlo, hazle estas preguntas en orden:' +
+      '<ol><li><b>¿El dato es otra entidad del ejercicio?</b> (el equipo que preside, el médico del ingreso, el proveedor del producto) → <b>no es atributo</b>: es una <b>relación</b> entre las dos. <b>No lo redondees.</b></li>' +
+      '<li><b>¿Solo tiene sentido si juntas dos entidades?</b> (la nota de un alumno <i>en</i> una asignatura, la fecha de préstamo de un usuario <i>con</i> un ejemplar) → es un <b>atributo de la relación</b>. Sí se redondea: lo colgarás del rombo en el paso 4.</li>' +
+      '<li><b>Si no</b> → atributo normal de la entidad (nombre, aforo, fecha de nacimiento…). Se redondea.</li></ol>' +
       '<b>Truco:</b> si puedes decir «¿<i>de qué</i> X?» y esa X es una entidad (equipo <i>del</i> jugador, cliente <i>de la</i> venta), es una relación. Ojo: aunque el enunciado lo cuente entre los datos («se guarda… el equipo que preside»), sigue siendo una relación. Al pasar a tablas reaparecerá como FK.',
-    hint: 'Hay nombres repetidos (por ejemplo «nombre» o «descripcion») porque varias entidades los tienen: pon una copia en cada una.',
-    chips: s2chips,
-    zones: [...ids.map(i => ({ id: i, label: E[i].n, cls: 'entidad', expect: E[i].a.map(a => a.n) })),
-            { id: 'no', label: 'No va en ninguna entidad', cls: 'no', expect: ex.noAt.map(x => x[0]), desc: 'Sale de una relación o es atributo de una relación.' }]
+    hint: 'En el texto hay ' + nAt + ' datos que redondear. Si «nombre» sale una vez para dos entidades («de los dos se guarda nombre…»), con un redondel basta. Los identificadores que el texto no nombra (un código que añades tú) no se redondean: aparecerán en el paso 3.',
+    names
   });
 
   /* 3. Claves y tipos de atributo */
@@ -1239,7 +1498,7 @@ function buildER(ex) {
   steps.push({
     t: 'Relaciones', kind: 'rels', rels: RELS, ent: E,
     task: 'Para cada relación, arrastra las dos entidades que une, la cardinalidad (mín,máx) de cada lado y el tipo. Si la relación tiene atributos, arrástralos a su hueco.',
-    how: '<b>Cardinalidad:</b> la (mín,máx) que pones <b>junto a una entidad</b> responde a: «para <b>una</b> ocurrencia de la otra entidad, ¿cuántas de esta como mínimo y como máximo?». <b>Tipo:</b> sale de los dos máximos: 1 y n → 1:N; n y n → N:M; 1 y 1 → 1:1. <b>Atributos de la relación:</b> son los datos que en el paso 2 mandaste a «No va en ninguna entidad» porque dependen de las dos entidades a la vez (la nota, la fecha de préstamo…). Si cambian cada vez que se juntan las mismas dos cosas, son de la relación. Suelen ir en las N:M.',
+    how: '<b>Cardinalidad:</b> la (mín,máx) que pones <b>junto a una entidad</b> responde a: «para <b>una</b> ocurrencia de la otra entidad, ¿cuántas de esta como mínimo y como máximo?». <b>Tipo:</b> sale de los dos máximos: 1 y n → 1:N; n y n → N:M; 1 y 1 → 1:1. <b>Atributos de la relación:</b> son los datos que en el paso 2 redondeaste pero que no son de una sola entidad, porque dependen de las dos entidades a la vez (la nota, la fecha de préstamo…). Si cambian cada vez que se juntan las mismas dos cosas, son de la relación. Suelen ir en las N:M.',
     hint: 'Lee la frase del enunciado que aparece bajo cada relación. «Un X tiene varios Y» pone n junto a Y. «Puede no tener / puede no haber» pone un 0 de mínimo.',
     chips: relAttrChips,
     tokens: [['Entidades', names], ['Cardinalidad', TOK_CARD], ['Tipo', TOK_TIPO]]
@@ -1543,7 +1802,7 @@ function openEx(id) {
 }
 
 function enunHTML(ex) {
-  if (ex.kind === 'er') return `<h2>Enunciado</h2>${ex.enun.map(p => `<p>${esc(p)}</p>`).join('')}`;
+  if (ex.kind === 'er') return enunMarcado(ex);
   let h = `<h2>Relación ${esc(ex.name)}</h2><p class="mono" style="color:var(--text)">${esc(ex.name)} (${ex.attrs.map(esc).join(', ')})</p>`;
   if (ex.ctx) h += `<p>${esc(ex.ctx)}</p>`;
   if (ex.campos) h += `<p class="campos-h">Qué es cada campo:</p><dl class="campos">${ex.campos.map(([c, d]) => `<dt>${esc(c)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>`;
@@ -1559,12 +1818,14 @@ function render() {
     return `<button class="paso-btn ${done ? 'hecho' : ''} ${j === i ? 'actual' : ''}" data-j="${j}" ${can ? '' : 'disabled'}><span class="n">${done ? '✓' : j + 1}</span><span class="t">${esc(s.t)}</span></button>`;
   }).join('') + `<button class="paso-btn ${i === steps.length ? 'actual' : ''}" data-j="${steps.length}" ${E.solved.length >= steps.length ? '' : 'disabled'}><span class="n">★</span><span class="t">Resultado</span></button>`;
   document.querySelectorAll('.paso-btn').forEach(b => b.addEventListener('click', () => { cur.i = +b.dataset.j; E.i = cur.i; save(); res = null; selected = null; render(); }));
+  if (cur.ex.kind === 'er') $('#enun').innerHTML = enunHTML(cur.ex);
   if (i >= steps.length) return renderFinal();
   $('.ej').classList.remove('fin');
   const s = steps[i], st = stState();
   const solved = E.solved.includes(i);
   let body = '';
-  if (s.kind === 'rels') body = relsHTML(s, st);
+  if (s.kind === 'marcar') body = marcarHTML(s, st);
+  else if (s.kind === 'rels') body = relsHTML(s, st);
   else if (s.kind === 'slots') body = `<div class="pool-wrap">${tokensHTML(s)}</div>` + slotsHTML(s, st);
   else body = `<div class="pool-wrap">${s.tokens ? tokensHTML(s) : ''}${poolHTML(s, st)}</div>` + zonesHTML(s, st);
   $('#paso').innerHTML = `<article class="paso">
@@ -1573,7 +1834,7 @@ function render() {
     <p class="tarea">${esc(s.task)}</p>${s.prev ? `<div class="prev"><span>Partes de:</span>${s.prev}</div>` : ''}
     <div class="como">${s.how}</div>
     ${st.hint ? `<div class="pista"><b>Pista:</b> ${esc(s.hint)}</div>` : ''}
-    <p class="ayuda-dnd">Arrastra con el ratón o el dedo. También puedes tocar una ficha y después tocar dónde va. Toca una ficha ya colocada para devolverla.</p>
+    ${s.kind === 'marcar' ? '' : '<p class="ayuda-dnd">Arrastra con el ratón o el dedo. También puedes tocar una ficha y después tocar dónde va. Toca una ficha ya colocada para devolverla.</p>'}
     ${body}
     <div class="acciones">
       <button class="btn pri" id="b-check">Comprobar</button>
@@ -1588,10 +1849,18 @@ function render() {
   $('#b-check').onclick = () => check(true);
   const bh = $('#b-hint'); if (bh) bh.onclick = () => { st.hint = 1; save(); render(); };
   const bs = $('#b-sol'); if (bs) bs.onclick = () => showSolution();
-  $('#b-reset').onclick = () => { E.st[i] = { place: {}, slots: {}, marks: {}, tries: st.tries, hint: st.hint }; save(); res = null; render(); };
+  $('#b-reset').onclick = () => { E.st[i] = { place: {}, slots: {}, marks: {}, sel: {}, tries: st.tries, hint: st.hint }; save(); res = null; render(); };
   const bn = $('#b-next'); if (bn) bn.onclick = () => { cur.i = i + 1; E.i = cur.i; save(); res = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 }
 
+function marcarHTML(s, st) {
+  const n = runsOf(s.ex, st.sel || {}).length;
+  const sub = s.modo === 'sub';
+  return `<div class="marcar-panel">
+    <div class="muestra"><span class="${sub ? 'subr' : 'redondel'}">${sub ? 'jugadores' : 'fecha de nacimiento'}</span><span>${sub ? 'Subraya las <b>entidades</b>' : 'Redondea los <b>atributos</b>'} en el enunciado (a la izquierda; en el móvil, arriba).</span></div>
+    <p class="marcar-cuenta">${n ? 'Llevas ' + n + (sub ? ' subrayado' : ' redondel') + (n > 1 ? (sub ? 's' : 'es') : '') + '.' : 'Todavía no has marcado nada.'} Cuando termines, pulsa «Comprobar».</p>
+  </div>`;
+}
 function chipHTML(c, st, step, opts = {}) {
   const marks = (st.marks[c.id] || []);
   const bad = res && res.bad.has(c.id), good = res && res.ok && !opts.noGood;
@@ -2094,7 +2363,8 @@ function renderFinal() {
 function check(user) {
   const s = cur.steps[cur.i], st = stState();
   let r;
-  if (s.kind === 'rels') r = checkRels(s, st);
+  if (s.kind === 'marcar') r = checkMarcar(s, st);
+  else if (s.kind === 'rels') r = checkRels(s, st);
   else if (s.kind === 'slots') r = checkSlots(s, st);
   else if (s.kind === 'key') r = checkKey(s, st);
   else r = checkZones(s, st);
@@ -2265,7 +2535,6 @@ function checkRels(s, st) {
 
 function recap(s) {
   const out = [];
-  if (s.t === 'Entidades') out.push('Entidades: ' + s.zones[0].names.join(', ') + '. En el diagrama se escriben en mayúsculas y en singular.');
   if (s.t === 'Tipo de dependencia') s.chips.forEach(c => out.push('**' + c.label + '**: ' + c.why));
   if (s.t === 'Claves y tipos') out.push('Las claves van subrayadas en el diagrama; los compuestos se dibujan con sus partes y los multivaluados con doble elipse.');
   if (s.t === 'Paso a tablas') out.push('Ya sabes qué tablas salen. En el siguiente paso las construyes.');
@@ -2277,6 +2546,7 @@ function recap(s) {
 /* Explicaciones que acompañan a la solución */
 function solutionItems(s, r) {
   if (s.kind === 'key') return [s.ex.keyWhy];
+  if (s.kind === 'marcar') return solucionMarcar(s);
   if (s.kind === 'rels' || s.kind === 'slots') return r.items;
   const out = [];
   if (s.marksOn === 'fixed') {
@@ -2308,8 +2578,10 @@ function solutionItems(s, r) {
 /* Solución: coloca todo bien y explica */
 function showSolution() {
   const s = cur.steps[cur.i], st = stState();
-  st.place = {}; st.marks = {}; st.slots = {};
-  if (s.kind === 'rels') {
+  st.place = {}; st.marks = {}; st.slots = {}; st.sel = {};
+  if (s.kind === 'marcar') {
+    st.sel = solSelMarcar(s);
+  } else if (s.kind === 'rels') {
     s.rels.forEach(r => {
       st.slots[r.id + ':ea'] = s.ent[r.a[0]].n; st.slots[r.id + ':eb'] = s.ent[r.b[0]].n;
       st.slots[r.id + ':ca'] = r.a[1]; st.slots[r.id + ':cb'] = r.b[1]; st.slots[r.id + ':t'] = r.tipo;
@@ -2332,7 +2604,7 @@ function showSolution() {
       if (m && m.length) st.marks[c.id] = m.slice();
     });
   }
-  const r = s.kind === 'rels' ? checkRels(s, st) : s.kind === 'slots' ? checkSlots(s, st) : s.kind === 'key' ? checkKey(s, st) : checkZones(s, st);
+  const r = s.kind === 'marcar' ? checkMarcar(s, st) : s.kind === 'rels' ? checkRels(s, st) : s.kind === 'slots' ? checkSlots(s, st) : s.kind === 'key' ? checkKey(s, st) : checkZones(s, st);
   const E = exState(cur.ex.id);
   if (!E.solved.includes(cur.i)) E.solved.push(cur.i);
   res = { ...r, sol: true, ok: true, items: solutionItems(s, r) };
@@ -2404,6 +2676,8 @@ function targetAt(x, y) {
 /* Teclado: las zonas son enfocables; Enter o Espacio sueltan ahí lo seleccionado */
 document.addEventListener('keydown', e => {
   if (!cur || (e.key !== 'Enter' && e.key !== ' ')) return;
+  const wEl = e.target.closest && e.target.closest('[data-w]');
+  if (wEl) { e.preventDefault(); kbdWord = true; toggleWord(wEl.dataset.w); return; }
   const z = e.target.closest && e.target.closest('[data-zone]');
   if (!z || e.target !== z) return;
   e.preventDefault();
@@ -2413,6 +2687,8 @@ document.addEventListener('keydown', e => {
 
 document.addEventListener('click', e => {
   if (!cur || justDragged) return;
+  const wEl = e.target.closest('[data-w]');
+  if (wEl) { kbdWord = false; toggleWord(wEl.dataset.w); return; }
   const un = e.target.closest('[data-unmark]');
   if (un) { const c = un.closest('[data-chip]').dataset.chip; const st = stState(); st.marks[c] = (st.marks[c] || []).filter(m => m !== un.dataset.unmark); changed(); return; }
   const cl = e.target.closest('[data-clear]');
