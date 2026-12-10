@@ -406,7 +406,7 @@ body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en e
   .hero { grid-template-columns: 1fr; }
   .stat { min-width: 0; padding: 12px; }
   .hero-stats { flex-wrap: wrap; }
-  .ficha { grid-template-columns: 1fr; }
+  .ficha { grid-template-columns: 1fr; align-content: start; }
   .stat { flex: 1; }
 }
 @media (max-width: 640px) {
@@ -565,3 +565,144 @@ body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en e
   .selector .sel { padding: 0 4px; font-size: 13px; }
   .selector .sel .cuenta { display: none; }
 }
+
+/* ===== Zona de repaso: portada con curvas de nivel (sesión 3.24, 10-12-2026) =====
+   Sin ilustraciones repetidas, halos, cristal ni rejilla de puntos: el fondo son curvas de nivel
+   con el color de la asignatura de delante (--topo-osc / --topo-cla, los pone app.js al girar) */
+.inicio { --fondo-inicio: #0B0B0C; background: var(--fondo-inicio); }
+.inicio.concep { --fondo-inicio: #F6F5F1; }
+.inicio::before, .inicio::after { display: none; }
+.inicio .topo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; fill: none; stroke: var(--topo-osc, #7A22FF); stroke-width: .9; opacity: .4; transition: stroke .6s ease; }
+.inicio .topo .maestra { stroke-width: 1.7; }
+.inicio.concep .topo { stroke: var(--topo-cla, #555); opacity: .32; }
+.inicio .top { background: color-mix(in srgb, var(--fondo-inicio) 94%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Etiquetas en minúscula normal (sin mayúsculas espaciadas ni texto en degradado) */
+.inicio .antetitulo, .inicio .eyebrow { display: block; font: 500 12.5px/1.3 var(--f-prosa); letter-spacing: 0; text-transform: none; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--text-2); }
+.inicio .mini, .inicio .carr-cab h2 { font: 600 15px/1.2 var(--f-titulo); letter-spacing: -.01em; text-transform: none; color: var(--text); }
+.inicio .carr-cab .pos { font: 400 13px var(--f-prosa); letter-spacing: 0; }
+
+/* Cabecera como una hoja de mapa: marco fino con dos rótulos en el borde */
+.inicio .hero { grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr); gap: 44px; align-items: end; margin-top: 10px; padding: 34px 34px 30px; border: 1px solid color-mix(in srgb, var(--text) 16%, transparent); border-radius: 8px; }
+.inicio .reg { position: absolute; top: -8px; padding: 0 8px; background: var(--fondo-inicio); font: 400 11.5px/16px var(--f-prosa); color: var(--text-2); }
+.inicio .reg-1 { left: 18px; }
+.inicio .reg-2 { right: 18px; top: auto; bottom: -8px; }
+.inicio .hero h1 { font: 600 clamp(42px, 5.6vw, 70px)/.96 var(--f-titulo); letter-spacing: -.05em; margin: 12px 0 16px; max-width: none; }
+.inicio .hero p { font: 400 15px/1.6 var(--f-prosa); max-width: 54ch; }
+.inicio .cuenta { --c: var(--c0, var(--text)); padding-left: 28px; border-left: 1px solid color-mix(in srgb, var(--text) 16%, transparent); }
+.cuenta-n { display: block; margin: 4px 0 10px; font: 300 clamp(48px, 5.4vw, 68px)/1 var(--f-titulo); letter-spacing: -.045em; color: var(--text); text-decoration: none; }
+.cuenta-n small { font-size: .32em; font-weight: 400; letter-spacing: 0; color: var(--text-2); }
+.inicio .cuenta p { margin: 0 0 6px; font: 400 14px/1.5 var(--f-prosa); color: var(--text-2); }
+.cuenta-sig { color: color-mix(in srgb, var(--c) 75%, var(--text)); font-weight: 600; }
+.cuenta-mas a { color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--text) 30%, transparent); text-underline-offset: 3px; }
+.cuenta-nada { font-size: 14px; }
+.btn--claro { margin-top: 12px; background: #EDEDEF; border-color: transparent; color: #0B0B0C; font-weight: 600; }
+.btn--claro:hover { background: #fff; }
+.concep .btn--claro { background: #0B0B0C; color: #fff; }
+.concep .btn--claro:hover { background: #26262B; }
+
+/* Sigue donde lo dejaste + buscador */
+.atajos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px; margin-top: 18px; }
+.atajos.solo { grid-template-columns: minmax(0, 1fr); }
+.inicio .atajos .busca-falsa { margin: 0; max-width: none; min-height: 100%; border-radius: 10px; }
+.seguir { --c: var(--c0); display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); text-decoration: none; transition: border-color var(--dur-2); }
+.seguir:hover { border-color: color-mix(in srgb, var(--c) 60%, var(--border-strong)); }
+.seguir-t { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.seguir-t .pend-sigla { height: 24px; min-width: 36px; font-size: 11px; }
+.seguir-t b { font: 600 14px var(--f-prosa); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seguir-c { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+.seguir-c svg { width: 14px; height: 14px; }
+.inicio .atajos .seguir { flex-direction: row; align-items: center; flex-wrap: wrap; column-gap: 14px; }
+.inicio .atajos .seguir .antetitulo { flex-basis: 100%; }
+.inicio .atajos .seguir-t { flex: 1; }
+
+/* Ruleta: tarjetas macizas, sin brillo ni franja; cifras en una línea y barra de progreso */
+.inicio .fondo { display: none; }
+.inicio .slide { background: var(--surface); border-color: var(--border-strong); box-shadow: none; gap: 8px; }
+.inicio.concep .slide { background: #fff; box-shadow: 0 1px 0 var(--border); }
+.inicio .slide::before, .inicio .slide .brillo { display: none; }
+.inicio .slide .arte { opacity: .45; }
+.inicio .slide.activa { border-color: color-mix(in srgb, var(--c) 70%, transparent); background: color-mix(in srgb, var(--c) 9%, var(--surface)); box-shadow: 0 34px 60px -42px rgba(0, 0, 0, .9); }
+.inicio.concep .slide.activa { background: color-mix(in srgb, var(--c) 7%, #fff); box-shadow: 0 30px 50px -40px rgba(11, 11, 12, .5); }
+.inicio .slide .sigla { font: 600 38px/1 var(--f-titulo); letter-spacing: -.045em; color: color-mix(in srgb, var(--c) 72%, var(--text)); }
+.inicio .slide .nom { font: 500 15px/1.3 var(--f-prosa); color: var(--text); letter-spacing: 0; }
+.inicio .slide .cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+.inicio .cifra { display: flex; flex-direction: column; padding: 0; border: 0; background: none; }
+.inicio .cifra b { font: 600 16px/1.1 var(--f-titulo); }
+.inicio .cifra span { margin: 0; overflow: hidden; text-overflow: ellipsis; font: 400 10.5px/1.3 var(--f-prosa); letter-spacing: 0; text-transform: none; color: var(--text-2); }
+.inicio .cifra.cero b { color: var(--text-2); }
+.avance { display: block; }
+.avance-t { display: flex; justify-content: space-between; font: 400 11.5px/1.2 var(--f-prosa); color: var(--text-2); }
+.avance-t b { color: var(--text); font-weight: 600; }
+.barrita { display: block; height: 3px; margin-top: 6px; border-radius: 2px; background: color-mix(in srgb, var(--text) 12%, transparent); overflow: hidden; }
+.barrita i { display: block; height: 100%; border-radius: inherit; background: var(--c); }
+.inicio .slide .entrar { height: 30px; }
+
+/* Ficha: superficie lisa, sin ilustración de fondo ni icono encima de cada apartado */
+.inicio .ficha { background: color-mix(in srgb, var(--surface) 96%, transparent); border-color: var(--border-strong); }
+.inicio.concep .ficha { background: #fff; }
+.inicio .ficha::before, .inicio .ficha .marca, .inicio .fsec-deco, .inicio .fsec-ico { display: none; }
+.inicio .ficha-cab h3 { font-weight: 600; letter-spacing: -.025em; }
+.inicio .fsec { background: transparent; border-color: var(--border); }
+.inicio .fsec-top { justify-content: flex-start; }
+.inicio .fsec-n { font-weight: 600; }
+.inicio .fsec-t { font-family: var(--f-prosa); }
+
+/* Progreso de las 8 asignaturas y fallos pendientes */
+.balance { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 30px; }
+.balance:not(:has(.pendientes)) { grid-template-columns: minmax(0, 1fr); }
+.balance .pendientes { margin: 0; }
+.progreso { padding: 20px 22px 14px; border: 1px solid var(--border-strong); border-radius: 12px; background: color-mix(in srgb, var(--surface) 96%, transparent); }
+.concep .progreso { background: #fff; }
+.progreso .mini { margin: 0; }
+.progreso-nota { margin: 4px 0 10px; font: 400 12.5px/1.45 var(--f-prosa); color: var(--text-2); }
+.prog-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+.prog { --c: var(--c0); display: grid; grid-template-columns: 40px minmax(0, 1fr) 96px; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); color: var(--text-2); text-decoration: none; font: 400 12.5px var(--f-prosa); }
+.prog b { font: 600 12px var(--f-ui); color: color-mix(in srgb, var(--c) 75%, var(--text)); }
+.prog .barrita { margin: 0; height: 4px; }
+.prog-v { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.prog-v.nada { color: var(--text-2); }
+.prog:hover .prog-v { color: var(--text); }
+.prog:hover b { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (min-width: 641px) and (max-height: 820px) {
+  .inicio .hero { padding: 26px 30px 24px; }
+  .inicio .hero h1 { font-size: clamp(38px, 4.6vw, 56px); margin: 8px 0 12px; }
+  .cuenta-n { font-size: clamp(42px, 4.4vw, 56px); }
+}
+@media (max-width: 860px) {
+  .inicio .hero { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .inicio .cuenta { padding: 20px 0 0; border-left: 0; border-top: 1px solid color-mix(in srgb, var(--text) 16%, transparent); }
+  .atajos, .balance { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .inicio .hero { padding: 26px 18px 22px; margin-top: 6px; }
+  .inicio .reg-2 { display: none; }
+  .prog-lista { grid-template-columns: minmax(0, 1fr); }
+  .prog { grid-template-columns: 40px minmax(0, 1fr) 90px; }
+
+
+}
+@media (prefers-reduced-motion: reduce) { .inicio .topo { transition: none; } }
+/* Ajustes tras la auditoría de diseño (3.24) */
+.inicio .slide { border-color: color-mix(in srgb, var(--text) 22%, transparent); }
+.inicio .slide .nom { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.inicio .slide .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 10px; }
+.inicio .cifra { flex-direction: row; align-items: baseline; gap: 5px; }
+.inicio .cifra b { font-size: 14px; }
+.inicio .cifra span { font-size: 11px; }
+.avance { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.avance .barrita { margin: 0; }
+.barrita { background: color-mix(in srgb, var(--text) 16%, transparent); }
+.concep .barrita i { background: color-mix(in srgb, var(--c) 70%, var(--text)); }
+/* Contraste en claro: el color de la asignatura se oscurece con la tinta */
+.inicio.concep .slide .sigla, .concep .prog b { color: color-mix(in srgb, var(--c) 50%, var(--text)); }
+.inicio .cuenta p .cuenta-sig { color: color-mix(in srgb, var(--c) 75%, var(--text)); }
+.inicio.concep .cuenta p .cuenta-sig { color: color-mix(in srgb, var(--c) 50%, var(--text)); }
+/* Fuera los últimos adornos: halo bajo la ruleta, ilustraciones y sombras de color */
+.inicio .escena::after, .inicio .slide .arte, .inicio .fsec::after { display: none; }
+.inicio .fsec:hover { transform: none; box-shadow: none; }
+.inicio .btn--primary, .inicio .btn--primary:hover, .inicio .busca-falsa:hover { box-shadow: none; }
+.inicio .hero h1 { letter-spacing: -.035em; }
+.inicio .hero { background: color-mix(in srgb, var(--fondo-inicio) 72%, transparent); }
+.inicio .punto, .inicio .carr-flechas .btn { border-radius: 10px; }
+@media (pointer: coarse) { .busca-falsa kbd { display: none; } }

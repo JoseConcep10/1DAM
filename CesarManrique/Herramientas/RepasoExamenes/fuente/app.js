@@ -445,25 +445,71 @@ function lluviaMonedas(a, fin) {
   setTimeout(() => premio.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-20px)' }], { duration: 400, fill: 'forwards' }), fino - 300);
   setTimeout(() => { capa.remove(); fin(); }, fino + 150);
 }
+/* ---------- Zona de repaso: progreso por asignatura, último documento y fondo topográfico ---------- */
+// Nota media (0-10) de los simulacros de la asignatura; los que no se han hecho cuentan como 0.
+// null si la asignatura no tiene ningún creador que guarde notas
+function progresoAsig(a) {
+  const con = a.examenes.filter(e => e.creador && PROGRESO[e.creador.ruta.split('/').pop()]);
+  if (!con.length) return null;
+  let suma = 0, hechos = 0;
+  con.forEach(e => { const p = progreso(e); if (p && p.media != null) { suma += Math.max(0, Math.min(10, p.media)); hechos++; } });
+  return { pct: Math.round(suma / (con.length * 10) * 100), hechos, total: con.length };
+}
+const LS_ULT = 'concep.repasoExamenes.ultimo';   // { h: hash, n: nombre, a: id de asignatura, t: fecha }
+const haceTexto = t => {
+  const m = Math.round((Date.now() - t) / 6e4);
+  if (!(m >= 0)) return '';
+  if (m < 2) return 'ahora mismo';
+  if (m < 60) return 'hace ' + m + ' min';
+  const h = Math.round(m / 60); if (h < 24) return 'hace ' + h + (h === 1 ? ' hora' : ' horas');
+  const d = Math.round(h / 24); return d === 1 ? 'ayer' : 'hace ' + d + ' días';
+};
+// Curvas de nivel: anillos deformados con senos alrededor de tres cimas. Siempre igual (sin azar)
+let TOPO = '';
+function topoSVG() {
+  if (TOPO) return TOPO;
+  let d = '';
+  [[1180, 230, 17, 1.15, .74, 0], [230, 820, 12, 1, .8, 1.7], [820, 1060, 8, 1.35, .6, 2.6]].forEach(([cx, cy, k, sx, sy, ph]) => {
+    for (let i = 1; i <= k; i++) {
+      const r = 22 + i * 30; let p = '';
+      for (let s = 0; s <= 72; s++) {
+        const t = s / 72 * Math.PI * 2;
+        const rr = r * (1 + .14 * Math.sin(3 * t + i * .33 + ph) + .07 * Math.sin(5 * t - i * .21 + ph * 2) + .035 * Math.sin(11 * t + i));
+        p += (s ? 'L' : 'M') + (cx + rr * Math.cos(t) * sx).toFixed(0) + ' ' + (cy + rr * Math.sin(t) * sy).toFixed(0);
+      }
+      d += '<path d="' + p + 'Z"' + (i % 5 === 0 ? ' class="maestra"' : '') + '/>';
+    }
+  });
+  return (TOPO = '<svg class="topo" viewBox="0 0 1600 1200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' + d + '</svg>');
+}
+const cuentaGrande = d => d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : d + '<small> días</small>';
+
 function vistaInicio() {
   const tot = Object.fromEntries(SECCIONES.map(s => [s.id, 0]));
   const tarjetas = ASIGNATURAS.map((a, k) => {
     const d = documentos(a);
     SECCIONES.forEach(s => { tot[s.id] += d[s.id].length; });
-    const cifras = SECCIONES.map(s => '<span class="cifra' + (d[s.id].length ? '' : ' cero') + '">' + s.ico + '<b>' + d[s.id].length + '</b><span>' + s.titulo + '</span></span>').join('');
+    const cifras = SECCIONES.map(s => '<span class="cifra' + (d[s.id].length ? '' : ' cero') + '"><b>' + d[s.id].length + '</b><span>' + s.titulo + '</span></span>').join('');
+    const pr = progresoAsig(a);
     return '<a class="slide" href="#/' + a.id + '" ' + varsColor(a) + ' data-k="' + k + '" aria-label="' + esc(nombreCompleto(a)) + '">' +
       '<span class="brillo" aria-hidden="true"></span>' + arte(a.id, 'arte') +
       '<span class="sigla">' + a.id + (a.ciclo ? '<small>' + a.ciclo + '</small>' : '') + '</span>' +
       '<span class="nom">' + esc(a.nombre) + '</span>' +
       '<span class="cifras">' + cifras + '</span>' +
+      '<span class="avance" title="Nota media de tus simulacros"><span class="barrita"><i style="width:' + (pr ? pr.pct : 0) + '%"></i></span>' +
+        '<span class="avance-t">' + (pr ? (pr.hechos ? '<b>' + pr.pct + ' %</b>' : 'Sin empezar') : 'Sin simulacros') + '</span></span>' +
       '<span class="entrar">Entrar ' + IC.arrow + '</span></a>';
   }).join('');
   // Próximos exámenes con su cuenta atrás
   const prox = proximos();
-  const bloqueProx = prox.length ? '<section class="pendientes proximos" aria-labelledby="h-prox"><h2 id="h-prox" class="mini">Próximos exámenes</h2><div class="pend-lista">' +
-    prox.map(p => '<a class="pend prox' + (p.d <= 2 ? ' ya' : '') + '" href="' + p.href + '" ' + varsColor(p.a) + '><span class="pend-sigla">' + p.a.id + '</span>' +
-      '<span class="pend-t">' + esc(p.titulo) + '<small>' + fechaCorta(p.fecha) + '</small></span><span class="prox-d">' + textoFalta(p.d) + '</span></a>').join('') +
-    '</div></section>' : '';
+  // Cuenta atrás grande al próximo examen (y los dos siguientes en una línea)
+  const p0 = prox[0], despues = prox.slice(1, 3);
+  const bloqueCuenta = p0
+    ? '<div class="cuenta" ' + varsColor(p0.a) + '><span class="antetitulo">Próximo examen</span><a class="cuenta-n" href="' + p0.href + '">' + cuentaGrande(p0.d) + '</a>' +
+      '<p><b class="cuenta-sig">' + p0.a.id + '</b> · ' + esc(p0.titulo) + ' · ' + fechaCorta(p0.fecha) + '</p>' +
+      (despues.length ? '<p class="cuenta-mas">Después: ' + despues.map(p => '<a href="' + p.href + '">' + p.a.id + ' · ' + esc(p.titulo) + '</a> (' + textoFalta(p.d).toLowerCase() + ')').join(', ') + '</p>' : '') +
+      '<a class="btn btn--claro" href="' + p0.href + '">Repasar ' + p0.a.id + ' ' + IC.arrow + '</a></div>'
+    : '<div class="cuenta"><span class="antetitulo">Próximo examen</span><p class="cuenta-nada">No hay exámenes con fecha a la vista.</p></div>';
   // Fallos pendientes de todos los creadores: un botón por examen que tenga alguno
   const pend = [];
   ASIGNATURAS.forEach(a => a.examenes.forEach(e => { const p = progreso(e); if (p && p.fallos) pend.push({ a, e, n: p.fallos }); }));
@@ -471,13 +517,27 @@ function vistaInicio() {
     pend.map(({ a, e, n }) => '<a class="pend" href="' + hrefFallos(a, e) + '" ' + varsColor(a) + '><span class="pend-sigla">' + a.id + '</span>' +
       '<span class="pend-t">' + esc(e.unidades) + '</span><span class="pend-n">' + n + (n === 1 ? ' fallo' : ' fallos') + '</span>' + IC.arrow + '</a>').join('') +
     '</div></section>' : '';
+  // Progreso de las 8 asignaturas en barras finas
+  const bloqueProg = '<section class="progreso" aria-labelledby="h-prog"><h2 id="h-prog" class="mini">Tu progreso</h2>' +
+    '<p class="progreso-nota">Nota media de tus simulacros en cada asignatura. Los que aún no has hecho cuentan como cero.</p><ul class="prog-lista">' +
+    ASIGNATURAS.map(a => { const pr = progresoAsig(a);
+      const txt = !pr ? 'Sin simulacros' : !pr.hechos ? 'Sin empezar' : pr.pct + ' %';
+      return '<li><a class="prog" href="#/' + a.id + '" ' + varsColor(a) + ' title="' + esc(nombreCompleto(a)) + (pr ? ' · ' + pr.hechos + ' de ' + pr.total + ' simulacros practicados' : '') + '">' +
+        '<b>' + a.id + '</b><span class="barrita"><i style="width:' + (pr ? pr.pct : 0) + '%"></i></span><span class="prog-v' + (pr && pr.hechos ? '' : ' nada') + '">' + txt + '</span></a></li>'; }).join('') +
+    '</ul></section>';
+  // Sigue donde lo dejaste: el último documento abierto en el visor
+  const ult = leerLS(LS_ULT), aUlt = ult && typeof ult.h === 'string' && /^#\//.test(ult.h) && ASIGNATURAS.find(a => a.id === ult.a);
+  const bloqueUlt = aUlt ? '<a class="seguir" href="' + esc(ult.h) + '" ' + varsColor(aUlt) + '><span class="antetitulo">Sigue donde lo dejaste</span>' +
+    '<span class="seguir-t"><span class="pend-sigla">' + aUlt.id + '</span><b>' + esc(String(ult.n || '')) + '</b></span><span class="seguir-c">' + haceTexto(+ult.t) + IC.arrow + '</span></a>' : '';
   const puntos = ASIGNATURAS.map((a, k) => '<button class="punto" type="button" data-ir="' + k + '" ' + varsColor(a) + ' aria-label="Ir a ' + esc(a.nombre) + '"><span class="dot"></span>' + a.id + '</button>').join('');
-  mount(topBar('<div class="modulo"><b>Repaso de exámenes</b><span>1.º DAM · CIFP César Manrique</span></div>', '<button class="secreto" type="button" tabindex="-1" aria-hidden="true" data-secreto></button>') +
-    '<main class="page fade-in"><section class="hero"><div class="halo" aria-hidden="true"></div><div><span class="eyebrow">Concep · 1.º DAM · 2026-2027</span>' +
-    '<h1>Repaso de exámenes</h1><p>Gira el carrusel y elige asignatura. Dentro tienes cuatro apartados: <b>Examen</b> para practicar, <b>Ejercicios</b> para hacerlos de uno en uno, <b>Resumen</b> para repasar y <b>Ayuda</b> para aprender paso a paso.</p></div>' +
-    '<div class="hero-stats">' + SECCIONES.map(s => '<div class="stat"><div class="v">' + tot[s.id] + '</div><div class="l">' + s.ico + s.titulo + '</div></div>').join('') + '</div></section>' +
-    '<button class="busca-falsa" type="button" data-buscar>' + IC.buscar + '<span>Busca un tema: normalización, git, XPath, quemaduras…</span><kbd>/</kbd></button>' +
-    bloqueProx + bloquePend +
+  mount(topBar('<div class="modulo"><b>Zona de repaso</b><span>1.º DAM · CIFP César Manrique</span></div>', '<button class="secreto" type="button" tabindex="-1" aria-hidden="true" data-secreto></button>') +
+    topoSVG() +
+    '<main class="page fade-in"><section class="hero mapa"><span class="reg reg-1" aria-hidden="true">1.º DAM · curso 2026-2027</span><span class="reg reg-2" aria-hidden="true">Una curva por tema</span>' +
+    '<div class="hero-txt"><span class="antetitulo">CIFP César Manrique · Desarrollo de Aplicaciones Multiplataforma</span>' +
+    '<h1>Zona de repaso</h1><p>' + tot.examen + ' exámenes de práctica, ' + tot.ejercicios + ' ejercicios, ' + tot.resumen + ' resúmenes y ' + tot.ayuda + ' guías paso a paso para las ocho asignaturas de primero.</p></div>' +
+    bloqueCuenta + '</section>' +
+    '<div class="atajos' + (bloqueUlt ? '' : ' solo') + '">' + bloqueUlt +
+    '<button class="busca-falsa" type="button" data-buscar>' + IC.buscar + '<span>Busca un tema: normalización, git, XPath, quemaduras…</span><kbd>/</kbd></button></div>' +
     '<section class="carrusel" aria-roledescription="carrusel" aria-labelledby="h-asigs">' +
       '<div class="carr-cab"><h2 id="h-asigs">Asignaturas <span class="pos" aria-live="polite"></span></h2>' +
       '<div class="carr-flechas"><button class="btn icon-btn" type="button" data-auto></button><button class="btn icon-btn" type="button" data-mover="-1" aria-label="Asignatura anterior">' + IC.back + '</button>' +
@@ -486,8 +546,9 @@ function vistaInicio() {
         '<div class="fondo" aria-hidden="true"></div><div class="aro">' + tarjetas + '</div>' + PALANCA + '</div>' +
       '<div class="puntos" role="group" aria-label="Ir a una asignatura">' + puntos + '</div>' +
       '<div class="ficha"></div>' +
-    '</section></main>');
-  document.title = 'Repaso de exámenes · CONCEP';
+    '</section><div class="balance">' + bloqueProg + bloquePend + '</div></main>');
+  app.firstElementChild.classList.add('inicio');
+  document.title = 'Zona de repaso · CONCEP';
   iniciarCarrusel();
 }
 
@@ -528,7 +589,16 @@ function iniciarCarrusel() {
   };
   let w = 300;
   let mostrado = 0, anim = 0;   // posición que se ve ahora (puede ser fraccionaria) y animación en curso
-  const medir = () => { w = slides[0].offsetWidth; pintar(rot); };
+  // La ficha reserva el alto de la asignatura más larga: si cambiara de alto al girar,
+  // la página daría saltos con el scroll bajado
+  const fijarAlto = () => {
+    ficha.style.minHeight = '';
+    let m = 0;
+    for (let k = 0; k < n; k++) { pintarFicha(k); m = Math.max(m, ficha.offsetHeight); }
+    if (actual >= 0) pintarFicha(actual);
+    ficha.style.minHeight = m + 'px';
+  };
+  const medir = () => { w = slides[0].offsetWidth; pintar(rot); fijarAlto(); };
   // Abanico: la de delante en el centro y el resto a los lados, giradas hacia dentro y más al fondo.
   // r puede ser fraccionario mientras se arrastra
   function pintar(r) {
@@ -549,6 +619,9 @@ function iniciarCarrusel() {
       if (actual !== -1 && (tirando || Casino.activo())) Casino.tic();
       actual = k;
       colorDe(fondo, k);
+      // Las curvas de nivel del fondo toman el color de la asignatura de delante
+      const raiz = app.firstElementChild, ca = ASIGNATURAS[k].color;
+      raiz.style.setProperty('--topo-osc', oscuro(ca) ? mezclar(ca, '#ffffff', .45) : ca); raiz.style.setProperty('--topo-cla', mezclar(ca, '#000000', lum(ca) > .2 ? .6 : 1));
       pintarFicha(k);
       const marca = ficha.querySelector('.marca');
       if (!sinMovimiento() && marca.animate) marca.animate([{ opacity: 0, transform: 'translateX(40px) rotate(-8deg)' }, { opacity: 1, transform: 'rotate(-8deg)' }], { duration: 700, easing: 'cubic-bezier(.22, .9, .25, 1)' });
@@ -813,7 +886,7 @@ function vistaAsignatura(a, secId) {
     '<div class="seccion">' + selector + '<div class="slider"><div class="pista">' + paneles + '</div></div></div>' + ruta +
     (d.examen.length || d.ayuda.length ? '<p class="aviso">Los exámenes y las ayudas se abren dentro de este menú. Si alguno no guarda tu progreso o no se ve bien, usa «Abrir aparte» para abrirlo en su propia pestaña.</p>' : '') +
     '</main>', a);
-  document.title = a.id + ' · Repaso de exámenes';
+  document.title = a.id + ' · Zona de repaso';
 
   const slider = app.querySelector('.slider'), pista = app.querySelector('.pista');
   const panels = [...pista.children], tabs = [...app.querySelectorAll('.sel')];
@@ -912,6 +985,8 @@ function vistaVisor(a, e, tipo, j, fallos) {
   const activa = app.querySelector('.qtab[aria-current="true"]');
   if (activa) activa.scrollIntoView({ inline: 'center', block: 'nearest' });
   document.title = nombre + ' · ' + a.id;
+  // Para «Sigue donde lo dejaste» en la portada
+  try { localStorage.setItem(LS_ULT, JSON.stringify({ h: location.hash, n: nombre, a: a.id, t: Date.now() })); } catch (err) { /* sin almacenamiento */ }
 }
 
 function router() {

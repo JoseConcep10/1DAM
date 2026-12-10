@@ -27,7 +27,7 @@ const icono = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><re
   leer('simbolo.svg.html').replace(/^[\s\S]*?<defs>([\s\S]*?)<\/defs>[\s\S]*?<symbol[^>]*>([\s\S]*?)<\/symbol>[\s\S]*$/, '<defs>$1</defs><g transform="translate(20 20) scale(.8)">$2</g>') + '</svg>';
 escribir('../icono.svg', icono);
 escribir('../manifest.webmanifest', JSON.stringify({
-  name: 'Repaso de exámenes · 1.º DAM', short_name: 'Repaso DAM', lang: 'es',
+  name: 'Zona de repaso · 1.º DAM', short_name: 'Zona de repaso', lang: 'es',
   start_url: 'RepasoExamenes.html', scope: '../../../', display: 'standalone',
   background_color: '#0B0B0C', theme_color: '#0B0B0C',
   icons: [{ src: 'icono.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }]
