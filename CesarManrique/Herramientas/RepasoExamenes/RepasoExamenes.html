@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Repaso de exámenes · CONCEP</title>
+<title>Zona de repaso · CONCEP</title>
 <meta name="description" content="Menú general de repaso de exámenes de 1.º de DAM: un apartado por asignatura y por examen.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23FF007A'/%3E%3Cstop offset='.5' stop-color='%237A22FF'/%3E%3Cstop offset='1' stop-color='%230052FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%230B0B0C'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='url(%23g)' stroke-width='3' stroke-dasharray='40 6'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
@@ -573,7 +573,7 @@ body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en e
   .hero { grid-template-columns: 1fr; }
   .stat { min-width: 0; padding: 12px; }
   .hero-stats { flex-wrap: wrap; }
-  .ficha { grid-template-columns: 1fr; }
+  .ficha { grid-template-columns: 1fr; align-content: start; }
   .stat { flex: 1; }
 }
 @media (max-width: 640px) {
@@ -732,6 +732,147 @@ body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en e
   .selector .sel { padding: 0 4px; font-size: 13px; }
   .selector .sel .cuenta { display: none; }
 }
+
+/* ===== Zona de repaso: portada con curvas de nivel (sesión 3.24, 10-12-2026) =====
+   Sin ilustraciones repetidas, halos, cristal ni rejilla de puntos: el fondo son curvas de nivel
+   con el color de la asignatura de delante (--topo-osc / --topo-cla, los pone app.js al girar) */
+.inicio { --fondo-inicio: #0B0B0C; background: var(--fondo-inicio); }
+.inicio.concep { --fondo-inicio: #F6F5F1; }
+.inicio::before, .inicio::after { display: none; }
+.inicio .topo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; fill: none; stroke: var(--topo-osc, #7A22FF); stroke-width: .9; opacity: .4; transition: stroke .6s ease; }
+.inicio .topo .maestra { stroke-width: 1.7; }
+.inicio.concep .topo { stroke: var(--topo-cla, #555); opacity: .32; }
+.inicio .top { background: color-mix(in srgb, var(--fondo-inicio) 94%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Etiquetas en minúscula normal (sin mayúsculas espaciadas ni texto en degradado) */
+.inicio .antetitulo, .inicio .eyebrow { display: block; font: 500 12.5px/1.3 var(--f-prosa); letter-spacing: 0; text-transform: none; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--text-2); }
+.inicio .mini, .inicio .carr-cab h2 { font: 600 15px/1.2 var(--f-titulo); letter-spacing: -.01em; text-transform: none; color: var(--text); }
+.inicio .carr-cab .pos { font: 400 13px var(--f-prosa); letter-spacing: 0; }
+
+/* Cabecera como una hoja de mapa: marco fino con dos rótulos en el borde */
+.inicio .hero { grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr); gap: 44px; align-items: end; margin-top: 10px; padding: 34px 34px 30px; border: 1px solid color-mix(in srgb, var(--text) 16%, transparent); border-radius: 8px; }
+.inicio .reg { position: absolute; top: -8px; padding: 0 8px; background: var(--fondo-inicio); font: 400 11.5px/16px var(--f-prosa); color: var(--text-2); }
+.inicio .reg-1 { left: 18px; }
+.inicio .reg-2 { right: 18px; top: auto; bottom: -8px; }
+.inicio .hero h1 { font: 600 clamp(42px, 5.6vw, 70px)/.96 var(--f-titulo); letter-spacing: -.05em; margin: 12px 0 16px; max-width: none; }
+.inicio .hero p { font: 400 15px/1.6 var(--f-prosa); max-width: 54ch; }
+.inicio .cuenta { --c: var(--c0, var(--text)); padding-left: 28px; border-left: 1px solid color-mix(in srgb, var(--text) 16%, transparent); }
+.cuenta-n { display: block; margin: 4px 0 10px; font: 300 clamp(48px, 5.4vw, 68px)/1 var(--f-titulo); letter-spacing: -.045em; color: var(--text); text-decoration: none; }
+.cuenta-n small { font-size: .32em; font-weight: 400; letter-spacing: 0; color: var(--text-2); }
+.inicio .cuenta p { margin: 0 0 6px; font: 400 14px/1.5 var(--f-prosa); color: var(--text-2); }
+.cuenta-sig { color: color-mix(in srgb, var(--c) 75%, var(--text)); font-weight: 600; }
+.cuenta-mas a { color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--text) 30%, transparent); text-underline-offset: 3px; }
+.cuenta-nada { font-size: 14px; }
+.btn--claro { margin-top: 12px; background: #EDEDEF; border-color: transparent; color: #0B0B0C; font-weight: 600; }
+.btn--claro:hover { background: #fff; }
+.concep .btn--claro { background: #0B0B0C; color: #fff; }
+.concep .btn--claro:hover { background: #26262B; }
+
+/* Sigue donde lo dejaste + buscador */
+.atajos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px; margin-top: 18px; }
+.atajos.solo { grid-template-columns: minmax(0, 1fr); }
+.inicio .atajos .busca-falsa { margin: 0; max-width: none; min-height: 100%; border-radius: 10px; }
+.seguir { --c: var(--c0); display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); text-decoration: none; transition: border-color var(--dur-2); }
+.seguir:hover { border-color: color-mix(in srgb, var(--c) 60%, var(--border-strong)); }
+.seguir-t { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.seguir-t .pend-sigla { height: 24px; min-width: 36px; font-size: 11px; }
+.seguir-t b { font: 600 14px var(--f-prosa); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seguir-c { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+.seguir-c svg { width: 14px; height: 14px; }
+.inicio .atajos .seguir { flex-direction: row; align-items: center; flex-wrap: wrap; column-gap: 14px; }
+.inicio .atajos .seguir .antetitulo { flex-basis: 100%; }
+.inicio .atajos .seguir-t { flex: 1; }
+
+/* Ruleta: tarjetas macizas, sin brillo ni franja; cifras en una línea y barra de progreso */
+.inicio .fondo { display: none; }
+.inicio .slide { background: var(--surface); border-color: var(--border-strong); box-shadow: none; gap: 8px; }
+.inicio.concep .slide { background: #fff; box-shadow: 0 1px 0 var(--border); }
+.inicio .slide::before, .inicio .slide .brillo { display: none; }
+.inicio .slide .arte { opacity: .45; }
+.inicio .slide.activa { border-color: color-mix(in srgb, var(--c) 70%, transparent); background: color-mix(in srgb, var(--c) 9%, var(--surface)); box-shadow: 0 34px 60px -42px rgba(0, 0, 0, .9); }
+.inicio.concep .slide.activa { background: color-mix(in srgb, var(--c) 7%, #fff); box-shadow: 0 30px 50px -40px rgba(11, 11, 12, .5); }
+.inicio .slide .sigla { font: 600 38px/1 var(--f-titulo); letter-spacing: -.045em; color: color-mix(in srgb, var(--c) 72%, var(--text)); }
+.inicio .slide .nom { font: 500 15px/1.3 var(--f-prosa); color: var(--text); letter-spacing: 0; }
+.inicio .slide .cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+.inicio .cifra { display: flex; flex-direction: column; padding: 0; border: 0; background: none; }
+.inicio .cifra b { font: 600 16px/1.1 var(--f-titulo); }
+.inicio .cifra span { margin: 0; overflow: hidden; text-overflow: ellipsis; font: 400 10.5px/1.3 var(--f-prosa); letter-spacing: 0; text-transform: none; color: var(--text-2); }
+.inicio .cifra.cero b { color: var(--text-2); }
+.avance { display: block; }
+.avance-t { display: flex; justify-content: space-between; font: 400 11.5px/1.2 var(--f-prosa); color: var(--text-2); }
+.avance-t b { color: var(--text); font-weight: 600; }
+.barrita { display: block; height: 3px; margin-top: 6px; border-radius: 2px; background: color-mix(in srgb, var(--text) 12%, transparent); overflow: hidden; }
+.barrita i { display: block; height: 100%; border-radius: inherit; background: var(--c); }
+.inicio .slide .entrar { height: 30px; }
+
+/* Ficha: superficie lisa, sin ilustración de fondo ni icono encima de cada apartado */
+.inicio .ficha { background: color-mix(in srgb, var(--surface) 96%, transparent); border-color: var(--border-strong); }
+.inicio.concep .ficha { background: #fff; }
+.inicio .ficha::before, .inicio .ficha .marca, .inicio .fsec-deco, .inicio .fsec-ico { display: none; }
+.inicio .ficha-cab h3 { font-weight: 600; letter-spacing: -.025em; }
+.inicio .fsec { background: transparent; border-color: var(--border); }
+.inicio .fsec-top { justify-content: flex-start; }
+.inicio .fsec-n { font-weight: 600; }
+.inicio .fsec-t { font-family: var(--f-prosa); }
+
+/* Progreso de las 8 asignaturas y fallos pendientes */
+.balance { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 30px; }
+.balance:not(:has(.pendientes)) { grid-template-columns: minmax(0, 1fr); }
+.balance .pendientes { margin: 0; }
+.progreso { padding: 20px 22px 14px; border: 1px solid var(--border-strong); border-radius: 12px; background: color-mix(in srgb, var(--surface) 96%, transparent); }
+.concep .progreso { background: #fff; }
+.progreso .mini { margin: 0; }
+.progreso-nota { margin: 4px 0 10px; font: 400 12.5px/1.45 var(--f-prosa); color: var(--text-2); }
+.prog-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+.prog { --c: var(--c0); display: grid; grid-template-columns: 40px minmax(0, 1fr) 96px; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); color: var(--text-2); text-decoration: none; font: 400 12.5px var(--f-prosa); }
+.prog b { font: 600 12px var(--f-ui); color: color-mix(in srgb, var(--c) 75%, var(--text)); }
+.prog .barrita { margin: 0; height: 4px; }
+.prog-v { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.prog-v.nada { color: var(--text-2); }
+.prog:hover .prog-v { color: var(--text); }
+.prog:hover b { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (min-width: 641px) and (max-height: 820px) {
+  .inicio .hero { padding: 26px 30px 24px; }
+  .inicio .hero h1 { font-size: clamp(38px, 4.6vw, 56px); margin: 8px 0 12px; }
+  .cuenta-n { font-size: clamp(42px, 4.4vw, 56px); }
+}
+@media (max-width: 860px) {
+  .inicio .hero { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .inicio .cuenta { padding: 20px 0 0; border-left: 0; border-top: 1px solid color-mix(in srgb, var(--text) 16%, transparent); }
+  .atajos, .balance { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .inicio .hero { padding: 26px 18px 22px; margin-top: 6px; }
+  .inicio .reg-2 { display: none; }
+  .prog-lista { grid-template-columns: minmax(0, 1fr); }
+  .prog { grid-template-columns: 40px minmax(0, 1fr) 90px; }
+
+
+}
+@media (prefers-reduced-motion: reduce) { .inicio .topo { transition: none; } }
+/* Ajustes tras la auditoría de diseño (3.24) */
+.inicio .slide { border-color: color-mix(in srgb, var(--text) 22%, transparent); }
+.inicio .slide .nom { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.inicio .slide .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 10px; }
+.inicio .cifra { flex-direction: row; align-items: baseline; gap: 5px; }
+.inicio .cifra b { font-size: 14px; }
+.inicio .cifra span { font-size: 11px; }
+.avance { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.avance .barrita { margin: 0; }
+.barrita { background: color-mix(in srgb, var(--text) 16%, transparent); }
+.concep .barrita i { background: color-mix(in srgb, var(--c) 70%, var(--text)); }
+/* Contraste en claro: el color de la asignatura se oscurece con la tinta */
+.inicio.concep .slide .sigla, .concep .prog b { color: color-mix(in srgb, var(--c) 50%, var(--text)); }
+.inicio .cuenta p .cuenta-sig { color: color-mix(in srgb, var(--c) 75%, var(--text)); }
+.inicio.concep .cuenta p .cuenta-sig { color: color-mix(in srgb, var(--c) 50%, var(--text)); }
+/* Fuera los últimos adornos: halo bajo la ruleta, ilustraciones y sombras de color */
+.inicio .escena::after, .inicio .slide .arte, .inicio .fsec::after { display: none; }
+.inicio .fsec:hover { transform: none; box-shadow: none; }
+.inicio .btn--primary, .inicio .btn--primary:hover, .inicio .busca-falsa:hover { box-shadow: none; }
+.inicio .hero h1 { letter-spacing: -.035em; }
+.inicio .hero { background: color-mix(in srgb, var(--fondo-inicio) 72%, transparent); }
+.inicio .punto, .inicio .carr-flechas .btn { border-radius: 10px; }
+@media (pointer: coarse) { .busca-falsa kbd { display: none; } }
 
 </style>
 </head>
@@ -1128,7 +1269,7 @@ const leerTema = () => {
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 };
 // Versión de esta publicación (la pone build.js): los creadores se piden con ella y la caché sirve hasta la siguiente
-const VERSION = '202612092305';
+const VERSION = '202612100317';
 // Pantalla táctil sin ratón: el carrusel no gira solo
 const tactil = () => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 const guardarTema = t => { try { localStorage.setItem(LS, t); } catch (e) { /* sin almacenamiento: no pasa nada */ } };
@@ -1556,25 +1697,71 @@ function lluviaMonedas(a, fin) {
   setTimeout(() => premio.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-20px)' }], { duration: 400, fill: 'forwards' }), fino - 300);
   setTimeout(() => { capa.remove(); fin(); }, fino + 150);
 }
+/* ---------- Zona de repaso: progreso por asignatura, último documento y fondo topográfico ---------- */
+// Nota media (0-10) de los simulacros de la asignatura; los que no se han hecho cuentan como 0.
+// null si la asignatura no tiene ningún creador que guarde notas
+function progresoAsig(a) {
+  const con = a.examenes.filter(e => e.creador && PROGRESO[e.creador.ruta.split('/').pop()]);
+  if (!con.length) return null;
+  let suma = 0, hechos = 0;
+  con.forEach(e => { const p = progreso(e); if (p && p.media != null) { suma += Math.max(0, Math.min(10, p.media)); hechos++; } });
+  return { pct: Math.round(suma / (con.length * 10) * 100), hechos, total: con.length };
+}
+const LS_ULT = 'concep.repasoExamenes.ultimo';   // { h: hash, n: nombre, a: id de asignatura, t: fecha }
+const haceTexto = t => {
+  const m = Math.round((Date.now() - t) / 6e4);
+  if (!(m >= 0)) return '';
+  if (m < 2) return 'ahora mismo';
+  if (m < 60) return 'hace ' + m + ' min';
+  const h = Math.round(m / 60); if (h < 24) return 'hace ' + h + (h === 1 ? ' hora' : ' horas');
+  const d = Math.round(h / 24); return d === 1 ? 'ayer' : 'hace ' + d + ' días';
+};
+// Curvas de nivel: anillos deformados con senos alrededor de tres cimas. Siempre igual (sin azar)
+let TOPO = '';
+function topoSVG() {
+  if (TOPO) return TOPO;
+  let d = '';
+  [[1180, 230, 17, 1.15, .74, 0], [230, 820, 12, 1, .8, 1.7], [820, 1060, 8, 1.35, .6, 2.6]].forEach(([cx, cy, k, sx, sy, ph]) => {
+    for (let i = 1; i <= k; i++) {
+      const r = 22 + i * 30; let p = '';
+      for (let s = 0; s <= 72; s++) {
+        const t = s / 72 * Math.PI * 2;
+        const rr = r * (1 + .14 * Math.sin(3 * t + i * .33 + ph) + .07 * Math.sin(5 * t - i * .21 + ph * 2) + .035 * Math.sin(11 * t + i));
+        p += (s ? 'L' : 'M') + (cx + rr * Math.cos(t) * sx).toFixed(0) + ' ' + (cy + rr * Math.sin(t) * sy).toFixed(0);
+      }
+      d += '<path d="' + p + 'Z"' + (i % 5 === 0 ? ' class="maestra"' : '') + '/>';
+    }
+  });
+  return (TOPO = '<svg class="topo" viewBox="0 0 1600 1200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' + d + '</svg>');
+}
+const cuentaGrande = d => d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : d + '<small> días</small>';
+
 function vistaInicio() {
   const tot = Object.fromEntries(SECCIONES.map(s => [s.id, 0]));
   const tarjetas = ASIGNATURAS.map((a, k) => {
     const d = documentos(a);
     SECCIONES.forEach(s => { tot[s.id] += d[s.id].length; });
-    const cifras = SECCIONES.map(s => '<span class="cifra' + (d[s.id].length ? '' : ' cero') + '">' + s.ico + '<b>' + d[s.id].length + '</b><span>' + s.titulo + '</span></span>').join('');
+    const cifras = SECCIONES.map(s => '<span class="cifra' + (d[s.id].length ? '' : ' cero') + '"><b>' + d[s.id].length + '</b><span>' + s.titulo + '</span></span>').join('');
+    const pr = progresoAsig(a);
     return '<a class="slide" href="#/' + a.id + '" ' + varsColor(a) + ' data-k="' + k + '" aria-label="' + esc(nombreCompleto(a)) + '">' +
       '<span class="brillo" aria-hidden="true"></span>' + arte(a.id, 'arte') +
       '<span class="sigla">' + a.id + (a.ciclo ? '<small>' + a.ciclo + '</small>' : '') + '</span>' +
       '<span class="nom">' + esc(a.nombre) + '</span>' +
       '<span class="cifras">' + cifras + '</span>' +
+      '<span class="avance" title="Nota media de tus simulacros"><span class="barrita"><i style="width:' + (pr ? pr.pct : 0) + '%"></i></span>' +
+        '<span class="avance-t">' + (pr ? (pr.hechos ? '<b>' + pr.pct + ' %</b>' : 'Sin empezar') : 'Sin simulacros') + '</span></span>' +
       '<span class="entrar">Entrar ' + IC.arrow + '</span></a>';
   }).join('');
   // Próximos exámenes con su cuenta atrás
   const prox = proximos();
-  const bloqueProx = prox.length ? '<section class="pendientes proximos" aria-labelledby="h-prox"><h2 id="h-prox" class="mini">Próximos exámenes</h2><div class="pend-lista">' +
-    prox.map(p => '<a class="pend prox' + (p.d <= 2 ? ' ya' : '') + '" href="' + p.href + '" ' + varsColor(p.a) + '><span class="pend-sigla">' + p.a.id + '</span>' +
-      '<span class="pend-t">' + esc(p.titulo) + '<small>' + fechaCorta(p.fecha) + '</small></span><span class="prox-d">' + textoFalta(p.d) + '</span></a>').join('') +
-    '</div></section>' : '';
+  // Cuenta atrás grande al próximo examen (y los dos siguientes en una línea)
+  const p0 = prox[0], despues = prox.slice(1, 3);
+  const bloqueCuenta = p0
+    ? '<div class="cuenta" ' + varsColor(p0.a) + '><span class="antetitulo">Próximo examen</span><a class="cuenta-n" href="' + p0.href + '">' + cuentaGrande(p0.d) + '</a>' +
+      '<p><b class="cuenta-sig">' + p0.a.id + '</b> · ' + esc(p0.titulo) + ' · ' + fechaCorta(p0.fecha) + '</p>' +
+      (despues.length ? '<p class="cuenta-mas">Después: ' + despues.map(p => '<a href="' + p.href + '">' + p.a.id + ' · ' + esc(p.titulo) + '</a> (' + textoFalta(p.d).toLowerCase() + ')').join(', ') + '</p>' : '') +
+      '<a class="btn btn--claro" href="' + p0.href + '">Repasar ' + p0.a.id + ' ' + IC.arrow + '</a></div>'
+    : '<div class="cuenta"><span class="antetitulo">Próximo examen</span><p class="cuenta-nada">No hay exámenes con fecha a la vista.</p></div>';
   // Fallos pendientes de todos los creadores: un botón por examen que tenga alguno
   const pend = [];
   ASIGNATURAS.forEach(a => a.examenes.forEach(e => { const p = progreso(e); if (p && p.fallos) pend.push({ a, e, n: p.fallos }); }));
@@ -1582,13 +1769,27 @@ function vistaInicio() {
     pend.map(({ a, e, n }) => '<a class="pend" href="' + hrefFallos(a, e) + '" ' + varsColor(a) + '><span class="pend-sigla">' + a.id + '</span>' +
       '<span class="pend-t">' + esc(e.unidades) + '</span><span class="pend-n">' + n + (n === 1 ? ' fallo' : ' fallos') + '</span>' + IC.arrow + '</a>').join('') +
     '</div></section>' : '';
+  // Progreso de las 8 asignaturas en barras finas
+  const bloqueProg = '<section class="progreso" aria-labelledby="h-prog"><h2 id="h-prog" class="mini">Tu progreso</h2>' +
+    '<p class="progreso-nota">Nota media de tus simulacros en cada asignatura. Los que aún no has hecho cuentan como cero.</p><ul class="prog-lista">' +
+    ASIGNATURAS.map(a => { const pr = progresoAsig(a);
+      const txt = !pr ? 'Sin simulacros' : !pr.hechos ? 'Sin empezar' : pr.pct + ' %';
+      return '<li><a class="prog" href="#/' + a.id + '" ' + varsColor(a) + ' title="' + esc(nombreCompleto(a)) + (pr ? ' · ' + pr.hechos + ' de ' + pr.total + ' simulacros practicados' : '') + '">' +
+        '<b>' + a.id + '</b><span class="barrita"><i style="width:' + (pr ? pr.pct : 0) + '%"></i></span><span class="prog-v' + (pr && pr.hechos ? '' : ' nada') + '">' + txt + '</span></a></li>'; }).join('') +
+    '</ul></section>';
+  // Sigue donde lo dejaste: el último documento abierto en el visor
+  const ult = leerLS(LS_ULT), aUlt = ult && typeof ult.h === 'string' && /^#\//.test(ult.h) && ASIGNATURAS.find(a => a.id === ult.a);
+  const bloqueUlt = aUlt ? '<a class="seguir" href="' + esc(ult.h) + '" ' + varsColor(aUlt) + '><span class="antetitulo">Sigue donde lo dejaste</span>' +
+    '<span class="seguir-t"><span class="pend-sigla">' + aUlt.id + '</span><b>' + esc(String(ult.n || '')) + '</b></span><span class="seguir-c">' + haceTexto(+ult.t) + IC.arrow + '</span></a>' : '';
   const puntos = ASIGNATURAS.map((a, k) => '<button class="punto" type="button" data-ir="' + k + '" ' + varsColor(a) + ' aria-label="Ir a ' + esc(a.nombre) + '"><span class="dot"></span>' + a.id + '</button>').join('');
-  mount(topBar('<div class="modulo"><b>Repaso de exámenes</b><span>1.º DAM · CIFP César Manrique</span></div>', '<button class="secreto" type="button" tabindex="-1" aria-hidden="true" data-secreto></button>') +
-    '<main class="page fade-in"><section class="hero"><div class="halo" aria-hidden="true"></div><div><span class="eyebrow">Concep · 1.º DAM · 2026-2027</span>' +
-    '<h1>Repaso de exámenes</h1><p>Gira el carrusel y elige asignatura. Dentro tienes cuatro apartados: <b>Examen</b> para practicar, <b>Ejercicios</b> para hacerlos de uno en uno, <b>Resumen</b> para repasar y <b>Ayuda</b> para aprender paso a paso.</p></div>' +
-    '<div class="hero-stats">' + SECCIONES.map(s => '<div class="stat"><div class="v">' + tot[s.id] + '</div><div class="l">' + s.ico + s.titulo + '</div></div>').join('') + '</div></section>' +
-    '<button class="busca-falsa" type="button" data-buscar>' + IC.buscar + '<span>Busca un tema: normalización, git, XPath, quemaduras…</span><kbd>/</kbd></button>' +
-    bloqueProx + bloquePend +
+  mount(topBar('<div class="modulo"><b>Zona de repaso</b><span>1.º DAM · CIFP César Manrique</span></div>', '<button class="secreto" type="button" tabindex="-1" aria-hidden="true" data-secreto></button>') +
+    topoSVG() +
+    '<main class="page fade-in"><section class="hero mapa"><span class="reg reg-1" aria-hidden="true">1.º DAM · curso 2026-2027</span><span class="reg reg-2" aria-hidden="true">Una curva por tema</span>' +
+    '<div class="hero-txt"><span class="antetitulo">CIFP César Manrique · Desarrollo de Aplicaciones Multiplataforma</span>' +
+    '<h1>Zona de repaso</h1><p>' + tot.examen + ' exámenes de práctica, ' + tot.ejercicios + ' ejercicios, ' + tot.resumen + ' resúmenes y ' + tot.ayuda + ' guías paso a paso para las ocho asignaturas de primero.</p></div>' +
+    bloqueCuenta + '</section>' +
+    '<div class="atajos' + (bloqueUlt ? '' : ' solo') + '">' + bloqueUlt +
+    '<button class="busca-falsa" type="button" data-buscar>' + IC.buscar + '<span>Busca un tema: normalización, git, XPath, quemaduras…</span><kbd>/</kbd></button></div>' +
     '<section class="carrusel" aria-roledescription="carrusel" aria-labelledby="h-asigs">' +
       '<div class="carr-cab"><h2 id="h-asigs">Asignaturas <span class="pos" aria-live="polite"></span></h2>' +
       '<div class="carr-flechas"><button class="btn icon-btn" type="button" data-auto></button><button class="btn icon-btn" type="button" data-mover="-1" aria-label="Asignatura anterior">' + IC.back + '</button>' +
@@ -1597,8 +1798,9 @@ function vistaInicio() {
         '<div class="fondo" aria-hidden="true"></div><div class="aro">' + tarjetas + '</div>' + PALANCA + '</div>' +
       '<div class="puntos" role="group" aria-label="Ir a una asignatura">' + puntos + '</div>' +
       '<div class="ficha"></div>' +
-    '</section></main>');
-  document.title = 'Repaso de exámenes · CONCEP';
+    '</section><div class="balance">' + bloqueProg + bloquePend + '</div></main>');
+  app.firstElementChild.classList.add('inicio');
+  document.title = 'Zona de repaso · CONCEP';
   iniciarCarrusel();
 }
 
@@ -1639,7 +1841,16 @@ function iniciarCarrusel() {
   };
   let w = 300;
   let mostrado = 0, anim = 0;   // posición que se ve ahora (puede ser fraccionaria) y animación en curso
-  const medir = () => { w = slides[0].offsetWidth; pintar(rot); };
+  // La ficha reserva el alto de la asignatura más larga: si cambiara de alto al girar,
+  // la página daría saltos con el scroll bajado
+  const fijarAlto = () => {
+    ficha.style.minHeight = '';
+    let m = 0;
+    for (let k = 0; k < n; k++) { pintarFicha(k); m = Math.max(m, ficha.offsetHeight); }
+    if (actual >= 0) pintarFicha(actual);
+    ficha.style.minHeight = m + 'px';
+  };
+  const medir = () => { w = slides[0].offsetWidth; pintar(rot); fijarAlto(); };
   // Abanico: la de delante en el centro y el resto a los lados, giradas hacia dentro y más al fondo.
   // r puede ser fraccionario mientras se arrastra
   function pintar(r) {
@@ -1660,6 +1871,9 @@ function iniciarCarrusel() {
       if (actual !== -1 && (tirando || Casino.activo())) Casino.tic();
       actual = k;
       colorDe(fondo, k);
+      // Las curvas de nivel del fondo toman el color de la asignatura de delante
+      const raiz = app.firstElementChild, ca = ASIGNATURAS[k].color;
+      raiz.style.setProperty('--topo-osc', oscuro(ca) ? mezclar(ca, '#ffffff', .45) : ca); raiz.style.setProperty('--topo-cla', mezclar(ca, '#000000', lum(ca) > .2 ? .6 : 1));
       pintarFicha(k);
       const marca = ficha.querySelector('.marca');
       if (!sinMovimiento() && marca.animate) marca.animate([{ opacity: 0, transform: 'translateX(40px) rotate(-8deg)' }, { opacity: 1, transform: 'rotate(-8deg)' }], { duration: 700, easing: 'cubic-bezier(.22, .9, .25, 1)' });
@@ -1924,7 +2138,7 @@ function vistaAsignatura(a, secId) {
     '<div class="seccion">' + selector + '<div class="slider"><div class="pista">' + paneles + '</div></div></div>' + ruta +
     (d.examen.length || d.ayuda.length ? '<p class="aviso">Los exámenes y las ayudas se abren dentro de este menú. Si alguno no guarda tu progreso o no se ve bien, usa «Abrir aparte» para abrirlo en su propia pestaña.</p>' : '') +
     '</main>', a);
-  document.title = a.id + ' · Repaso de exámenes';
+  document.title = a.id + ' · Zona de repaso';
 
   const slider = app.querySelector('.slider'), pista = app.querySelector('.pista');
   const panels = [...pista.children], tabs = [...app.querySelectorAll('.sel')];
@@ -2023,6 +2237,8 @@ function vistaVisor(a, e, tipo, j, fallos) {
   const activa = app.querySelector('.qtab[aria-current="true"]');
   if (activa) activa.scrollIntoView({ inline: 'center', block: 'nearest' });
   document.title = nombre + ' · ' + a.id;
+  // Para «Sigue donde lo dejaste» en la portada
+  try { localStorage.setItem(LS_ULT, JSON.stringify({ h: location.hash, n: nombre, a: a.id, t: Date.now() })); } catch (err) { /* sin almacenamiento */ }
 }
 
 function router() {
