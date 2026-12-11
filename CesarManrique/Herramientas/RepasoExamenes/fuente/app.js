@@ -510,10 +510,11 @@ function vistaInicio() {
   // Fallos pendientes de todos los creadores: un botón por examen que tenga alguno
   const pend = [];
   ASIGNATURAS.forEach(a => a.examenes.forEach(e => { const p = progreso(e); if (p && p.fallos) pend.push({ a, e, n: p.fallos }); }));
-  const bloquePend = pend.length ? '<section class="pendientes" aria-labelledby="h-pend"><h2 id="h-pend" class="mini">Tus fallos pendientes</h2><div class="pend-lista">' +
-    pend.map(({ a, e, n }) => '<a class="pend" href="' + hrefFallos(a, e) + '" ' + varsColor(a) + '><span class="pend-sigla">' + a.id + '</span>' +
-      '<span class="pend-t">' + esc(e.unidades) + '</span><span class="pend-n">' + n + (n === 1 ? ' fallo' : ' fallos') + '</span>' + IC.arrow + '</a>').join('') +
-    '</div></section>' : '';
+  const bloquePend = pend.length ? '<section class="pendientes" aria-labelledby="h-pend"><h2 id="h-pend" class="mini">Tus fallos pendientes</h2>' +
+    '<p class="progreso-nota">Elige uno y repasa solo las preguntas que fallaste.</p><ul class="pend-lista">' +
+    pend.map(({ a, e, n }) => '<li><a class="pend" href="' + hrefFallos(a, e) + '"><b>' + a.id + '</b>' +
+      '<span class="pend-t">' + esc(e.unidades) + '</span><span class="pend-n"><strong>' + n + '</strong>' + (n === 1 ? ' fallo' : ' fallos') + '</span>' + IC.arrow + '</a></li>').join('') +
+    '</ul></section>' : '';
   // Progreso de las 8 asignaturas en barras finas
   const bloqueProg = '<section class="progreso" aria-labelledby="h-prog"><h2 id="h-prog" class="mini">Tu progreso</h2>' +
     '<p class="progreso-nota">Nota media de tus simulacros en cada asignatura. Los que aún no has hecho cuentan como cero.</p><ul class="prog-lista">' +
