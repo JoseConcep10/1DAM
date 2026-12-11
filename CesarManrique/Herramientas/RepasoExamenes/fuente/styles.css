@@ -260,7 +260,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ex-fallos svg { width: 16px; height: 16px; }
 .pendientes { margin-top: 26px; }
 /* Lista en columnas iguales, con el mismo trazo que «Tu progreso»: nada depende del largo del texto */
-.pend-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); column-gap: 28px; }
+.pend-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); column-gap: 28px; }
 .pend { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 14px; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; font: 400 12.5px var(--f-prosa); white-space: nowrap; }
 .pend b { font: 600 12px var(--f-ui); }
 .pend-t { overflow: hidden; text-overflow: ellipsis; }
@@ -654,9 +654,11 @@ body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en e
 .inicio .fsec-t { font-family: var(--f-prosa); }
 
 /* Progreso de las 8 asignaturas y fallos pendientes */
-.balance { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 30px; }
+.balance { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px 56px; align-items: stretch; margin-top: 30px; }
 .balance:not(:has(.pendientes)) { grid-template-columns: minmax(0, 1fr); }
-.balance .pendientes { margin: 0; }
+.balance .pendientes { position: relative; margin: 0; }
+/* Línea entre los dos bloques cuando van uno al lado del otro */
+.balance .pendientes::before { content: ""; position: absolute; top: 0; bottom: 0; left: -28px; width: 1px; background: var(--border-strong); }
 .progreso, .balance .pendientes { padding: 18px 0 0; border: 0; border-top: 1px solid var(--border-strong); border-radius: var(--r-panel); background: color-mix(in srgb, var(--fondo-inicio) 80%, transparent); }
 .progreso .mini, .pendientes .mini { margin: 0; }
 .progreso-nota { margin: 4px 0 10px; font: 400 12.5px/1.45 var(--f-prosa); color: var(--text-2); }
@@ -672,6 +674,7 @@ body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en e
 @media (max-width: 860px) {
   .inicio .hero { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .balance { grid-template-columns: minmax(0, 1fr); }
+  .balance .pendientes::before { content: none; }
 }
 @media (max-width: 640px) {
   .inicio .hero h1 { font-size: 30px; }
