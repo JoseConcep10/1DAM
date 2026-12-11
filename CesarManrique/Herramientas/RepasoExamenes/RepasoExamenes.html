@@ -1331,7 +1331,7 @@ const leerTema = () => {
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 };
 // Versión de esta publicación (la pone build.js): los creadores se piden con ella y la caché sirve hasta la siguiente
-const VERSION = '202612110442';
+const VERSION = '202612110524';
 // Pantalla táctil sin ratón: el carrusel no gira solo
 const tactil = () => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 const guardarTema = t => { try { localStorage.setItem(LS, t); } catch (e) { /* sin almacenamiento: no pasa nada */ } };
