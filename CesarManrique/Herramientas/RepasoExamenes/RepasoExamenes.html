@@ -785,7 +785,8 @@ body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en e
 .prox-a b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 .prox-a:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .prox-l, .prox-f { color: var(--text-2); }
-.prox mark { margin-left: auto; padding: 2px 7px; border-radius: var(--r-marca); background: var(--marca); color: var(--marca-tinta); font-weight: 600; }
+.prox mark { margin-left: auto; padding: 2px 8px; border-radius: var(--r-marca); background: color-mix(in srgb, var(--marca) 10%, transparent); color: color-mix(in srgb, var(--marca) 45%, var(--text)); font-weight: 600; }
+.concep .prox mark { background: color-mix(in srgb, var(--marca) 22%, transparent); color: var(--text); }
 .inicio .hero .prox-mas { font-size: 12.5px; }
 .prox-mas a { color: var(--text); text-underline-offset: 3px; }
 
@@ -1336,7 +1337,7 @@ const leerTema = () => {
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 };
 // Versión de esta publicación (la pone build.js): los creadores se piden con ella y la caché sirve hasta la siguiente
-const VERSION = '202612111526';
+const VERSION = '202612111530';
 // Pantalla táctil sin ratón: el carrusel no gira solo
 const tactil = () => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 const guardarTema = t => { try { localStorage.setItem(LS, t); } catch (e) { /* sin almacenamiento: no pasa nada */ } };
