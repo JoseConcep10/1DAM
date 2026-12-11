@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23FF007A'/%3E%3Cstop offset='.5' stop-color='%237A22FF'/%3E%3Cstop offset='1' stop-color='%230052FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%230B0B0C'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='url(%23g)' stroke-width='3' stroke-dasharray='40 6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Familjen+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
    ConcepDesign — tokens y componentes base de la marca CONCEP
@@ -19,7 +19,7 @@
    Fuentes: añade antes
    <link rel="preconnect" href="https://fonts.googleapis.com">
    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Familjen+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
    ===================================================================== */
 
 :root {
@@ -39,8 +39,8 @@
 
   /* ---- Tipografía ---- */
   --f-marca: "Comfortaa", "Poppins", system-ui, sans-serif;   /* SOLO el wordmark CONCEP, nunca párrafos */
-  --f-titulo: "Poppins", "Inter", "Segoe UI", system-ui, sans-serif;
-  --f-texto: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-titulo: "Familjen Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-texto: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, -apple-system, sans-serif;
   --f-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
 
   --t-xs: .75rem;  --t-sm: .875rem; --t-base: 1rem;  --t-lg: 1.125rem;
@@ -100,7 +100,7 @@
 
 /* =========================== Base =========================== */
 .concep, .concep-dark { background: var(--bg); color: var(--text); font-family: var(--f-texto); font-size: var(--t-base); line-height: 1.6; -webkit-font-smoothing: antialiased; }
-.concep h1, .concep h2, .concep h3, .concep-dark h1, .concep-dark h2, .concep-dark h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 .5em; text-wrap: balance; }
+.concep h1, .concep h2, .concep h3, .concep-dark h1, .concep-dark h2, .concep-dark h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.15; letter-spacing: -.01em; margin: 0 0 .5em; text-wrap: balance; }
 :where(.concep, .concep-dark) a:where(:not(.c-btn, .c-lockup)) { color: var(--accent-text); text-underline-offset: 3px; }
 .c-lockup { color: var(--text); }
 /* Todo <svg><use href="#concep-simbolo"/></svg> debe llevar viewBox="0 0 200 200" para escalar bien. */
@@ -166,7 +166,7 @@
 /* ===== Creador de examen UT1 · Programación — sobre los tokens de ConcepDesign ===== */
 :root {
   --f-ui: "JetBrains Mono", "Cascadia Code", "Cascadia Mono", Consolas, ui-monospace, monospace;
-  --f-prosa: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-prosa: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
   --lh-code: 21px;
 }
 .concep-dark {
@@ -278,14 +278,14 @@ label.btn:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* ---------- inicio ---------- */
 .home { max-width: 1180px; margin: 0 auto; padding: 36px 24px 64px; display: grid; gap: 28px; }
 .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; padding: 8px 0 4px; }
-.hero h1 { font: 700 clamp(30px, 4.4vw, 46px)/1.05 var(--f-titulo); letter-spacing: -.035em; margin: 10px 0 12px; color: var(--text); max-width: 16ch; text-wrap: balance; }
+.hero h1 { font: 700 clamp(30px, 4.4vw, 46px)/1.05 var(--f-titulo); letter-spacing: -.01em; margin: 10px 0 12px; color: var(--text); max-width: 16ch; text-wrap: balance; }
 .hero p { color: var(--text-2); font: 400 15px/1.6 var(--f-prosa); max-width: 60ch; }
 .hero .halo { position: absolute; inset: -80px auto auto -120px; width: 520px; height: 320px; max-width: 100%; background: radial-gradient(closest-side, rgba(122, 34, 255, .22), transparent 70%); pointer-events: none; filter: blur(10px); z-index: 0; }
 .concep .hero .halo { opacity: .55; }
 .hero > div { position: relative; }
 .hero-stats { display: flex; gap: 10px; flex-wrap: wrap; }
 .stat { min-width: 112px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); }
-.stat .v { font: 600 26px/1 var(--f-titulo); letter-spacing: -.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+.stat .v { font: 600 26px/1 var(--f-titulo); letter-spacing: -.01em; color: var(--text); font-variant-numeric: tabular-nums; }
 .stat .v.c-grad-text { color: transparent; }
 .stat .l { margin-top: 6px; font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; }
 .resume { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px 18px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c-morado) 45%, transparent); background: var(--info-bg); }
@@ -296,7 +296,7 @@ label.btn:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; min-width: 0; }
 .card--accent { position: relative; overflow: hidden; }
 .card--accent::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--c-gradiente-h); }
-.card h2 { font: 600 17px/1.2 var(--f-titulo); letter-spacing: -.015em; margin: 0 0 4px; color: var(--text); }
+.card h2 { font: 600 17px/1.2 var(--f-titulo); letter-spacing: -.01em; margin: 0 0 4px; color: var(--text); }
 .card .sub { color: var(--text-2); font: 400 13px/1.55 var(--f-prosa); margin: 0 0 16px; }
 .card-head { display: flex; align-items: center; gap: 10px; }
 .card-head .grow { flex: 1; }
@@ -352,7 +352,7 @@ label.btn:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 .q-doc { padding: 0; }
 .q-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--text-2); font-size: 12px; margin-bottom: 10px; }
 .q-meta .qn { color: var(--text); font-weight: 600; }
-.q-doc h2 { font: 600 22px/1.2 var(--f-titulo); letter-spacing: -.02em; color: var(--text); margin: 0; }
+.q-doc h2 { font: 600 22px/1.2 var(--f-titulo); letter-spacing: -.01em; color: var(--text); margin: 0; }
 .q-doc .stmt { margin-top: 8px; font: 400 14.5px/1.65 var(--f-prosa); color: var(--text); max-width: 100ch; }
 .q-doc .note { margin-top: 6px; color: var(--text-2); font: 400 13px/1.55 var(--f-prosa); }
 .ojo { margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); max-width: 100ch; }
@@ -423,13 +423,13 @@ details.help summary:hover { color: var(--text); }
 .grade b { font: 600 38px/1 var(--f-titulo); color: var(--text); font-variant-numeric: tabular-nums; }
 .grade span { font-size: 11.5px; color: var(--text-2); margin-top: 4px; }
 .rep-head .eyebrow, .real-head .eyebrow { display: flex; align-items: center; gap: 6px; font: 600 11px var(--f-titulo); letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); }
-.rep-head h1, .real-head h1 { font: 700 clamp(26px, 3.4vw, 36px)/1.1 var(--f-titulo); letter-spacing: -.03em; color: var(--text); margin-top: 8px; }
+.rep-head h1, .real-head h1 { font: 700 clamp(26px, 3.4vw, 36px)/1.1 var(--f-titulo); letter-spacing: -.01em; color: var(--text); margin-top: 8px; }
 .rep-head .lead, .real-head .lead { margin-top: 8px; color: var(--text-2); font: 400 14.5px/1.6 var(--f-prosa); max-width: 80ch; }
 .notice { margin-top: 16px; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--c-morado) 40%, transparent); border-radius: 12px; background: var(--info-bg); font: 400 13px/1.5 var(--f-prosa); }
 .rq { margin-top: 28px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); scroll-margin-top: 12px; overflow: hidden; }
 .rq-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding: 16px 22px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
 .rq-head .kick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--text-2); font-size: 12px; }
-.rq-head h3 { font: 600 17px/1.25 var(--f-titulo); letter-spacing: -.015em; color: var(--text); margin-top: 6px; }
+.rq-head h3 { font: 600 17px/1.25 var(--f-titulo); letter-spacing: -.01em; color: var(--text); margin-top: 6px; }
 .rq-head .stmt { margin-top: 6px; color: var(--text-2); font: 400 13.5px/1.55 var(--f-prosa); max-width: 100ch; }
 .pts { text-align: right; }
 .pts b { display: block; font: 600 24px/1 var(--f-titulo); color: var(--text); font-variant-numeric: tabular-nums; }
@@ -541,7 +541,7 @@ dialog::backdrop { background: rgba(5, 5, 8, .62); backdrop-filter: blur(4px); }
 .dlg { padding: 22px; }
 .dlg-h { display: flex; gap: 14px; align-items: flex-start; }
 .dlg-h svg.ic { width: 26px; height: 26px; color: var(--accent-text); margin-top: 2px; }
-.dlg h2 { margin: 0 0 8px; font: 600 18px var(--f-titulo); letter-spacing: -.015em; color: var(--text); }
+.dlg h2 { margin: 0 0 8px; font: 600 18px var(--f-titulo); letter-spacing: -.01em; color: var(--text); }
 .dlg p { margin: 0 0 8px; color: var(--text-2); font: 400 14px/1.6 var(--f-prosa); }
 .dlg ul { margin: 6px 0 8px; padding-left: 18px; color: var(--text-2); font: 400 14px/1.6 var(--f-prosa); }
 .dlg .actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
