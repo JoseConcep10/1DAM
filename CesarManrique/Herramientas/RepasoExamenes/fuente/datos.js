@@ -61,7 +61,7 @@ const ASIGNATURAS = [
     ]
   },
   {
-    id: 'IKL', nombre: 'Inglés profesional', ciclo: 'GS', color: '#8E5CF0',
+    id: 'IKL', nombre: 'Inglés profesional', ciclo: 'GS', color: '#D9468F',
     examenes: [
       { id: 'unit1', titulo: 'Working in IT', unidades: 'Unit 1',
         descripcion: 'Puestos de IT y sus funciones, present simple (afirmativa, negativa y preguntas), adverbios de frecuencia, normas con modales, emails formales y reuniones.',
