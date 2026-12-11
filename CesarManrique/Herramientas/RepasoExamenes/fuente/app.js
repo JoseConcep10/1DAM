@@ -571,9 +571,9 @@ function iniciarCarrusel() {
     ficha.innerHTML = arte(a.id, 'marca') + '<div class="ficha-cab"><span class="eyebrow">Asignatura ' + (k + 1) + ' de ' + n + '</span>' +
       '<h3>' + esc(a.nombre) + (a.ciclo ? ' <small>' + esc(a.ciclo) + '</small>' : '') + '</h3>' +
       '<a class="btn btn--primary" href="#/' + a.id + '">Entrar en ' + a.id + ' ' + IC.arrow + '</a></div>' +
-      '<div class="ficha-secs">' + SECCIONES.map(s => {
+      '<div class="ficha-secs">' + SECCIONES.map((s, i) => {
         const lista = d[s.id];
-        return '<a class="fsec' + (lista.length ? '' : ' cero') + '" href="#/' + a.id + '/' + s.id + '">' +
+        return '<a class="fsec' + (lista.length ? '' : ' cero') + '" style="min-height:var(--s' + i + ',0)" href="#/' + a.id + '/' + s.id + '">' +
           '<span class="fsec-deco" aria-hidden="true">' + s.ico + '</span>' +
           '<span class="fsec-top"><span class="fsec-ico">' + s.ico + '</span><span class="fsec-n">' + lista.length + '</span></span>' +
           '<b class="fsec-t">' + s.titulo + '</b>' +
@@ -585,14 +585,19 @@ function iniciarCarrusel() {
   };
   let w = 300;
   let mostrado = 0, anim = 0;   // posición que se ve ahora (puede ser fraccionaria) y animación en curso
-  // La ficha reserva el alto de la asignatura más larga: si cambiara de alto al girar,
-  // la página daría saltos con el scroll bajado
+  // La ficha reserva, parte por parte, el alto de la asignatura más larga (--h0 el nombre, --s0…--s3 los apartados):
+  // al girar no se mueven ni las líneas ni los botones, y la página no da saltos con el scroll bajado
   const fijarAlto = () => {
-    ficha.style.minHeight = '';
-    let m = 0;
-    for (let k = 0; k < n; k++) { pintarFicha(k); m = Math.max(m, ficha.offsetHeight); }
+    const vars = ['--h0', ...SECCIONES.map((s, i) => '--s' + i)], alto = vars.map(() => 0);
+    vars.forEach(v => ficha.style.removeProperty(v));
+    ficha.classList.add('midiendo');   // cada apartado con su alto propio, sin estirarse al de al lado
+    for (let k = 0; k < n; k++) {
+      pintarFicha(k);
+      [ficha.querySelector('h3'), ...ficha.querySelectorAll('.fsec')].forEach((el, i) => { alto[i] = Math.max(alto[i], Math.ceil(el.getBoundingClientRect().height)); });
+    }
+    ficha.classList.remove('midiendo');
+    vars.forEach((v, i) => ficha.style.setProperty(v, alto[i] + 'px'));
     if (actual >= 0) pintarFicha(actual);
-    ficha.style.minHeight = m + 'px';
   };
   const medir = () => { w = slides[0].offsetWidth; pintar(rot); fijarAlto(); };
   // Abanico: la de delante en el centro y el resto a los lados, giradas hacia dentro y más al fondo.
