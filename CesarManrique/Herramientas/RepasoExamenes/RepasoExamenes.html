@@ -438,14 +438,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ex-fallos:hover { background: color-mix(in srgb, var(--error) 14%, var(--surface)); }
 .ex-fallos svg { width: 16px; height: 16px; }
 .pendientes { margin-top: 26px; }
-.pend-lista { display: flex; flex-wrap: wrap; gap: 8px; }
-.pend { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px 6px 6px; border-radius: var(--r-control); border: 1px solid var(--border); background: var(--surface); color: var(--text); text-decoration: none; font: 500 13px var(--f-ui); transition: border-color var(--dur-2), transform var(--dur-2); }
-.pend:hover { border-color: var(--c0); transform: translateY(-2px); }
-.pend-sigla { display: inline-grid; place-items: center; min-width: 40px; height: 32px; padding: 0 8px; border-radius: var(--r-marca); background: var(--c0); color: var(--t0); font: 700 12px var(--f-ui); letter-spacing: .04em; }
-.pend-n { color: var(--error); font-weight: 700; }
-.pend svg { width: 16px; height: 16px; color: var(--text-2); }
+/* Lista en columnas iguales, con el mismo trazo que «Tu progreso»: nada depende del largo del texto */
+.pend-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); column-gap: 28px; }
+.pend { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 14px; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; font: 400 12.5px var(--f-prosa); white-space: nowrap; }
+.pend b { font: 600 12px var(--f-ui); }
+.pend-t { overflow: hidden; text-overflow: ellipsis; }
+.pend:hover .pend-t { text-decoration: underline; text-underline-offset: 3px; }
+.pend-n { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.pend-n strong { color: var(--text); font-weight: 600; }
+.pend svg { width: 14px; height: 14px; color: var(--text-2); transition: transform var(--dur-2) var(--ease-out); }
+.pend:hover svg { transform: translateX(2px); color: var(--text); }
+/* Sigla de la asignatura: etiqueta neutra de ancho fijo; el color se queda en el carrusel y las barras */
+.pend-sigla { display: inline-grid; place-items: center; flex: none; width: 40px; height: 24px; border-radius: var(--r-marca); border: 1px solid var(--border-strong); color: var(--text); font: 600 11px/1 var(--f-ui); letter-spacing: .04em; }
 /* En claro el rojo de error se oscurece para pasar 4,5:1 sobre los fondos rosados */
-.concep .ex-fallos, .concep .pend-n, .concep .ex-prog .mal, .concep .ex-prog .mal b { color: color-mix(in srgb, var(--error) 72%, #000); }
+.concep .ex-fallos, .concep .ex-prog .mal, .concep .ex-prog .mal b { color: color-mix(in srgb, var(--error) 72%, #000); }
 /* ---------- cuenta atrás ---------- */
 .ex-chip.ex-cuenta { background: color-mix(in srgb, var(--acento) 16%, var(--surface)); color: var(--text); font-weight: 600; }
 .ex-chip.ex-cuenta.ya { background: color-mix(in srgb, var(--error) 14%, var(--surface)); }
@@ -508,11 +514,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rec-fin b { display: block; font: 700 28px/1.2 var(--f-titulo); color: var(--text); margin-bottom: 4px; }
 /* ---------- sin conexión ---------- */
 body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en este dispositivo"; position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 50; max-width: calc(100vw - 32px); padding: 8px 14px; border-radius: var(--r-capa); background: #0B0B0C; color: #fff; font: 500 12.5px var(--f-ui, sans-serif); box-shadow: 0 8px 24px rgba(0, 0, 0, .3); text-align: center; }
-/* En móvil los pendientes van en una fila que se desliza, para no empujar el carrusel cientos de px */
+/* Móvil: filas de 44 px para el dedo */
 @media (max-width: 640px) {
-  .pend-lista { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 6px; scroll-padding-inline: 16px; }
-  .pend-lista::-webkit-scrollbar { display: none; }
-  .pend { flex: none; }
+  .pend { min-height: 44px; }
   .ex-rec-n { flex-basis: 100%; text-align: center; font-size: 12px; }
   .ex-rec-n::before { content: none; }
 }
@@ -781,7 +785,6 @@ body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en e
 .prox-a b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 .prox-a:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .prox-l, .prox-f { color: var(--text-2); }
-.prox .pend-sigla { height: 22px; min-width: 34px; padding: 0 6px; font-size: 11px; }
 .prox mark { margin-left: auto; padding: 2px 7px; border-radius: var(--r-marca); background: var(--marca); color: var(--marca-tinta); font-weight: 600; }
 .inicio .hero .prox-mas { font-size: 12.5px; }
 .prox-mas a { color: var(--text); text-underline-offset: 3px; }
@@ -790,7 +793,6 @@ body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en e
 .seguir { --c: var(--c0); display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; margin-top: 12px; padding: 7px 14px; border-radius: var(--r-control); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); text-decoration: none; transition: border-color var(--dur-2); }
 .seguir:hover { border-color: color-mix(in srgb, var(--c) 60%, var(--border-strong)); }
 .seguir-t { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.seguir-t .pend-sigla { height: 24px; min-width: 36px; font-size: 11px; }
 .seguir-t b { font: 600 14px var(--f-prosa); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .seguir-c { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
 .seguir-c svg { width: 14px; height: 14px; }
@@ -834,12 +836,12 @@ body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en e
 .balance { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 30px; }
 .balance:not(:has(.pendientes)) { grid-template-columns: minmax(0, 1fr); }
 .balance .pendientes { margin: 0; }
-.progreso { padding: 18px 0 0; border: 0; border-top: 1px solid var(--border-strong); border-radius: var(--r-panel); background: color-mix(in srgb, var(--fondo-inicio) 80%, transparent); }
-.progreso .mini { margin: 0; }
+.progreso, .balance .pendientes { padding: 18px 0 0; border: 0; border-top: 1px solid var(--border-strong); border-radius: var(--r-panel); background: color-mix(in srgb, var(--fondo-inicio) 80%, transparent); }
+.progreso .mini, .pendientes .mini { margin: 0; }
 .progreso-nota { margin: 4px 0 10px; font: 400 12.5px/1.45 var(--f-prosa); color: var(--text-2); }
 .prog-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
 .prog { --c: var(--c0); display: grid; grid-template-columns: 40px minmax(0, 1fr) 96px; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); color: var(--text-2); text-decoration: none; font: 400 12.5px var(--f-prosa); }
-.prog b { font: 600 12px var(--f-ui); color: color-mix(in srgb, var(--c) 75%, var(--text)); }
+.prog b { font: 600 12px var(--f-ui); color: var(--text); }
 .prog .barrita { margin: 0; height: 4px; }
 .prog-v { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
 .prog-v.nada { color: var(--text-2); }
@@ -873,7 +875,7 @@ body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en e
 .barrita { background: color-mix(in srgb, var(--text) 16%, transparent); }
 .concep .barrita i { background: color-mix(in srgb, var(--c) 70%, var(--text)); }
 /* Contraste en claro: el color de la asignatura se oscurece con la tinta */
-.inicio.concep .slide .sigla, .concep .prog b { color: color-mix(in srgb, var(--c) 50%, var(--text)); }
+.inicio.concep .slide .sigla { color: color-mix(in srgb, var(--c) 50%, var(--text)); }
 /* Fuera los últimos adornos: halo bajo la ruleta, ilustraciones y sombras de color */
 .inicio .escena::after, .inicio .slide .arte, .inicio .fsec::after { display: none; }
 .inicio .fsec:hover { transform: none; box-shadow: none; }
@@ -1331,7 +1333,7 @@ const leerTema = () => {
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 };
 // Versión de esta publicación (la pone build.js): los creadores se piden con ella y la caché sirve hasta la siguiente
-const VERSION = '202612110531';
+const VERSION = '202612111522';
 // Pantalla táctil sin ratón: el carrusel no gira solo
 const tactil = () => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 const guardarTema = t => { try { localStorage.setItem(LS, t); } catch (e) { /* sin almacenamiento: no pasa nada */ } };
@@ -1824,10 +1826,11 @@ function vistaInicio() {
   // Fallos pendientes de todos los creadores: un botón por examen que tenga alguno
   const pend = [];
   ASIGNATURAS.forEach(a => a.examenes.forEach(e => { const p = progreso(e); if (p && p.fallos) pend.push({ a, e, n: p.fallos }); }));
-  const bloquePend = pend.length ? '<section class="pendientes" aria-labelledby="h-pend"><h2 id="h-pend" class="mini">Tus fallos pendientes</h2><div class="pend-lista">' +
-    pend.map(({ a, e, n }) => '<a class="pend" href="' + hrefFallos(a, e) + '" ' + varsColor(a) + '><span class="pend-sigla">' + a.id + '</span>' +
-      '<span class="pend-t">' + esc(e.unidades) + '</span><span class="pend-n">' + n + (n === 1 ? ' fallo' : ' fallos') + '</span>' + IC.arrow + '</a>').join('') +
-    '</div></section>' : '';
+  const bloquePend = pend.length ? '<section class="pendientes" aria-labelledby="h-pend"><h2 id="h-pend" class="mini">Tus fallos pendientes</h2>' +
+    '<p class="progreso-nota">Elige uno y repasa solo las preguntas que fallaste.</p><ul class="pend-lista">' +
+    pend.map(({ a, e, n }) => '<li><a class="pend" href="' + hrefFallos(a, e) + '"><b>' + a.id + '</b>' +
+      '<span class="pend-t">' + esc(e.unidades) + '</span><span class="pend-n"><strong>' + n + '</strong>' + (n === 1 ? ' fallo' : ' fallos') + '</span>' + IC.arrow + '</a></li>').join('') +
+    '</ul></section>' : '';
   // Progreso de las 8 asignaturas en barras finas
   const bloqueProg = '<section class="progreso" aria-labelledby="h-prog"><h2 id="h-prog" class="mini">Tu progreso</h2>' +
     '<p class="progreso-nota">Nota media de tus simulacros en cada asignatura. Los que aún no has hecho cuentan como cero.</p><ul class="prog-lista">' +
