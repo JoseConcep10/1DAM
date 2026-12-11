@@ -482,8 +482,6 @@ function topoSVG() {
   });
   return (TOPO = '<svg class="topo" viewBox="0 0 1600 1200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' + d + '</svg>');
 }
-const cuentaGrande = d => d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : d + '<small> días</small>';
-
 function vistaInicio() {
   const tot = Object.fromEntries(SECCIONES.map(s => [s.id, 0]));
   const tarjetas = ASIGNATURAS.map((a, k) => {
@@ -502,14 +500,13 @@ function vistaInicio() {
   }).join('');
   // Próximos exámenes con su cuenta atrás
   const prox = proximos();
-  // Cuenta atrás grande al próximo examen (y los dos siguientes en una línea)
+  // El próximo examen va en una sola línea: informa sin competir con la ruleta
   const p0 = prox[0], despues = prox.slice(1, 3);
-  const bloqueCuenta = p0
-    ? '<div class="cuenta" ' + varsColor(p0.a) + '><span class="antetitulo">Próximo examen</span><a class="cuenta-n" href="' + p0.href + '">' + cuentaGrande(p0.d) + '</a>' +
-      '<p><b class="cuenta-sig">' + p0.a.id + '</b> · ' + esc(p0.titulo) + ' · ' + fechaCorta(p0.fecha) + '</p>' +
-      (despues.length ? '<p class="cuenta-mas">Después: ' + despues.map(p => '<a href="' + p.href + '">' + p.a.id + ' · ' + esc(p.titulo) + '</a> (' + textoFalta(p.d).toLowerCase() + ')').join(', ') + '</p>' : '') +
-      '<a class="btn btn--claro" href="' + p0.href + '">Repasar ' + p0.a.id + ' ' + IC.arrow + '</a></div>'
-    : '<div class="cuenta"><span class="antetitulo">Próximo examen</span><p class="cuenta-nada">No hay exámenes con fecha a la vista.</p></div>';
+  const bloqueProx = p0
+    ? '<div class="prox"><a class="prox-a" href="' + p0.href + '" ' + varsColor(p0.a) + ' title="Repasar ' + p0.a.id + '"><span class="prox-l">Próximo examen</span><span class="pend-sigla">' + p0.a.id + '</span>' +
+      '<b>' + esc(p0.titulo) + '</b><span class="prox-f">' + fechaCorta(p0.fecha) + '</span><mark>' + textoFalta(p0.d) + '</mark></a>' +
+      (despues.length ? '<p class="prox-mas">Después: ' + despues.map(p => '<a href="' + p.href + '">' + p.a.id + ' · ' + esc(p.titulo) + '</a> (' + textoFalta(p.d).toLowerCase() + ')').join(', ') + '</p>' : '') + '</div>'
+    : '';
   // Fallos pendientes de todos los creadores: un botón por examen que tenga alguno
   const pend = [];
   ASIGNATURAS.forEach(a => a.examenes.forEach(e => { const p = progreso(e); if (p && p.fallos) pend.push({ a, e, n: p.fallos }); }));
@@ -532,12 +529,11 @@ function vistaInicio() {
   const puntos = ASIGNATURAS.map((a, k) => '<button class="punto" type="button" data-ir="' + k + '" ' + varsColor(a) + ' aria-label="Ir a ' + esc(a.nombre) + '"><span class="dot"></span>' + a.id + '</button>').join('');
   mount(topBar('<div class="modulo"><b>Zona de repaso</b><span>1.º DAM · CIFP César Manrique</span></div>', '<button class="secreto" type="button" tabindex="-1" aria-hidden="true" data-secreto></button>') +
     topoSVG() +
-    '<main class="page fade-in"><section class="hero mapa"><span class="reg reg-1" aria-hidden="true">1.º DAM · curso 2026-2027</span><span class="reg reg-2" aria-hidden="true">Una curva por tema</span>' +
-    '<div class="hero-txt"><span class="antetitulo">CIFP César Manrique · Desarrollo de Aplicaciones Multiplataforma</span>' +
-    '<h1>Zona de repaso</h1><p>' + tot.examen + ' exámenes de práctica, ' + tot.ejercicios + ' ejercicios, ' + tot.resumen + ' resúmenes y ' + tot.ayuda + ' guías paso a paso para las ocho asignaturas de primero.</p></div>' +
-    bloqueCuenta + '</section>' +
-    '<div class="atajos' + (bloqueUlt ? '' : ' solo') + '">' + bloqueUlt +
-    '<button class="busca-falsa" type="button" data-buscar>' + IC.buscar + '<span>Busca un tema: normalización, git, XPath, quemaduras…</span><kbd>/</kbd></button></div>' +
+    '<main class="page fade-in"><section class="hero"><div class="hero-txt"><h1>Zona de repaso</h1>' +
+    '<p>' + tot.examen + ' exámenes de práctica, ' + tot.ejercicios + ' ejercicios, ' + tot.resumen + ' resúmenes y ' + tot.ayuda + ' guías paso a paso.</p></div>' +
+    '<div class="hero-lado">' + bloqueProx +
+    '<button class="busca-falsa" type="button" data-buscar>' + IC.buscar + '<span>Busca un tema: normalización, git, XPath…</span><kbd>/</kbd></button></div></section>' +
+    bloqueUlt +
     '<section class="carrusel" aria-roledescription="carrusel" aria-labelledby="h-asigs">' +
       '<div class="carr-cab"><h2 id="h-asigs">Asignaturas <span class="pos" aria-live="polite"></span></h2>' +
       '<div class="carr-flechas"><button class="btn icon-btn" type="button" data-auto></button><button class="btn icon-btn" type="button" data-mover="-1" aria-label="Asignatura anterior">' + IC.back + '</button>' +
