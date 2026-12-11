@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="icono.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Comfortaa:wght@700&family=JetBrains+Mono:wght@400;500;600;700&family=Zilla+Slab:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Comfortaa:wght@700&family=Familjen+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
    ConcepDesign — tokens y componentes base de la marca CONCEP
@@ -180,8 +180,8 @@
 /* ===== CONCEP · Repaso de exámenes — mismo estilo que el creador de examen de Programación ===== */
 :root {
   --f-ui: "JetBrains Mono", "Cascadia Code", "Cascadia Mono", Consolas, ui-monospace, monospace;
-  /* Títulos y cifras: Zilla Slab, con remates de libro de texto. Texto corrido: Atkinson Hyperlegible, hecha para leer */
-  --f-titulo: "Zilla Slab", Rockwell, Georgia, serif;
+  /* Títulos y cifras: Familjen Grotesk, de palo seco estrecha y técnica. Texto corrido: Atkinson Hyperlegible, hecha para leer */
+  --f-titulo: "Familjen Grotesk", "Segoe UI", sans-serif;
   --f-texto: "Atkinson Hyperlegible Next", "Segoe UI", sans-serif;
   --f-prosa: var(--f-texto);
   /* Color propio: amarillo de subrayador */
@@ -770,37 +770,32 @@ body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en e
 .inicio .mini, .inicio .carr-cab h2 { font: 600 15px/1.2 var(--f-titulo); letter-spacing: -.01em; text-transform: none; color: var(--text); }
 .inicio .carr-cab .pos { font: 400 13px var(--f-prosa); letter-spacing: 0; }
 
-/* Cabecera como una hoja de mapa: marco fino con dos rótulos en el borde */
-.inicio .hero { grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr); gap: 44px; align-items: end; margin-top: 10px; padding: 34px 34px 30px; border: 1px solid color-mix(in srgb, var(--text) 16%, transparent); border-radius: var(--r-panel); }
-.inicio .reg { position: absolute; top: -8px; padding: 0 8px; background: var(--fondo-inicio); font: 400 11.5px/16px var(--f-prosa); color: var(--text-2); }
-.inicio .reg-1 { left: 18px; }
-.inicio .reg-2 { right: 18px; top: auto; bottom: -8px; }
-.inicio .hero h1 { font: 600 clamp(42px, 5.6vw, 70px)/.96 var(--f-titulo); letter-spacing: -.01em; margin: 12px 0 16px; max-width: none; }
-.inicio .hero p { font: 400 15px/1.6 var(--f-prosa); max-width: 54ch; }
-.inicio .cuenta { --c: var(--c0, var(--text)); padding-left: 28px; border-left: 1px solid color-mix(in srgb, var(--text) 16%, transparent); }
-.cuenta-n { display: block; margin: 4px 0 10px; font: 300 clamp(48px, 5.4vw, 68px)/1 var(--f-titulo); letter-spacing: -.01em; color: var(--text); text-decoration: none; }
-.cuenta-n small { font-size: .32em; font-weight: 400; letter-spacing: 0; color: var(--text-2); }
-.inicio .cuenta p { margin: 0 0 6px; font: 400 14px/1.5 var(--f-prosa); color: var(--text-2); }
-.cuenta-sig { color: color-mix(in srgb, var(--c) 75%, var(--text)); font-weight: 600; }
-.cuenta-mas a { color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--text) 30%, transparent); text-underline-offset: 3px; }
-.cuenta-nada { font-size: 14px; }
-.btn--claro { margin-top: 12px; background: var(--marca); border-color: transparent; color: var(--marca-tinta); font-weight: 600; }
-.btn--claro:hover { background: #FFE070; }
+/* Cabecera en una franja: título a la izquierda; próximo examen y buscador a la derecha. Manda la ruleta */
+.inicio .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 40px; align-items: end; padding: 6px 0 0; --velo: color-mix(in srgb, var(--fondo-inicio) 74%, transparent); background: var(--velo); box-shadow: 0 0 18px 14px var(--velo); }
+.inicio .hero h1 { font: 600 34px/1.1 var(--f-titulo); letter-spacing: -.01em; margin: 0 0 4px; max-width: none; }
+.inicio .hero p { font: 400 14px/1.5 var(--f-prosa); max-width: none; }
+.hero-lado { display: grid; gap: 8px; min-width: 0; }
+.inicio .busca-falsa { margin: 0; max-width: none; min-height: 44px; }
+.prox { min-width: 0; }
+.prox-a { display: flex; align-items: center; gap: 9px; min-height: 28px; min-width: 0; color: var(--text); text-decoration: none; font: 400 13px var(--f-prosa); white-space: nowrap; }
+.prox-a b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.prox-a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.prox-l, .prox-f { color: var(--text-2); }
+.prox .pend-sigla { height: 22px; min-width: 34px; padding: 0 6px; font-size: 11px; }
+.prox mark { margin-left: auto; padding: 2px 7px; border-radius: var(--r-marca); background: var(--marca); color: var(--marca-tinta); font-weight: 600; }
+.inicio .hero .prox-mas { font-size: 12.5px; }
+.prox-mas a { color: var(--text); text-underline-offset: 3px; }
 
-/* Sigue donde lo dejaste + buscador */
-.atajos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px; margin-top: 18px; }
-.atajos.solo { grid-template-columns: minmax(0, 1fr); }
-.inicio .atajos .busca-falsa { margin: 0; max-width: none; min-height: 100%; border-radius: var(--r-control); }
-.seguir { --c: var(--c0); display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; padding: 12px 16px; border-radius: var(--r-control); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); text-decoration: none; transition: border-color var(--dur-2); }
+/* Sigue donde lo dejaste */
+.seguir { --c: var(--c0); display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; margin-top: 12px; padding: 7px 14px; border-radius: var(--r-control); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); text-decoration: none; transition: border-color var(--dur-2); }
 .seguir:hover { border-color: color-mix(in srgb, var(--c) 60%, var(--border-strong)); }
 .seguir-t { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .seguir-t .pend-sigla { height: 24px; min-width: 36px; font-size: 11px; }
 .seguir-t b { font: 600 14px var(--f-prosa); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .seguir-c { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
 .seguir-c svg { width: 14px; height: 14px; }
-.inicio .atajos .seguir { flex-direction: row; align-items: center; flex-wrap: wrap; column-gap: 14px; }
-.inicio .atajos .seguir .antetitulo { flex-basis: 100%; }
-.inicio .atajos .seguir-t { flex: 1; }
+.inicio .seguir { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; }
+.inicio .seguir-t { flex: 1; }
 
 /* Ruleta: tarjetas macizas, sin brillo ni franja; cifras en una línea y barra de progreso */
 .inicio .fondo { display: none; }
@@ -851,19 +846,15 @@ body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en e
 .prog:hover .prog-v { color: var(--text); }
 .prog:hover b { text-decoration: underline; text-underline-offset: 3px; }
 
-@media (min-width: 641px) and (max-height: 820px) {
-  .inicio .hero { padding: 26px 30px 24px; }
-  .inicio .hero h1 { font-size: clamp(38px, 4.6vw, 56px); margin: 8px 0 12px; }
-  .cuenta-n { font-size: clamp(42px, 4.4vw, 56px); }
-}
 @media (max-width: 860px) {
-  .inicio .hero { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .inicio .cuenta { padding: 20px 0 0; border-left: 0; border-top: 1px solid color-mix(in srgb, var(--text) 16%, transparent); }
-  .atajos, .balance { grid-template-columns: minmax(0, 1fr); }
+  .inicio .hero { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .balance { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
-  .inicio .hero { padding: 26px 18px 22px; margin-top: 6px; }
-  .inicio .reg-2 { display: none; }
+  .inicio .hero h1 { font-size: 30px; }
+  .prox-l { display: none; }
+  .inicio .seguir { flex-wrap: wrap; gap: 4px 12px; }
+  .inicio .seguir .antetitulo { flex-basis: 100%; }
   .prog-lista { grid-template-columns: minmax(0, 1fr); }
   .prog { grid-template-columns: 40px minmax(0, 1fr) 90px; }
 
@@ -883,16 +874,34 @@ body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en e
 .concep .barrita i { background: color-mix(in srgb, var(--c) 70%, var(--text)); }
 /* Contraste en claro: el color de la asignatura se oscurece con la tinta */
 .inicio.concep .slide .sigla, .concep .prog b { color: color-mix(in srgb, var(--c) 50%, var(--text)); }
-.inicio .cuenta p .cuenta-sig { color: color-mix(in srgb, var(--c) 75%, var(--text)); }
-.inicio.concep .cuenta p .cuenta-sig { color: color-mix(in srgb, var(--c) 50%, var(--text)); }
 /* Fuera los últimos adornos: halo bajo la ruleta, ilustraciones y sombras de color */
 .inicio .escena::after, .inicio .slide .arte, .inicio .fsec::after { display: none; }
 .inicio .fsec:hover { transform: none; box-shadow: none; }
 .inicio .btn--primary, .inicio .btn--primary:hover, .inicio .busca-falsa:hover { box-shadow: none; }
-.inicio .hero h1 { letter-spacing: -.01em; }
-.inicio .hero { background: color-mix(in srgb, var(--fondo-inicio) 72%, transparent); }
 .inicio .punto, .inicio .carr-flechas .btn { border-radius: var(--r-control); }
 @media (pointer: coarse) { .busca-falsa kbd { display: none; } }
+/* La ruleta es lo principal de la portada: en escritorio, tarjetas más grandes */
+@media (min-width: 641px) {
+  .inicio .carrusel { margin-top: 20px; }
+  .inicio .escena { --ancho: clamp(270px, 23vw, 320px); height: 372px; }
+  .inicio .aro { top: 18px; }
+  .inicio .aro, .inicio .slide { height: 324px; }
+  .inicio .slide { padding: 26px 24px 22px; gap: 12px; }
+  .inicio .slide .sigla { font-size: 54px; }
+  .inicio .slide .nom { font-size: 18px; }
+  .inicio .slide .cifras { gap: 6px 12px; }
+  .inicio .cifra b { font-size: 18px; }
+  .inicio .cifra span { font-size: 13px; }
+  .inicio .avance-t { font-size: 12.5px; }
+  .inicio .slide .entrar { height: 36px; }
+}
+@media (min-width: 641px) and (max-height: 820px) {
+  .inicio .carrusel { margin-top: 12px; }
+  .inicio .escena { height: 336px; }
+  .inicio .aro { top: 12px; }
+  .inicio .aro, .inicio .slide { height: 298px; }
+  .inicio .slide { padding: 20px 22px 18px; gap: 10px; }
+}
 
 </style>
 </head>
@@ -1289,7 +1298,7 @@ const leerTema = () => {
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 };
 // Versión de esta publicación (la pone build.js): los creadores se piden con ella y la caché sirve hasta la siguiente
-const VERSION = '202612110357';
+const VERSION = '202612110406';
 // Pantalla táctil sin ratón: el carrusel no gira solo
 const tactil = () => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 const guardarTema = t => { try { localStorage.setItem(LS, t); } catch (e) { /* sin almacenamiento: no pasa nada */ } };
@@ -1754,8 +1763,6 @@ function topoSVG() {
   });
   return (TOPO = '<svg class="topo" viewBox="0 0 1600 1200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' + d + '</svg>');
 }
-const cuentaGrande = d => d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : d + '<small> días</small>';
-
 function vistaInicio() {
   const tot = Object.fromEntries(SECCIONES.map(s => [s.id, 0]));
   const tarjetas = ASIGNATURAS.map((a, k) => {
@@ -1774,14 +1781,13 @@ function vistaInicio() {
   }).join('');
   // Próximos exámenes con su cuenta atrás
   const prox = proximos();
-  // Cuenta atrás grande al próximo examen (y los dos siguientes en una línea)
+  // El próximo examen va en una sola línea: informa sin competir con la ruleta
   const p0 = prox[0], despues = prox.slice(1, 3);
-  const bloqueCuenta = p0
-    ? '<div class="cuenta" ' + varsColor(p0.a) + '><span class="antetitulo">Próximo examen</span><a class="cuenta-n" href="' + p0.href + '">' + cuentaGrande(p0.d) + '</a>' +
-      '<p><b class="cuenta-sig">' + p0.a.id + '</b> · ' + esc(p0.titulo) + ' · ' + fechaCorta(p0.fecha) + '</p>' +
-      (despues.length ? '<p class="cuenta-mas">Después: ' + despues.map(p => '<a href="' + p.href + '">' + p.a.id + ' · ' + esc(p.titulo) + '</a> (' + textoFalta(p.d).toLowerCase() + ')').join(', ') + '</p>' : '') +
-      '<a class="btn btn--claro" href="' + p0.href + '">Repasar ' + p0.a.id + ' ' + IC.arrow + '</a></div>'
-    : '<div class="cuenta"><span class="antetitulo">Próximo examen</span><p class="cuenta-nada">No hay exámenes con fecha a la vista.</p></div>';
+  const bloqueProx = p0
+    ? '<div class="prox"><a class="prox-a" href="' + p0.href + '" ' + varsColor(p0.a) + ' title="Repasar ' + p0.a.id + '"><span class="prox-l">Próximo examen</span><span class="pend-sigla">' + p0.a.id + '</span>' +
+      '<b>' + esc(p0.titulo) + '</b><span class="prox-f">' + fechaCorta(p0.fecha) + '</span><mark>' + textoFalta(p0.d) + '</mark></a>' +
+      (despues.length ? '<p class="prox-mas">Después: ' + despues.map(p => '<a href="' + p.href + '">' + p.a.id + ' · ' + esc(p.titulo) + '</a> (' + textoFalta(p.d).toLowerCase() + ')').join(', ') + '</p>' : '') + '</div>'
+    : '';
   // Fallos pendientes de todos los creadores: un botón por examen que tenga alguno
   const pend = [];
   ASIGNATURAS.forEach(a => a.examenes.forEach(e => { const p = progreso(e); if (p && p.fallos) pend.push({ a, e, n: p.fallos }); }));
@@ -1804,12 +1810,11 @@ function vistaInicio() {
   const puntos = ASIGNATURAS.map((a, k) => '<button class="punto" type="button" data-ir="' + k + '" ' + varsColor(a) + ' aria-label="Ir a ' + esc(a.nombre) + '"><span class="dot"></span>' + a.id + '</button>').join('');
   mount(topBar('<div class="modulo"><b>Zona de repaso</b><span>1.º DAM · CIFP César Manrique</span></div>', '<button class="secreto" type="button" tabindex="-1" aria-hidden="true" data-secreto></button>') +
     topoSVG() +
-    '<main class="page fade-in"><section class="hero mapa"><span class="reg reg-1" aria-hidden="true">1.º DAM · curso 2026-2027</span><span class="reg reg-2" aria-hidden="true">Una curva por tema</span>' +
-    '<div class="hero-txt"><span class="antetitulo">CIFP César Manrique · Desarrollo de Aplicaciones Multiplataforma</span>' +
-    '<h1>Zona de repaso</h1><p>' + tot.examen + ' exámenes de práctica, ' + tot.ejercicios + ' ejercicios, ' + tot.resumen + ' resúmenes y ' + tot.ayuda + ' guías paso a paso para las ocho asignaturas de primero.</p></div>' +
-    bloqueCuenta + '</section>' +
-    '<div class="atajos' + (bloqueUlt ? '' : ' solo') + '">' + bloqueUlt +
-    '<button class="busca-falsa" type="button" data-buscar>' + IC.buscar + '<span>Busca un tema: normalización, git, XPath, quemaduras…</span><kbd>/</kbd></button></div>' +
+    '<main class="page fade-in"><section class="hero"><div class="hero-txt"><h1>Zona de repaso</h1>' +
+    '<p>' + tot.examen + ' exámenes de práctica, ' + tot.ejercicios + ' ejercicios, ' + tot.resumen + ' resúmenes y ' + tot.ayuda + ' guías paso a paso.</p></div>' +
+    '<div class="hero-lado">' + bloqueProx +
+    '<button class="busca-falsa" type="button" data-buscar>' + IC.buscar + '<span>Busca un tema: normalización, git, XPath…</span><kbd>/</kbd></button></div></section>' +
+    bloqueUlt +
     '<section class="carrusel" aria-roledescription="carrusel" aria-labelledby="h-asigs">' +
       '<div class="carr-cab"><h2 id="h-asigs">Asignaturas <span class="pos" aria-live="polite"></span></h2>' +
       '<div class="carr-flechas"><button class="btn icon-btn" type="button" data-auto></button><button class="btn icon-btn" type="button" data-mover="-1" aria-label="Asignatura anterior">' + IC.back + '</button>' +
