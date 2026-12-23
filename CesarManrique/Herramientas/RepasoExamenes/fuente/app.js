@@ -59,7 +59,7 @@ const fondoAsig = (id, color) => svgUrl(320, 320, color, '<g transform="translat
 // Fondo de la portada: las 8 ilustraciones, cada una con su color
 const fondoPortada = oscuroTema => svgUrl(720, 360, '#000', ASIGNATURAS.map((a, k) =>
   '<g color="' + (oscuroTema ? mezclar(a.color, '#ffffff', .6) : a.color) + '" transform="translate(' + (24 + (k % 4) * 176 + (k >= 4 ? 70 : 0)) % 720 + ' ' + (24 + Math.floor(k / 4) * 178) + ') scale(.62) rotate(' + (k % 2 ? 10 : -8) + ' 100 100)">' + ARTE[a.id] + '</g>').join(''));
-const LOCKUP = '<a class="c-lockup" href="#/" aria-label="Inicio"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#concep-simbolo"/></svg><span class="c-wordmark">Concep</span></a>';
+const LOCKUP = '<a class="c-lockup" href="#/" aria-label="Inicio"><svg class="c-rotulo" viewBox="0 0 745 126" role="img" aria-label="CONCEP"><use href="#concep-rotulo"/></svg><svg class="c-sim" viewBox="0 0 200 200" aria-hidden="true"><use href="#concep-simbolo"/></svg></a>';
 
 // Texto legible sobre el color de la asignatura (blanco o negro según su luminancia)
 function lum(hex) {

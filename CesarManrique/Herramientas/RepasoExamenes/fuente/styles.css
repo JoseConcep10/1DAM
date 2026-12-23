@@ -5,15 +5,15 @@
   --f-titulo: "Familjen Grotesk", "Segoe UI", sans-serif;
   --f-texto: "Atkinson Hyperlegible Next", "Segoe UI", sans-serif;
   --f-prosa: var(--f-texto);
-  /* Color propio: amarillo de subrayador */
-  --marca: #FFD43B; --marca-tinta: #0B0B0C; --marca-osc: #7A5900;
+  /* Color propio: cian CONCEP */
+  --marca: #00E0F8; --marca-tinta: #0B0B0C; --marca-osc: #007386;
   /* Radios por función: lo que solo agrupa va recto; la ficha de papel, casi; lo que se pulsa, un poco más;
      lo que flota encima de la página, el mayor. Los círculos son solo para lo que es redondo */
   --r-panel: 0; --r-marca: 3px; --r-ficha: 4px; --r-control: 6px; --r-capa: 10px;
 }
 .concep { --marca-texto: var(--marca-osc); --focus: var(--marca-osc); }
 .concep-dark { --marca-texto: var(--marca); --focus: var(--marca); }
-/* Acento: amarillo de subrayador en el inicio; color de la asignatura dentro de ella */
+/* Acento: cian CONCEP en el inicio; color de la asignatura dentro de ella */
 #app > div {
   --acento: var(--marca);
   --acento-linea: var(--marca);
@@ -426,7 +426,8 @@ body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en e
 @media (max-width: 640px) {
   .top { gap: 10px; padding: 8px 16px; flex-wrap: wrap; }
   .top .qtabs { order: 10; width: 100%; }
-  .top .c-wordmark, .top .sep { display: none; }
+  .top .c-rotulo, .top .sep { display: none; }
+  .top .c-lockup .c-sim { display: block; }
   .page { padding: 20px 16px 48px; }
   .escena { --ancho: min(58vw, 230px); height: 360px; }
   .aro { top: 30px; }

@@ -23,8 +23,7 @@ escribir('../RepasoExamenes.html', t);
 // Instalable y sin conexión: manifest e icono junto al menú; el service worker va en la raíz del repo
 // (así controla también los creadores y los PDF). En el Escritorio no hay raíz de repo y no se escribe.
 const version = (t.match(/const VERSION = '(\d+)'/) || [])[1] || 'dev';
-const icono = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="44" fill="#0B0B0C"/>' +
-  leer('simbolo.svg.html').replace(/^[\s\S]*?<defs>([\s\S]*?)<\/defs>[\s\S]*?<symbol[^>]*>([\s\S]*?)<\/symbol>[\s\S]*$/, '<defs>$1</defs><g transform="translate(20 20) scale(.8)">$2</g>') + '</svg>';
+const icono = leer('icono-marca.svg').trim();   // la O cortada, con cuadro negro
 escribir('../icono.svg', icono);
 escribir('../manifest.webmanifest', JSON.stringify({
   name: 'Zona de repaso · 1.º DAM', short_name: 'Zona de repaso', lang: 'es',

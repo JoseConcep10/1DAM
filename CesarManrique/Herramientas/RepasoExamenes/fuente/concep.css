@@ -1,31 +1,33 @@
 /* =====================================================================
    ConcepDesign — tokens y componentes base de la marca CONCEP
-   Fuente: Manual de Identidad Visual CONCEP (references/manual-identidad-concep.pdf)
+   Marca de diciembre de 2026: blanco, negro y un solo cian. Sin degradados.
    Uso: pega este bloque entero en el <style> de la pieza (los artifacts
    no cargan CSS local) o enlázalo con <link> en un proyecto.
    Fuentes: añade antes
    <link rel="preconnect" href="https://fonts.googleapis.com">
    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
    ===================================================================== */
 
 :root {
   /* ---- Paleta oficial (estricta) ---- */
-  --c-azul: #0052FF;        /* inicio del degradado: tecnología, estructura */
-  --c-azul-2: #00D2FF;      /* secundario */
-  --c-morado: #7A22FF;      /* transición: creatividad, IA */
-  --c-morado-2: #8A2BE2;    /* secundario */
-  --c-rosa: #FF007A;        /* cierre y destello: energía */
-  --c-rosa-2: #FF2E93;      /* secundario */
+  --c-cian: #00E0F8; --c-cian-claro: #7DEFFC;   /* color de marca y su hover; encima, letra negra */
+  /* Nombres de la marca anterior: el acento en cada tema (en oscuro se cambian abajo) */
+  --c-azul: #007386;
+  --c-azul-2: #007386;
+  --c-morado: #007386;
+  --c-morado-2: #007386;
+  --c-rosa: #007386;
+  --c-rosa-2: #007386;
   --c-negro: #0B0B0C;       /* fondo oscuro, texto sobre claro */
   --c-blanco: #FFFFFF;      /* texto sobre oscuro, fondo PDF */
 
-  /* ---- Degradado oficial ---- */
-  --c-gradiente: linear-gradient(135deg, #0052FF 0%, #7A22FF 50%, #FF007A 100%);
-  --c-gradiente-h: linear-gradient(90deg, #0052FF 0%, #7A22FF 50%, #FF007A 100%);
+  /* ---- Cian plano (nombre antiguo) ---- */
+  --c-gradiente: linear-gradient(#00E0F8, #00E0F8);
+  --c-gradiente-h: linear-gradient(#00E0F8, #00E0F8);
 
   /* ---- Tipografía ---- */
-  --f-marca: "Comfortaa", "Poppins", system-ui, sans-serif;   /* SOLO el wordmark CONCEP, nunca párrafos */
+  --f-marca: var(--f-titulo);   /* el rótulo es un dibujo, no una fuente */
   --f-titulo: "Poppins", "Inter", "Segoe UI", system-ui, sans-serif;
   --f-texto: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   --f-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
@@ -57,12 +59,12 @@
   --text: #0B0B0C;
   --text-2: #4E4E5A;
   --text-3: #7A7A87;
-  --accent-text: #0047E0;   /* enlaces/acento legible sobre blanco */
+  --accent-text: #007386;
   --th-bg: #0B0B0C;         /* cabecera de tabla */
-  --focus: #7A22FF;
+  --focus: #007386;
   --glass: rgba(255, 255, 255, .72);
   --shadow: 0 1px 2px rgba(11,11,12,.06), 0 8px 24px rgba(11,11,12,.06);
-  --ok: #0E9F6E; --warn: #C27803; --error: #E0115F;
+  --ok: #0E9F6E; --warn: #C27803; --error: #C8102E;
   color-scheme: light;
 }
 
@@ -76,12 +78,12 @@
   --text: #F5F5F7;
   --text-2: #A6A6B3;
   --text-3: #6F6F7C;
-  --accent-text: #7DA2FF;   /* tinte claro del azul: legible sobre negro */
+  --accent-text: #00E0F8; --c-azul: #00E0F8; --c-azul-2: #00E0F8; --c-morado: #00E0F8; --c-morado-2: #00E0F8; --c-rosa: #00E0F8; --c-rosa-2: #00E0F8;
   --th-bg: #1B1B20;
-  --focus: #A274FF;
+  --focus: #00E0F8;
   --glass: rgba(19, 19, 22, .62);
   --shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 12px 40px rgba(0,0,0,.45);
-  --ok: #34D399; --warn: #FBBF24; --error: #FF2E93;
+  --ok: #34D399; --warn: #FBBF24; --error: #FF6B6B;
   color-scheme: dark;
 }
 
@@ -90,23 +92,25 @@
 .concep h1, .concep h2, .concep h3, .concep-dark h1, .concep-dark h2, .concep-dark h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 .5em; text-wrap: balance; }
 :where(.concep, .concep-dark) a:where(:not(.c-btn, .c-lockup)) { color: var(--accent-text); text-underline-offset: 3px; }
 .c-lockup { color: var(--text); }
-/* Todo <svg><use href="#concep-simbolo"/></svg> debe llevar viewBox="0 0 200 200" para escalar bien. */
+/* El rótulo es un SVG que toma el color del texto. En pantallas estrechas se cambia por el símbolo (.c-sim); nunca van juntos. */
+.c-rotulo { display: block; height: 1.15em; width: auto; aspect-ratio: 745 / 126; color: var(--text); }
+.c-lockup .c-sim { display: none; }
 .concep :focus-visible, .concep-dark :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 
 /* ========================= Marca ========================= */
 .c-wordmark { font-family: var(--f-marca); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text); }
 .c-lockup { display: inline-flex; align-items: center; gap: .5em; text-decoration: none; }
-.c-lockup svg { width: 1.9em; height: 1.9em; }
+.c-lockup .c-sim { width: 1.9em; height: 1.9em; }
 .c-lockup--vertical { flex-direction: column; gap: .35em; }
-.c-eyebrow { font: 600 var(--t-xs)/1 var(--f-titulo); letter-spacing: .18em; text-transform: uppercase; background: var(--c-gradiente-h); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.c-grad-text { background: var(--c-gradiente-h); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.c-eyebrow { font: 600 var(--t-xs)/1 var(--f-titulo); letter-spacing: .18em; text-transform: uppercase; color: var(--accent-text); }
+.c-grad-text { color: var(--accent-text); }
 .c-accent-line { height: 3px; border: 0; border-radius: 3px; background: var(--c-gradiente-h); margin: 0; }
 
 /* ======================= Componentes ======================= */
 .c-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); min-height: 44px; padding: 0 var(--s-5); border-radius: var(--r-md); border: 1px solid transparent; font: 600 var(--t-sm)/1 var(--f-titulo); letter-spacing: .01em; cursor: pointer; text-decoration: none; transition: transform var(--dur-1) var(--ease-out), background-color var(--dur-2), border-color var(--dur-2), box-shadow var(--dur-2); }
 .c-btn:active { transform: scale(.98); }
-.c-btn--primary { background: var(--c-gradiente); color: #fff; box-shadow: 0 6px 24px -8px rgba(122, 34, 255, .6); }
-.c-btn--primary:hover { box-shadow: 0 10px 32px -8px rgba(255, 0, 122, .55); }
+.c-btn--primary { background: var(--c-gradiente); color: #0B0B0C; }
+.c-btn--primary:hover { background: var(--c-cian-claro); }
 .c-btn--secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
 .c-btn--secondary:hover { background: var(--surface-2); }
 .c-btn--ghost { background: transparent; color: var(--text-2); }
@@ -119,13 +123,13 @@
 .c-card--accent::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--c-gradiente-h); }
 
 .c-badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: var(--r-full); font: 500 var(--t-xs)/1 var(--f-texto); background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
-.c-badge--ai { color: #fff; background: var(--c-gradiente); border: 0; }
+.c-badge--ai { color: #0B0B0C; background: var(--c-gradiente); border: 0; }
 .c-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
 
 .c-field { display: grid; gap: 6px; }
 .c-label { font: 500 var(--t-sm)/1.3 var(--f-texto); color: var(--text-2); }
 .c-input { min-height: 44px; padding: 0 var(--s-4); border-radius: var(--r-md); border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font: 400 var(--t-base)/1 var(--f-texto); transition: border-color var(--dur-2), box-shadow var(--dur-2); }
-.c-input:focus { outline: none; border-color: var(--c-morado); box-shadow: 0 0 0 3px rgba(122, 34, 255, .25); }
+.c-input:focus { outline: none; border-color: var(--c-morado); box-shadow: 0 0 0 3px rgba(0,224,248, .25); }
 .c-hint { font-size: var(--t-xs); color: var(--text-3); }
 .c-hint--error { color: var(--error); }
 
