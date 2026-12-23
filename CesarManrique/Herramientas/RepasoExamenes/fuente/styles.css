@@ -763,3 +763,128 @@ body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en e
 .inicio .fsec-ir { white-space: nowrap; }
 @media (min-width: 861px) and (max-width: 960px) { .inicio .fsec-ir { gap: 4px; font-size: 11px; } }
 .inicio .slide .nom { flex-shrink: 0; padding-bottom: .25em; margin-bottom: -.25em; }
+
+/* ===== Portada limpia y asignatura compacta (sesión 3.29, 23-12-2026) =====
+   La tarjeta dice sigla, nombre y nota; el detalle va solo en la ficha. Los fondos se quedan detrás */
+.top .modulo span { font: 400 13px var(--f-prosa); }
+
+/* Qué repasar hoy y Sigue donde lo dejaste, en una fila */
+.accesos { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 12px; margin-top: 16px; }
+.accesos > :only-child { grid-column: 1 / -1; }
+.inicio .accesos .seguir { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "que motivo ir" "doc motivo ir"; align-items: center; gap: 3px 16px; padding: 8px 14px; }
+.inicio .accesos .antetitulo { grid-area: que; }
+.inicio .accesos .seguir-t { grid-area: doc; }
+.inicio .accesos .seguir-c, .hoy-ir { grid-area: ir; }
+.hoy-m { grid-area: motivo; }
+.pend-sigla { flex: none; }
+.inicio .hoy { border-color: color-mix(in srgb, var(--marca-texto) 55%, var(--border-strong)); }
+.inicio .hoy:hover { border-color: var(--marca-texto); }
+.inicio .hoy .antetitulo { font-weight: 600; color: var(--marca-texto); }
+.hoy-m { flex: none; font: 400 13px var(--f-prosa); color: var(--text-2); }
+.hoy-ir { flex: none; display: inline-flex; align-items: center; gap: 6px; font: 600 13px var(--f-prosa); color: var(--text); }
+.hoy-ir svg { width: 15px; height: 15px; transition: transform var(--dur-2) var(--ease-out); }
+.hoy:hover .hoy-ir svg { transform: translateX(3px); }
+
+/* Tarjeta del carrusel */
+.inicio .slide .avance { margin-top: auto; }
+.inicio .avance-t b { font: 600 20px/1 var(--f-titulo); }
+.inicio .avance-t { display: block; font-size: 13px; }
+@media (min-width: 641px) {
+  .inicio .escena { height: 292px; }
+  .inicio .aro, .inicio .slide { height: 248px; }
+}
+@media (min-width: 641px) and (max-height: 820px) {
+  .inicio .escena { height: 246px; }
+  .inicio .aro, .inicio .slide { height: 222px; }
+  .inicio .accesos { margin-top: 12px; }
+}
+
+/* Ficha: apartado vacío, sin caja ni enlace */
+.inicio .fsec.cero { border-top-style: dashed; }
+.inicio .ficha-cab { padding-top: 14px; }
+
+/* Asignatura: fondo liso con un solo velo de su color, cabecera baja y apartados según los que haya */
+#app > div.en-asig::before { display: none; }
+#app > div.en-asig::after { display: none; }
+.pa { min-height: 0; padding: 26px 32px; align-items: center; box-shadow: none; }
+.pa h1 { font-size: clamp(26px, 3vw, 36px); margin: 8px 0 6px; max-width: 26ch; }
+.pa-acc { margin-top: 0; justify-content: flex-end; }
+.selector { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); max-width: calc(var(--n, 4) * 160px); box-shadow: none; }
+.selector .pildora { width: calc((100% - 10px) / var(--n, 4)); box-shadow: none; }
+.ex-cab { min-height: 72px; padding: 14px 18px; }
+.ex-cab::before { display: none; }
+.examen .btn--primary { box-shadow: none; }
+
+@media (max-width: 860px) {
+  .accesos { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pa { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .pa-acc { justify-content: flex-start; }
+}
+@media (max-width: 640px) {
+  .inicio .accesos .seguir { padding: 10px 14px; }
+  .inicio .accesos .hoy { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "que que" "doc doc" "motivo ir"; }
+  .pa { padding: 22px 20px 20px; }
+  .inicio .carrusel { margin-top: 22px; }
+  .inicio .escena { height: 252px; }
+  .inicio .aro { top: 14px; }
+  .inicio .aro, .inicio .slide { height: 214px; }
+  /* La ficha pasa a ser una lista de accesos: una fila por apartado */
+  .inicio .ficha { gap: 14px; }
+  .inicio .ficha-cab { padding-top: 0; }
+  .inicio .ficha-secs { gap: 0; }
+  .inicio .fsec { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 50px !important; padding: 0; }
+  .inicio .fsec-n { font-size: 20px; }
+  .inicio .fsec-lista, .inicio .fsec-ir span { display: none; }
+  .inicio .fsec-ir { margin: 0; padding: 0; }
+}
+
+/* ===== Curvas de nivel también en las asignaturas y colores más bajos (propuesta A «Original», sesión 3.29) =====
+   Los colores de datos.js no cambian: aquí se les baja la fuerza y se iguala la claridad. Sin dibujos detrás de nada */
+.topo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; fill: none; stroke-width: .9; }
+.topo .maestra { stroke-width: 1.7; }
+.en-asig .topo { stroke: var(--asig); opacity: .21; }
+.en-asig.concep .topo { opacity: .24; }
+#app .pa .topo { position: absolute; stroke: var(--asig-tinta); opacity: .24; }
+@supports (color: oklch(from red l c h)) {
+  .inicio .topo { stroke: oklch(from var(--topo-osc, #75B6F9) .7 calc(c * .62 + .012) h); }
+  .inicio.concep .topo { stroke: oklch(from var(--topo-cla, #75B6F9) .5 calc(c * .62 + .012) h); }
+  .concep-dark :is(.slide, .punto, .ficha, .qtab, .seguir, .prog) { --c: oklch(from var(--c0) .76 calc(c * .62 + .012) h) !important; --t: #0B0B0C !important; }
+  .concep :is(.slide, .punto, .ficha, .qtab, .seguir, .prog) { --c: oklch(from var(--c0) .5 calc(c * .62 + .012) h) !important; --t: #fff !important; }
+  #app > div.en-asig.concep-dark, #app > div.en-asig.concep-dark[data-oscuro] { --asig: oklch(from var(--asig0) .76 calc(c * .62 + .012) h); --asig-tinta: #0B0B0C; }
+  #app > div.en-asig.concep { --asig: oklch(from var(--asig0) .5 calc(c * .62 + .012) h); --asig-tinta: #fff; }
+  /* Cabecera maciza y oscura con texto blanco en los dos temas */
+  #app .pa { background: oklch(from var(--asig0) .4 calc(c * .5 + .01) h); color: #fff; }
+  #app .pa .topo { stroke: #fff; }
+  #app .pa-btn, #app .pa-btn:hover { background: #fff; color: #0B0B0C; }
+  #app .pa-btn2 { color: #fff; border-color: rgba(255, 255, 255, .45); }
+  #app .pa-btn2:hover { background: rgba(255, 255, 255, .12); }
+  #app > div.en-asig .pa { --focus: #fff; }
+}
+.pa-btn { box-shadow: none; }
+.examen { background: var(--surface); }
+.ex-cab, .examen--resumen .ex-cab, .examen--ayuda .ex-cab { background: transparent; border-bottom: 1px solid var(--border); }
+/* Lo que cae sobre las curvas lleva fondo propio */
+.punto:not([aria-current="true"]), .carr-flechas .btn { background: var(--fondo-inicio); }
+
+/* Textos que se cortaban */
+.inicio .accesos .seguir-t b { min-width: 0; white-space: normal; overflow: visible; overflow-wrap: anywhere; text-wrap: pretty; }
+.nodo-t { -webkit-line-clamp: 4; }
+/* Contador de la pestaña elegida: el fondo se aleja del color del número en vez de acercarse */
+.concep .sel[aria-selected="true"] .cuenta { background: rgba(0, 0, 0, .16); }
+.concep-dark .sel[aria-selected="true"] .cuenta { background: rgba(255, 255, 255, .22); }
+.busca-falsa i { font-style: normal; }
+@media (max-width: 640px) {
+  .busca-falsa i { display: none; }
+  .ej-tema { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+}
+/* Portátil bajo: el primer «Empezar» entra en la primera pantalla */
+.pa h1 { max-width: none; }
+@media (min-width: 861px) and (max-height: 820px) {
+  .pa { padding: 16px 28px; }
+  .pa h1 { font-size: 28px; margin: 5px 0 3px; }
+  .en-asig .panel { padding-top: 14px; }
+  .en-asig .panel .intro { margin-bottom: 10px; }
+  .ex-cab { min-height: 56px; padding: 9px 18px; }
+}
+/* Si solo hay una tarjeta, ocupa dos columnas: menos alta y sin hueco al lado */
+@media (min-width: 861px) { .examenes > :only-child { grid-column: span 2; } }
