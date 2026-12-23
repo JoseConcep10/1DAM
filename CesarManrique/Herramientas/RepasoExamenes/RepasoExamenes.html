@@ -947,6 +947,131 @@ body.sin-red::after { content: "Sin conexión · funciona lo que ya abriste en e
 @media (min-width: 861px) and (max-width: 960px) { .inicio .fsec-ir { gap: 4px; font-size: 11px; } }
 .inicio .slide .nom { flex-shrink: 0; padding-bottom: .25em; margin-bottom: -.25em; }
 
+/* ===== Portada limpia y asignatura compacta (sesión 3.29, 23-12-2026) =====
+   La tarjeta dice sigla, nombre y nota; el detalle va solo en la ficha. Los fondos se quedan detrás */
+.top .modulo span { font: 400 13px var(--f-prosa); }
+
+/* Qué repasar hoy y Sigue donde lo dejaste, en una fila */
+.accesos { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 12px; margin-top: 16px; }
+.accesos > :only-child { grid-column: 1 / -1; }
+.inicio .accesos .seguir { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "que motivo ir" "doc motivo ir"; align-items: center; gap: 3px 16px; padding: 8px 14px; }
+.inicio .accesos .antetitulo { grid-area: que; }
+.inicio .accesos .seguir-t { grid-area: doc; }
+.inicio .accesos .seguir-c, .hoy-ir { grid-area: ir; }
+.hoy-m { grid-area: motivo; }
+.pend-sigla { flex: none; }
+.inicio .hoy { border-color: color-mix(in srgb, var(--marca-texto) 55%, var(--border-strong)); }
+.inicio .hoy:hover { border-color: var(--marca-texto); }
+.inicio .hoy .antetitulo { font-weight: 600; color: var(--marca-texto); }
+.hoy-m { flex: none; font: 400 13px var(--f-prosa); color: var(--text-2); }
+.hoy-ir { flex: none; display: inline-flex; align-items: center; gap: 6px; font: 600 13px var(--f-prosa); color: var(--text); }
+.hoy-ir svg { width: 15px; height: 15px; transition: transform var(--dur-2) var(--ease-out); }
+.hoy:hover .hoy-ir svg { transform: translateX(3px); }
+
+/* Tarjeta del carrusel */
+.inicio .slide .avance { margin-top: auto; }
+.inicio .avance-t b { font: 600 20px/1 var(--f-titulo); }
+.inicio .avance-t { display: block; font-size: 13px; }
+@media (min-width: 641px) {
+  .inicio .escena { height: 292px; }
+  .inicio .aro, .inicio .slide { height: 248px; }
+}
+@media (min-width: 641px) and (max-height: 820px) {
+  .inicio .escena { height: 246px; }
+  .inicio .aro, .inicio .slide { height: 222px; }
+  .inicio .accesos { margin-top: 12px; }
+}
+
+/* Ficha: apartado vacío, sin caja ni enlace */
+.inicio .fsec.cero { border-top-style: dashed; }
+.inicio .ficha-cab { padding-top: 14px; }
+
+/* Asignatura: fondo liso con un solo velo de su color, cabecera baja y apartados según los que haya */
+#app > div.en-asig::before { display: none; }
+#app > div.en-asig::after { display: none; }
+.pa { min-height: 0; padding: 26px 32px; align-items: center; box-shadow: none; }
+.pa h1 { font-size: clamp(26px, 3vw, 36px); margin: 8px 0 6px; max-width: 26ch; }
+.pa-acc { margin-top: 0; justify-content: flex-end; }
+.selector { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); max-width: calc(var(--n, 4) * 160px); box-shadow: none; }
+.selector .pildora { width: calc((100% - 10px) / var(--n, 4)); box-shadow: none; }
+.ex-cab { min-height: 72px; padding: 14px 18px; }
+.ex-cab::before { display: none; }
+.examen .btn--primary { box-shadow: none; }
+
+@media (max-width: 860px) {
+  .accesos { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pa { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .pa-acc { justify-content: flex-start; }
+}
+@media (max-width: 640px) {
+  .inicio .accesos .seguir { padding: 10px 14px; }
+  .inicio .accesos .hoy { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "que que" "doc doc" "motivo ir"; }
+  .pa { padding: 22px 20px 20px; }
+  .inicio .carrusel { margin-top: 22px; }
+  .inicio .escena { height: 252px; }
+  .inicio .aro { top: 14px; }
+  .inicio .aro, .inicio .slide { height: 214px; }
+  /* La ficha pasa a ser una lista de accesos: una fila por apartado */
+  .inicio .ficha { gap: 14px; }
+  .inicio .ficha-cab { padding-top: 0; }
+  .inicio .ficha-secs { gap: 0; }
+  .inicio .fsec { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 50px !important; padding: 0; }
+  .inicio .fsec-n { font-size: 20px; }
+  .inicio .fsec-lista, .inicio .fsec-ir span { display: none; }
+  .inicio .fsec-ir { margin: 0; padding: 0; }
+}
+
+/* ===== Curvas de nivel también en las asignaturas y colores más bajos (propuesta A «Original», sesión 3.29) =====
+   Los colores de datos.js no cambian: aquí se les baja la fuerza y se iguala la claridad. Sin dibujos detrás de nada */
+.topo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; fill: none; stroke-width: .9; }
+.topo .maestra { stroke-width: 1.7; }
+.en-asig .topo { stroke: var(--asig); opacity: .21; }
+.en-asig.concep .topo { opacity: .24; }
+#app .pa .topo { position: absolute; stroke: var(--asig-tinta); opacity: .24; }
+@supports (color: oklch(from red l c h)) {
+  .inicio .topo { stroke: oklch(from var(--topo-osc, #75B6F9) .7 calc(c * .62 + .012) h); }
+  .inicio.concep .topo { stroke: oklch(from var(--topo-cla, #75B6F9) .5 calc(c * .62 + .012) h); }
+  .concep-dark :is(.slide, .punto, .ficha, .qtab, .seguir, .prog) { --c: oklch(from var(--c0) .76 calc(c * .62 + .012) h) !important; --t: #0B0B0C !important; }
+  .concep :is(.slide, .punto, .ficha, .qtab, .seguir, .prog) { --c: oklch(from var(--c0) .5 calc(c * .62 + .012) h) !important; --t: #fff !important; }
+  #app > div.en-asig.concep-dark, #app > div.en-asig.concep-dark[data-oscuro] { --asig: oklch(from var(--asig0) .76 calc(c * .62 + .012) h); --asig-tinta: #0B0B0C; }
+  #app > div.en-asig.concep { --asig: oklch(from var(--asig0) .5 calc(c * .62 + .012) h); --asig-tinta: #fff; }
+  /* Cabecera maciza y oscura con texto blanco en los dos temas */
+  #app .pa { background: oklch(from var(--asig0) .4 calc(c * .5 + .01) h); color: #fff; }
+  #app .pa .topo { stroke: #fff; }
+  #app .pa-btn, #app .pa-btn:hover { background: #fff; color: #0B0B0C; }
+  #app .pa-btn2 { color: #fff; border-color: rgba(255, 255, 255, .45); }
+  #app .pa-btn2:hover { background: rgba(255, 255, 255, .12); }
+  #app > div.en-asig .pa { --focus: #fff; }
+}
+.pa-btn { box-shadow: none; }
+.examen { background: var(--surface); }
+.ex-cab, .examen--resumen .ex-cab, .examen--ayuda .ex-cab { background: transparent; border-bottom: 1px solid var(--border); }
+/* Lo que cae sobre las curvas lleva fondo propio */
+.punto:not([aria-current="true"]), .carr-flechas .btn { background: var(--fondo-inicio); }
+
+/* Textos que se cortaban */
+.inicio .accesos .seguir-t b { min-width: 0; white-space: normal; overflow: visible; overflow-wrap: anywhere; text-wrap: pretty; }
+.nodo-t { -webkit-line-clamp: 4; }
+/* Contador de la pestaña elegida: el fondo se aleja del color del número en vez de acercarse */
+.concep .sel[aria-selected="true"] .cuenta { background: rgba(0, 0, 0, .16); }
+.concep-dark .sel[aria-selected="true"] .cuenta { background: rgba(255, 255, 255, .22); }
+.busca-falsa i { font-style: normal; }
+@media (max-width: 640px) {
+  .busca-falsa i { display: none; }
+  .ej-tema { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+}
+/* Portátil bajo: el primer «Empezar» entra en la primera pantalla */
+.pa h1 { max-width: none; }
+@media (min-width: 861px) and (max-height: 820px) {
+  .pa { padding: 16px 28px; }
+  .pa h1 { font-size: 28px; margin: 5px 0 3px; }
+  .en-asig .panel { padding-top: 14px; }
+  .en-asig .panel .intro { margin-bottom: 10px; }
+  .ex-cab { min-height: 56px; padding: 9px 18px; }
+}
+/* Si solo hay una tarjeta, ocupa dos columnas: menos alta y sin hueco al lado */
+@media (min-width: 861px) { .examenes > :only-child { grid-column: span 2; } }
+
 </style>
 </head>
 <body>
@@ -1325,7 +1450,7 @@ const leerTema = () => {
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 };
 // Versión de esta publicación (la pone build.js): los creadores se piden con ella y la caché sirve hasta la siguiente
-const VERSION = '202612231253';
+const VERSION = '202612232244';
 // Pantalla táctil sin ratón: el carrusel no gira solo
 const tactil = () => matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 const guardarTema = t => { try { localStorage.setItem(LS, t); } catch (e) { /* sin almacenamiento: no pasa nada */ } };
@@ -1409,7 +1534,8 @@ function documentos(a) {
   return d;
 }
 // Nombre corto de un documento para listas: «UT2 · Java: …» o su título propio
-const etiquetaDoc = x => x.tipo === 'real' || x.tipo === 'ayuda' || x.tipo === 'ejercicio' ? x.nombre : x.e.unidades + ' · ' + x.e.titulo;
+// (una guía que vale para varios exámenes lleva sus unidades, para que no salga dos veces igual)
+const etiquetaDoc = x => x.tipo === 'ayuda' ? x.nombre.split(' · ')[0] + ' · ' + x.e.unidades : x.tipo === 'real' || x.tipo === 'ejercicio' ? x.nombre : x.e.unidades + ' · ' + x.e.titulo;
 const hrefDoc = (a, x) => '#/' + a.id + '/' + x.e.id + '/' + x.tipo + (x.tipo === 'creador' ? '' : '/' + (x.tipo === 'ejercicio' ? encodeURIComponent(x.id) : x.j));
 /* ---------- progreso: lo que cada creador ya guarda en el navegador (mismo origen) ---------- */
 const leerLS = k => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
@@ -1427,6 +1553,7 @@ const PROGRESO = {
   // Sin modo fallos: solo notas
   'creadorExamenBAE_UT5.html': () => ({ notas: nums((leerLS('bae_ut5_hist') || []).map(h => h && h.nota)), fallos: 0 }),
   'creadorExamenLND_UT1-2.html': () => ({ notas: nums(leerLS('lnd_ut1-2_hist')), fallos: 0 }),
+  'creadorExamenLND_UT3.html': () => ({ notas: nums(leerLS('lnd_ut3_hist')), fallos: 0 }),
   // U1 guarda el más reciente primero
   'creadorExamenU1.html': () => { const d = leerLS('creadorExamenU1') || {}; return { notas: nums((d.historial || []).map(h => h && h.nota)).reverse(), fallos: cuenta(d.fallos) }; },
   'creadorExamenU2.html': pro('concep-examen-ut2-v1'), 'creadorExamenU3.html': pro('concep-examen-ut3-v1')
@@ -1441,7 +1568,11 @@ function progreso(e) {
   if (!n.length && !r.fallos) return null;
   return { hechos: n.length, ultima: n.length ? n[n.length - 1] : null, media: ult.length ? ult.reduce((s, x) => s + x, 0) / ult.length : null, fallos: r.fallos };
 }
-const nota = x => (Math.round(x * 10) / 10).toLocaleString('es-ES');
+// Guarda notas este examen? (los creadores que no están en PROGRESO no se pueden recomendar: siempre parecerían sin hacer)
+const conNotas = e => !!e.creador && !!PROGRESO[e.creador.ruta.split('/').pop()];
+const nota = x => (Math.round(Math.max(0, x) * 10) / 10).toLocaleString('es-ES');
+// Por debajo de 7 se redondea hacia abajo: un 6,96 no puede salir como «7» y a la vez pedir repaso
+const notaMedia = m => nota(m < 7 ? Math.floor(m * 10 + 1e-6) / 10 : m);
 const hrefFallos = (a, e) => '#/' + a.id + '/' + e.id + '/creador/fallos';
 
 /* ---------- cuenta atrás: fecha 'DD-MM-AAAA' en un examen o en asignatura.proximo ---------- */
@@ -1449,11 +1580,14 @@ const fechaDe = s => { const m = /^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(String(s |
 const diasHasta = s => { const f = fechaDe(s); if (!f) return null; const h = new Date(); h.setHours(0, 0, 0, 0); return Math.round((f - h) / 864e5); };
 const textoFalta = d => d === 0 ? 'Es hoy' : d === 1 ? 'Es mañana' : 'Faltan ' + d + ' días';
 const fechaCorta = s => fechaDe(s).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+// Fecha de una tarjeta: la cuenta atrás va en la cabecera; una fecha pasada («Fue el 25 nov») o escrita con palabras, entre las etiquetas
+const chipFecha = s => { const d = diasHasta(s); return d != null && d >= 0 ? '<span class="ex-chip ex-cuenta' + (d <= 2 ? ' ya' : '') + '" title="' + esc(s) + '">' + textoFalta(d) + '</span>' : ''; };
+const notaFecha = s => { const d = diasHasta(s); return !s || d >= 0 && d != null ? '' : d == null ? s : 'Fue el ' + fechaDe(s).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }); };
 // Exámenes con fecha de hoy en adelante, el más cercano primero
 function proximos() {
   const l = [];
   ASIGNATURAS.forEach(a => {
-    a.examenes.forEach(e => { const d = diasHasta(e.fecha); if (d != null && d >= 0) l.push({ a, titulo: e.unidades + ' · ' + e.titulo, fecha: e.fecha, d, href: e.creador ? '#/' + a.id + '/' + e.id + '/creador' : '#/' + a.id }); });
+    a.examenes.forEach(e => { const d = diasHasta(e.fecha); if (d != null && d >= 0) l.push({ a, e, titulo: e.unidades + ' · ' + e.titulo, fecha: e.fecha, d, href: e.creador ? '#/' + a.id + '/' + e.id + '/creador' : '#/' + a.id }); });
     if (a.proximo) { const d = diasHasta(a.proximo.fecha); if (d != null && d >= 0) l.push({ a, titulo: a.proximo.titulo, fecha: a.proximo.fecha, d, href: '#/' + a.id }); }
   });
   return l.sort((x, y) => x.d - y.d);
@@ -1790,21 +1924,44 @@ function topoSVG() {
   });
   return (TOPO = '<svg class="topo" viewBox="0 0 1600 1200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' + d + '</svg>');
 }
+/* ---------- qué repasar hoy: una sola recomendación, con su motivo ----------
+   Orden: 1) examen en 14 días o menos, 2) el creador con más fallos, 3) la nota media más baja si no llega a 7,
+   4) un examen sin hacer (cambia cada día), 5) todo hecho y bien: la nota más baja */
+const PLAZO_HOY = 14;
+function repasarHoy() {
+  const todos = [];
+  ASIGNATURAS.forEach(a => a.examenes.forEach(e => { if (conNotas(e)) todos.push({ a, e, p: progreso(e) }); }));
+  if (!todos.length) return null;
+  const falla = x => x.p ? x.p.fallos : 0, media = x => x.p && x.p.media != null ? x.p.media : null;
+  const nFallos = n => n + (n === 1 ? ' fallo pendiente' : ' fallos pendientes');
+  const con = (x, motivo, fallos) => ({ a: x.a, e: x.e, motivo, accion: fallos ? 'Repasar fallos' : 'Practicar',
+    href: fallos ? hrefFallos(x.a, x.e) : '#/' + x.a.id + '/' + x.e.id + '/creador' });
+  // Dentro de un grupo: primero los fallos, luego lo que está sin hacer y por último la nota más baja
+  const elegir = l => l.slice().sort((x, y) => falla(y) - falla(x) || (media(x) == null ? -1 : media(x)) - (media(y) == null ? -1 : media(y)))[0];
+  const prox = proximos().find(p => p.d <= PLAZO_HOY && todos.some(x => x.a === p.a && (!p.e || x.e === p.e)));
+  if (prox) {
+    const x = elegir(todos.filter(t => t.a === prox.a && (!prox.e || t.e === prox.e)));
+    return con(x, (prox.d === 0 ? 'El examen es hoy' : prox.d === 1 ? 'El examen es mañana' : textoFalta(prox.d) + ' para el examen') + (falla(x) ? ' y tienes ' + nFallos(falla(x)) : ''), falla(x) > 0);
+  }
+  const f = todos.filter(falla).sort((x, y) => falla(y) - falla(x))[0];
+  if (f) return con(f, 'Tienes ' + nFallos(falla(f)), true);
+  const hechos = todos.filter(x => media(x) != null).sort((x, y) => media(x) - media(y));
+  if (hechos.length && media(hechos[0]) < 7) return con(hechos[0], 'Tu media es ' + notaMedia(media(hechos[0])));
+  const sin = todos.filter(x => media(x) == null), h = new Date();
+  if (sin.length) return con(sin[Math.floor(Date.UTC(h.getFullYear(), h.getMonth(), h.getDate()) / 864e5) % sin.length], 'Aún no lo has practicado');
+  return con(hechos[0], 'Es tu nota más baja: ' + notaMedia(media(hechos[0])));
+}
 function vistaInicio() {
   const tot = Object.fromEntries(SECCIONES.map(s => [s.id, 0]));
   const tarjetas = ASIGNATURAS.map((a, k) => {
     const d = documentos(a);
     SECCIONES.forEach(s => { tot[s.id] += d[s.id].length; });
-    const cifras = SECCIONES.map(s => '<span class="cifra' + (d[s.id].length ? '' : ' cero') + '"><b>' + d[s.id].length + '</b><span>' + s.titulo + '</span></span>').join('');
     const pr = progresoAsig(a);
     return '<a class="slide" href="#/' + a.id + '" ' + varsColor(a) + ' data-k="' + k + '" aria-label="' + esc(nombreCompleto(a)) + '">' +
-      '<span class="brillo" aria-hidden="true"></span>' + arte(a.id, 'arte') +
       '<span class="sigla">' + a.id + (a.ciclo ? '<small>' + a.ciclo + '</small>' : '') + '</span>' +
       '<span class="nom">' + esc(a.nombre) + '</span>' +
-      '<span class="cifras">' + cifras + '</span>' +
       '<span class="avance" title="Nota media de tus simulacros"><span class="barrita"><i style="width:' + (pr ? pr.pct : 0) + '%"></i></span>' +
-        '<span class="avance-t">' + (pr ? (pr.hechos ? '<b>' + pr.pct + ' %</b>' : 'Sin empezar') : 'Sin simulacros') + '</span></span>' +
-      '<span class="entrar">Entrar ' + IC.arrow + '</span></a>';
+        '<span class="avance-t">' + (pr ? (pr.hechos ? '<b>' + nota(pr.pct / 10) + '</b> de 10' : 'Sin empezar') : 'Sin simulacros') + '</span></span></a>';
   }).join('');
   // Próximos exámenes con su cuenta atrás
   const prox = proximos();
@@ -1824,25 +1981,29 @@ function vistaInicio() {
       '<span class="pend-t">' + esc(e.unidades) + '</span><span class="pend-n"><strong>' + n + '</strong>' + (n === 1 ? ' fallo' : ' fallos') + '</span>' + IC.arrow + '</a></li>').join('') +
     '</ul></section>' : '';
   // Progreso de las 8 asignaturas en barras finas
-  const bloqueProg = '<section class="progreso" aria-labelledby="h-prog"><h2 id="h-prog" class="mini">Tu progreso</h2>' +
-    '<p class="progreso-nota">Nota media de tus simulacros en cada asignatura. Los que aún no has hecho cuentan como cero.</p><ul class="prog-lista">' +
+  const bloqueProg = !ASIGNATURAS.some(a => (progresoAsig(a) || {}).hechos) ? '' : '<section class="progreso" aria-labelledby="h-prog"><h2 id="h-prog" class="mini">Tu progreso</h2>' +
+    '<p class="progreso-nota">Nota media sobre 10 de tus simulacros en cada asignatura. Los que aún no has hecho cuentan como cero.</p><ul class="prog-lista">' +
     ASIGNATURAS.map(a => { const pr = progresoAsig(a);
-      const txt = !pr ? 'Sin simulacros' : !pr.hechos ? 'Sin empezar' : pr.pct + ' %';
+      const txt = !pr ? 'Sin simulacros' : !pr.hechos ? 'Sin empezar' : nota(pr.pct / 10);
       return '<li><a class="prog" href="#/' + a.id + '" ' + varsColor(a) + ' title="' + esc(nombreCompleto(a)) + (pr ? ' · ' + pr.hechos + ' de ' + pr.total + ' simulacros practicados' : '') + '">' +
         '<b>' + a.id + '</b><span class="barrita"><i style="width:' + (pr ? pr.pct : 0) + '%"></i></span><span class="prog-v' + (pr && pr.hechos ? '' : ' nada') + '">' + txt + '</span></a></li>'; }).join('') +
     '</ul></section>';
   // Sigue donde lo dejaste: el último documento abierto en el visor
   const ult = leerLS(LS_ULT), aUlt = ult && typeof ult.h === 'string' && /^#\//.test(ult.h) && ASIGNATURAS.find(a => a.id === ult.a);
-  const bloqueUlt = aUlt ? '<a class="seguir" href="' + esc(ult.h) + '" ' + varsColor(aUlt) + '><span class="antetitulo">Sigue donde lo dejaste</span>' +
+  const hoy = repasarHoy();
+  const bloqueHoy = hoy ? '<a class="seguir hoy" href="' + hoy.href + '" ' + varsColor(hoy.a) + '><span class="antetitulo">Qué repasar hoy</span>' +
+    '<span class="seguir-t"><span class="pend-sigla">' + hoy.a.id + '</span><b>' + esc(hoy.e.unidades + ' · ' + hoy.e.titulo) + '</b></span>' +
+    '<span class="hoy-m">' + esc(hoy.motivo) + '</span><span class="hoy-ir">' + hoy.accion + IC.arrow + '</span></a>' : '';
+  const bloqueUlt = aUlt && !(hoy && ult.h === hoy.href) ? '<a class="seguir" href="' + esc(ult.h) + '" ' + varsColor(aUlt) + '><span class="antetitulo">Sigue donde lo dejaste</span>' +
     '<span class="seguir-t"><span class="pend-sigla">' + aUlt.id + '</span><b>' + esc(String(ult.n || '')) + '</b></span><span class="seguir-c">' + haceTexto(+ult.t) + IC.arrow + '</span></a>' : '';
   const puntos = ASIGNATURAS.map((a, k) => '<button class="punto" type="button" data-ir="' + k + '" ' + varsColor(a) + ' aria-label="Ir a ' + esc(a.nombre) + '"><span class="dot"></span>' + a.id + '</button>').join('');
-  mount(topBar('<div class="modulo"><b>Zona de repaso</b><span>1.º DAM · CIFP César Manrique</span></div>', '<button class="secreto" type="button" tabindex="-1" aria-hidden="true" data-secreto></button>') +
+  mount(topBar('<div class="modulo"><span>1.º DAM · CIFP César Manrique</span></div>', '<button class="secreto" type="button" tabindex="-1" aria-hidden="true" data-secreto></button>') +
     topoSVG() +
     '<main class="page fade-in"><section class="hero"><div class="hero-txt"><h1>Zona de repaso</h1>' +
     '<p>' + tot.examen + ' exámenes de práctica, ' + tot.ejercicios + ' ejercicios, ' + tot.resumen + ' resúmenes y ' + tot.ayuda + ' guías paso a paso.</p></div>' +
     '<div class="hero-lado">' + bloqueProx +
-    '<button class="busca-falsa" type="button" data-buscar>' + IC.buscar + '<span>Busca un tema: normalización, git, XPath…</span><kbd>/</kbd></button></div></section>' +
-    bloqueUlt +
+    '<button class="busca-falsa" type="button" data-buscar>' + IC.buscar + '<span>Busca un tema<i>: normalización, git, XPath…</i></span><kbd>/</kbd></button></div></section>' +
+    (bloqueHoy || bloqueUlt ? '<div class="accesos">' + bloqueHoy + bloqueUlt + '</div>' : '') +
     '<section class="carrusel" aria-roledescription="carrusel" aria-labelledby="h-asigs">' +
       '<div class="carr-cab"><h2 id="h-asigs">Asignaturas <span class="pos" aria-live="polite"></span></h2>' +
       '<div class="carr-flechas"><button class="btn icon-btn" type="button" data-auto></button><button class="btn icon-btn" type="button" data-mover="-1" aria-label="Asignatura anterior">' + IC.back + '</button>' +
@@ -1851,7 +2012,7 @@ function vistaInicio() {
         '<div class="fondo" aria-hidden="true"></div><div class="aro">' + tarjetas + '</div>' + PALANCA + '</div>' +
       '<div class="puntos" role="group" aria-label="Ir a una asignatura">' + puntos + '</div>' +
       '<div class="ficha"></div>' +
-    '</section><div class="balance">' + bloqueProg + bloquePend + '</div></main>');
+    '</section>' + (bloqueProg || bloquePend ? '<div class="balance">' + bloqueProg + bloquePend + '</div>' : '') + '</main>');
   app.firstElementChild.classList.add('inicio');
   document.title = 'Zona de repaso · CONCEP';
   iniciarCarrusel();
@@ -1877,19 +2038,19 @@ function iniciarCarrusel() {
   const pintarFicha = k => {
     const a = ASIGNATURAS[k], d = docs[k];
     colorDe(ficha, k);
-    ficha.innerHTML = arte(a.id, 'marca') + '<div class="ficha-cab"><span class="eyebrow">Asignatura ' + (k + 1) + ' de ' + n + '</span>' +
-      '<h3>' + esc(a.nombre) + (a.ciclo ? ' <small>' + esc(a.ciclo) + '</small>' : '') + '</h3>' +
+    ficha.innerHTML = arte(a.id, 'marca') + '<div class="ficha-cab"><h3>' + esc(a.nombre) + (a.ciclo ? ' <small>' + esc(a.ciclo) + '</small>' : '') + '</h3>' +
       '<a class="btn btn--primary" href="#/' + a.id + '">Entrar en ' + a.id + ' ' + IC.arrow + '</a></div>' +
       '<div class="ficha-secs">' + SECCIONES.map((s, i) => {
         const lista = d[s.id];
-        return '<a class="fsec' + (lista.length ? '' : ' cero') + '" style="min-height:var(--s' + i + ',0)" href="#/' + a.id + '/' + s.id + '">' +
+        const caja = lista.length ? 'a' : 'div';   // un apartado vacío no lleva a ningún sitio
+        return '<' + caja + ' class="fsec' + (lista.length ? '' : ' cero') + '" style="min-height:var(--s' + i + ',0)"' + (lista.length ? ' href="#/' + a.id + '/' + s.id + '"' : '') + '>' +
           '<span class="fsec-deco" aria-hidden="true">' + s.ico + '</span>' +
-          '<span class="fsec-top"><span class="fsec-ico">' + s.ico + '</span><span class="fsec-n">' + lista.length + '</span></span>' +
+          '<span class="fsec-top"><span class="fsec-ico">' + s.ico + '</span><span class="fsec-n">' + (lista.length || '–') + '</span></span>' +
           '<b class="fsec-t">' + s.titulo + '</b>' +
           (lista.length ? '<ul class="fsec-lista">' + (s.id === 'ejercicios' ? tiposDe(lista) : lista.map(etiquetaDoc)).slice(0, 3).map(x => '<li>' + esc(x) + '</li>').join('') +
             ((s.id === 'ejercicios' ? tiposDe(lista) : lista).length > 3 ? '<li class="mas">y ' + ((s.id === 'ejercicios' ? tiposDe(lista) : lista).length - 3) + ' más</li>' : '') + '</ul>'
             : '<span class="fsec-vacio">Nada todavía</span>') +
-          '<span class="fsec-ir">' + (lista.length ? 'Ver ' + s.titulo.toLowerCase() : 'Ver apartado') + IC.arrow + '</span></a>';
+          (lista.length ? '<span class="fsec-ir"><span>Ver ' + s.titulo.toLowerCase() + '</span>' + IC.arrow + '</span>' : '') + '</' + caja + '>';
       }).join('') + '</div>';
   };
   let w = 300;
@@ -2109,9 +2270,11 @@ function iniciarCarrusel() {
 /* ================= asignatura: deslizador Examen / Resumen / Ayuda ================= */
 function vistaAsignatura(a, secId) {
   const d = documentos(a);
+  // Los apartados vacíos no se enseñan (Inglés solo tiene resúmenes)
+  const llenas = SECCIONES.filter(s => d[s.id].length), secs = llenas.length ? llenas : SECCIONES.slice(0, 1);
   // Sin apartado en la URL se abre el primero que tenga algo
-  let idx = SECCIONES.findIndex(s => s.id === String(secId || '').toLowerCase());
-  const porDefecto = Math.max(0, SECCIONES.findIndex(s => d[s.id].length));
+  let idx = secs.findIndex(s => s.id === String(secId || '').toLowerCase());
+  const porDefecto = Math.max(0, secs.findIndex(s => d[s.id].length));
   if (idx < 0) idx = porDefecto;
   const TIPO = { creador: 'Creador de examen', real: 'Examen real', repaso: 'Resumen en PDF', ayuda: 'Ayuda interactiva' };
   const etiquetas = t => t ? '<ul class="ex-tags">' + t.split(/,(?!\d)\s*/).filter(Boolean).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
@@ -2120,13 +2283,13 @@ function vistaAsignatura(a, secId) {
     const pr = x.tipo === 'creador' ? progreso(x.e) : null;
     const prog = pr ? '<ul class="ex-prog" aria-label="Tu progreso">' +
       '<li><b>' + pr.hechos + '</b> ' + (pr.hechos === 1 ? 'hecho' : 'hechos') + '</li>' +
-      (pr.ultima != null ? '<li>Última <b>' + nota(pr.ultima) + '</b></li><li>Media <b>' + nota(pr.media) + '</b></li>' : '') +
+      (pr.ultima != null ? '<li>Última <b>' + nota(pr.ultima) + '</b></li><li>Media <b>' + notaMedia(pr.media) + '</b></li>' : '') +
       (pr.fallos ? '<li class="mal"><b>' + pr.fallos + '</b> ' + (pr.fallos === 1 ? 'fallo' : 'fallos') + '</li>' : '') + '</ul>' : '';
     const card = '<a class="examen examen--' + s.id + '" data-ex="' + x.i + '" href="' + hrefDoc(a, x) + '">' +
-      '<div class="ex-cab">' + arte(a.id, 'ex-arte') + '<span class="ex-u">' + esc(x.e.unidades) + '</span><span class="ex-chips"><span class="ex-chip">' + s.ico + TIPO[x.tipo] + '</span>' +
-        (x.e.fecha ? (diasHasta(x.e.fecha) >= 0 ? '<span class="ex-chip ex-cuenta' + (diasHasta(x.e.fecha) <= 2 ? ' ya' : '') + '" title="' + esc(x.e.fecha) + '">' + textoFalta(diasHasta(x.e.fecha)) + '</span>' : '<span class="ex-chip">' + esc(x.e.fecha) + '</span>') : '') + '</span></div>' +
+      '<div class="ex-cab">' + '<span class="ex-u">' + esc(x.e.unidades) + '</span><span class="ex-chips"><span class="ex-chip">' + s.ico + TIPO[x.tipo] + '</span>' +
+        chipFecha(x.e.fecha) + '</span></div>' +
       '<div class="ex-cuerpo"><h3>' + esc(propio ? x.nombre : x.e.titulo) + '</h3>' +
-        (propio ? (x.doc.nota ? '<p>' + esc(x.doc.nota) + '</p>' : '') : (x.e.descripcion ? '<p>' + esc(x.e.descripcion) + '</p>' : '') + etiquetas(x.doc.nota)) + prog + '</div>' +
+        (propio ? (x.doc.nota ? '<p>' + esc(x.doc.nota) + '</p>' : '') : (x.e.descripcion ? '<p>' + esc(x.e.descripcion) + '</p>' : '') + etiquetas([notaFecha(x.e.fecha), x.doc.nota].filter(Boolean).join(', '))) + prog + '</div>' +
       '<div class="ex-pie"><span class="btn' + (s.id === 'resumen' ? '' : ' btn--primary') + '">' + (x.tipo === 'creador' ? IC.play + 'Empezar' : x.tipo === 'repaso' ? IC.doc + 'Abrir resumen' : IC.arrow + 'Abrir') + '</span>' +
         '<span class="ex-flecha" aria-hidden="true">' + IC.next + '</span></div></a>';
     // El botón de fallos va fuera del enlace de la tarjeta (no se puede meter un enlace dentro de otro)
@@ -2157,8 +2320,8 @@ function vistaAsignatura(a, secId) {
       '<span class="ej-cuenta" aria-live="polite">' + d.ejercicios.length + ' ejercicios</span></div>' + bloques + '<p class="ej-nada" hidden>No hay ningún ejercicio con ese texto.</p>';
   };
   const vacio = s => '<div class="vacio"><div class="ico">' + s.ico + '</div><h3>' + s.vacioT + '</h3><p>' + s.vacioP + '</p></div>';
-  const paneles = SECCIONES.map((s, k) => {
-    const ant = SECCIONES[k - 1], sig = SECCIONES[k + 1];
+  const paneles = secs.map((s, k) => {
+    const ant = secs[k - 1], sig = secs[k + 1];
     return '<section class="panel" id="panel-' + s.id + '" role="tabpanel" aria-labelledby="tab-' + s.id + '" data-k="' + k + '">' +
       '<p class="intro">' + s.intro + '</p>' +
       (!d[s.id].length ? vacio(s) : s.id === 'ejercicios' ? ejercicios() : '<div class="examenes">' + d[s.id].map(x => tarjeta(x, s)).join('') + '</div>') +
@@ -2167,31 +2330,29 @@ function vistaAsignatura(a, secId) {
         (sig ? '<button class="btn btn--ghost" type="button" data-sec="' + (k + 1) + '">' + sig.titulo + IC.next + '</button>' : '') +
       '</div></section>';
   }).join('');
-  const selector = '<div class="selector" role="tablist" aria-label="Apartados">' + '<span class="pildora" aria-hidden="true"></span>' +
-    SECCIONES.map((s, k) => '<button class="sel" type="button" role="tab" id="tab-' + s.id + '" aria-controls="panel-' + s.id + '" data-sec="' + k + '">' + s.ico +
+  const selector = '<div class="selector" role="tablist" aria-label="Apartados" style="--n:' + secs.length + '"' + (secs.length < 2 ? ' hidden' : '') + '>' + '<span class="pildora" aria-hidden="true"></span>' +
+    secs.map((s, k) => '<button class="sel" type="button" role="tab" id="tab-' + s.id + '" aria-controls="panel-' + s.id + '" data-sec="' + k + '">' + s.ico +
       '<span class="t">' + s.titulo + '</span><span class="cuenta">' + d[s.id].length + '</span></button>').join('') + '</div>';
   const n = a.examenes.length;
   // Botón principal: practicar el último examen que tenga creador
   const practicar = [...d.examen].reverse().find(x => x.tipo === 'creador') || d.examen[d.examen.length - 1];
   const portada = '<section class="pa">' +
-    '<span class="pa-orbitas" aria-hidden="true"></span>' + arte(a.id, 'pa-arte') +
+    topoSVG() +
     '<div class="pa-txt"><span class="pa-eyebrow">' + a.id + (a.ciclo ? ' · ' + esc(a.ciclo) : '') + ' · 1.º DAM</span>' +
       '<h1>' + esc(a.nombre) + '</h1>' +
       '<p>' + (n ? n + (n === 1 ? ' examen' : ' exámenes') + ': ' + a.examenes.map(e => esc(e.unidades)).join(' · ') : 'Todavía no hay exámenes') + '</p>' +
       ((p => p ? '<p class="pa-prox"><b>' + textoFalta(p.d) + '</b> · ' + esc(p.titulo) + ' · ' + fechaCorta(p.fecha) + '</p>' : '')(proximos().find(p => p.a === a))) +
-      '<div class="pa-acc">' + (practicar ? '<a class="btn pa-btn" href="' + hrefDoc(a, practicar) + '">' + IC.play + 'Practicar ' + esc(practicar.e.unidades) + '</a>' : '') +
-        (d.resumen.length ? '<button class="btn pa-btn2" type="button" data-sec="' + SECCIONES.findIndex(s => s.id === 'resumen') + '">' + IC.doc + 'Ver resúmenes</button>' : '') + '</div></div>' +
-    '<div class="pa-cifras">' + SECCIONES.map((s, k) => '<button class="pa-cifra" type="button" data-sec="' + k + '" aria-label="' + s.titulo + ': ' + d[s.id].length + '">' +
-      '<span class="pa-cifra-ico">' + s.ico + '</span><b>' + d[s.id].length + '</b><span>' + s.titulo + '</span></button>').join('') + '</div></section>';
+      '</div><div class="pa-acc">' + (practicar ? '<a class="btn pa-btn" href="' + hrefDoc(a, practicar) + '">' + IC.play + 'Practicar ' + esc(practicar.e.unidades) + '</a>' : '') +
+        (d.resumen.length && secs.length > 1 ? '<button class="btn pa-btn2" type="button" data-sec="' + secs.findIndex(s => s.id === 'resumen') + '">' + IC.doc + 'Ver resúmenes</button>' : '') + '</div></section>';
   // Temario: un nodo por examen con lo que tiene de cada apartado
   const ruta = n ? '<section class="ruta" aria-labelledby="h-ruta"><h2 id="h-ruta" class="mini">Temario</h2><ol class="ruta-lista">' + a.examenes.map((e, i) => {
-      const tiene = SECCIONES.map(s => d[s.id].some(x => x.i === i));
-      const resumen = SECCIONES.filter((s, k) => tiene[k]).map(s => s.titulo.toLowerCase()).join(', ');
+      const tiene = secs.map(s => d[s.id].some(x => x.i === i));
+      const resumen = secs.filter((s, k) => tiene[k]).map(s => s.titulo.toLowerCase()).join(', ');
       return '<li><button class="nodo" type="button" data-ex="' + i + '"' + (resumen ? '' : ' disabled') + ' aria-label="' + esc(e.unidades + ': ' + e.titulo + (resumen ? '. Tiene ' + resumen : '')) + '">' +
         '<span class="nodo-u">' + esc(e.unidades) + '</span><span class="nodo-t">' + esc(e.titulo) + '</span>' +
-        '<span class="nodo-r" aria-hidden="true">' + SECCIONES.map((s, k) => '<span class="nodo-i' + (tiene[k] ? ' si' : '') + '" title="' + s.titulo + (tiene[k] ? '' : ': no hay') + '">' + s.ico + '</span>').join('') + '</span></button></li>';
+        '<span class="nodo-r" aria-hidden="true">' + secs.map((s, k) => '<span class="nodo-i' + (tiene[k] ? ' si' : '') + '" title="' + s.titulo + (tiene[k] ? '' : ': no hay') + '">' + s.ico + '</span>').join('') + '</span></button></li>';
     }).join('') + '</ol></section>' : '';
-  mount(topBar(pestanas(a.id)) +
+  mount(topBar(pestanas(a.id)) + topoSVG() +
     '<main class="page fade-in">' + portada +
     '<div class="seccion">' + selector + '<div class="slider"><div class="pista">' + paneles + '</div></div></div>' + ruta +
     (d.examen.length || d.ayuda.length ? '<p class="aviso">Los exámenes y las ayudas se abren dentro de este menú. Si alguno no guarda tu progreso o no se ve bien, usa «Abrir aparte» para abrirlo en su propia pestaña.</p>' : '') +
@@ -2207,13 +2368,13 @@ function vistaAsignatura(a, secId) {
   const barra = app.querySelector('.top');
   const fijar = () => { if (!selEl.isConnected) return; const h = barra.offsetHeight + 8; selEl.style.top = h + 'px'; selEl.style.scrollMarginTop = (h + 8) + 'px'; };
   const mostrar = (k, foco) => {
-    idx = Math.max(0, Math.min(SECCIONES.length - 1, k));
+    idx = Math.max(0, Math.min(secs.length - 1, k));
     selEl.style.setProperty('--i', idx);
     pista.style.transform = 'translateX(' + (-100 * idx) + '%)';
     tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(j === idx)); t.tabIndex = j === idx ? 0 : -1; });
     panels.forEach((p, j) => { p.inert = j !== idx; p.classList.toggle('activo', j === idx); });
     slider.style.height = altura() + 'px';
-    history.replaceState(null, '', '#/' + a.id + (idx !== porDefecto ? '/' + SECCIONES[idx].id : ''));
+    history.replaceState(null, '', '#/' + a.id + (idx !== porDefecto ? '/' + secs[idx].id : ''));
     if (foco) tabs[idx].focus();
   };
   app.querySelectorAll('[data-sec]').forEach(b => b.addEventListener('click', () => {
@@ -2231,7 +2392,7 @@ function vistaAsignatura(a, secId) {
     card.classList.remove('destacar'); void card.offsetWidth; card.classList.add('destacar');
   }));
   selEl.addEventListener('keydown', ev => {
-    const m = { ArrowRight: idx + 1, ArrowLeft: idx - 1, Home: 0, End: SECCIONES.length - 1 }[ev.key];
+    const m = { ArrowRight: idx + 1, ArrowLeft: idx - 1, Home: 0, End: secs.length - 1 }[ev.key];
     if (m !== undefined) { ev.preventDefault(); mostrar(m, true); }
   });
   // Deslizar con el dedo entre apartados
